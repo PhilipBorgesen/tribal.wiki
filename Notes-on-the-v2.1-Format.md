@@ -20,31 +20,41 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
              “END” [ws] “:” [ws] “VCARD”
 vcard_file = [wsls] vcard [wsls]
 ```
-As if one inconsistency is not enough, the formal grammar itself conflicts with the definition of a data stream (sec. 1.1):
+As if one inconsistency is not enough, the formal grammar only allows one vCard object per file, which conflicts with the definition of a data stream (sec. 1.1):
 > **A vCard is a data stream consisting of one or more vCard objects**. The individual vCard definitions can be identified and parsed within the datastream. **The vCard data stream may exist as a persistent form in a file system**, document management system, network connection between two network endpoints, or in any other digital transport that has an abstraction of a stream of bytes.
-
-Furthermore the section 2.9 formal grammar states that `This syntax is written according to the form described in RFC 822`, but following [the rules in RFC 822][bnf] the stated grammar allows zero line breaks between individual content lines, which of course makes no sense.
 
 To decode a vCard data stream created by a writer of any of these inconsistent definitions, **the formal grammar to implement thus appears to be**:
 ```
 ws         = 1*(SPACE / HTAB)
 wsls       = 1*(SPACE / HTAB / CRLF)
 vcard      = [ws] “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
-             items 1*CRLF
+             items *CRLF
              “END” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
 vcard_file = [wsls] 1*(vcard [wsls])
 ```
 Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are *not* properties. Since folding only is specified for properties (sec. 2.1.2 and even sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard**. A lenient reader may however choose to unfold delimiters that appear folded.
 
-When it comes to writing a v2.1 data stream, **the formal grammar to implement appears to be**:
+When it comes to writing a compliant, reader-compatible v2.1 data stream, **the formal grammar to implement appears to be**:
 ```
 vcard      = “BEGIN:VCARD” CRLF
-             items CRLF
+             items
              “END:VCARD” CRLF
 vcard_file = 1*vcard
 ```
+Note that every `item` that `items` is made up by, by expansion ends with one or more CRLFs:
+```
+items = items *CRLF item
+      / item
+      ; these may be “folded”
+item  = [groups “.”] name    [params] “:” value CRLF
+      / [groups “.”] “ADR”   [params] “:” addressparts CRLF
+      / [groups “.”] “ORG”   [params] “:” orgparts CRLF
+      / [groups “.”] “N”     [params] “:” nameparts CRLF
+      / [groups “.”] “AGENT” [params] “:” vcard CRLF
+      ; these may be “folded”
+```
 
-### END:VCARD is optional
+### Final END:VCARD is optional
 vCards may be terminated abruptly by end-of-file rather than a `END:VCARD` delimiter (sec. 2.1.1):
 > **The vCard object is terminated with either the logical end of the data stream** or the appearance of the End vCard Delimiter as the first character on a line:
 >

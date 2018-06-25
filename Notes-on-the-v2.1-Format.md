@@ -40,7 +40,7 @@ vcard      = “BEGIN:VCARD” CRLF
              items
              “END:VCARD” CRLF
 vcard_file = vcard
-           ; Writing multiple vCards to a stream will be met by incompatibility
+           ; Multi-vCard streams is not supported by all readers
 ```
 Note that every `item` that `items` is made up by, by expansion ends with one or more CRLFs:
 ```

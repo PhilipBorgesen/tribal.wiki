@@ -2,7 +2,7 @@ These are the specifications which already are supported or are planned for a fu
 
 | Note | Specification  | Publication Date | Supported Since |
 |:------------- |:-------------------------------------------------------------------- | ---------------:| -------------:|
-| v2.1 | vCard: The Electronic Business Card                                  | September, 1996 | *Unsupported* |
+| v2.1 | [vCard: The Electronic Business Card][vcard21]                       | September, 1996 | *Unsupported* |
 | v3.0 | [RFC 2425][rfc2425]: A MIME Content-Type for Directory Information   | September, 1998 | *Unsupported* |
 | v3.0 | [RFC 2426][rfc2426]: vCard MIME Directory Profile                    | September, 1998 | *Unsupported* |
 | | [RFC 2739][rfc2739]: Calendar Attributes for vCard and LDAP          |   January, 2000 | *Unsupported* |
@@ -17,6 +17,7 @@ These are the specifications which already are supported or are planned for a fu
 [//]: # (| | [RFC 7095][rfc7095]: jCard: The JSON Format for vCard                |   January, 2014 |  |)
 
 [//]: # (TODO: Redirect links to GitHub pages of repository's docs/specs directory)
+[vcard21]: https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [rfc2425]: https://tools.ietf.org/html/rfc2425
 [rfc2426]: https://tools.ietf.org/html/rfc2426
 [rfc2739]: https://tools.ietf.org/html/rfc2739

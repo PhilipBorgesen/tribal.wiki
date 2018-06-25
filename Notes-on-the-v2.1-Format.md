@@ -32,14 +32,15 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
              “END” [ws] “:” [ws] “VCARD”
 vcard_file = [wsls] 1*(vcard [wsls])
 ```
-Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are *not* properties. Since folding only is specified for properties (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard**. A lenient reader may however choose to unfold delimiters that appear folded.
+Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are *not* properties. Since folding only is specified for properties (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace.
 
-When it comes to writing a compliant, reader-compatible v2.1 data stream, **the formal grammar to implement appears to be**:
+When it comes to writing a compliant, reader-compatible v2.1 data stream, **the formal grammar to implement thus appears to be**:
 ```
 vcard      = “BEGIN:VCARD” CRLF
              items
              “END:VCARD” CRLF
-vcard_file = 1*vcard
+vcard_file = vcard
+           ; Writing multiple vCards to a stream will be met by incompatibility
 ```
 Note that every `item` that `items` is made up by, by expansion ends with one or more CRLFs:
 ```

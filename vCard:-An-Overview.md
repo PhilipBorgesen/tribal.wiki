@@ -14,10 +14,28 @@ While all vCards share the same logical data model, multiple incompatible versio
 ### Text-based vCards
 Text-based vCards are the most common and follow a similar structure across versions, albeit with subtle syntax differences that can make correct parsing tricky. Multiple text-based vCards can usually be send across networks as a stream and stored together, although some vCard readers fail to process more than the first vCard, ignoring the rest. When a set of text-based vCards are stored in a file, the file is usually given the [`.vcf`][mimeRef] extension, although [`.vcard`][mimeRef] also is valid. Text-based vCards has the media type [`text/vcard`][mimeRef], or optionally `text/vcard;version=X` with `X` denoting the version of every vCard occurring in the stream.
 
-Text-based vCards — from here on just referred to as vCards — consist of **content lines**, with each content line corresponding to one property. A content line that becomes too long, e.g. due to a large property value, may be split to span multiple physical lines using a procedure called **folding**. Every physical line, and thus content line, is terminated by CRLF (U+000D followed by U+000A). A physical line that continues a content line from the previous physical line is called a **folded line** and starts with either space (U+0020) or horizontal tab (U+0009). The procedure to reconstruct a content line from its folded representation is called **unfolding**. How to fold and unfold a content line depends on the concrete vCard version used.
+Text-based vCards — from here on simply referred to a vCards — consist of **content lines**, with each content line corresponding to one property. A content line that becomes too long, e.g. due to a large property value, may be split to span multiple physical lines using a procedure called **folding**. Every physical line, and thus content line, is terminated by CRLF (U+000D followed by U+000A). A physical line that continues a content line from the previous physical line is called a **folded line** and starts with either space (U+0020) or horizontal tab (U+0009). The procedure to reconstruct a content line from its folded representation is called **unfolding**. How to fold and unfold a content line depends on the concrete vCard version used.
 
+The unfolded content line representation of a property has the following form:
+1. If present, the group name followed by `.`
+2. The property name
+3. Every parameter prefixed with `;`, its key and value separated by `=`
+4. `:` followed by the property value
 
+Individual vCards are delimited by the special delimiter properties `BEGIN` and `END`, each having the value `VCARD`. Here is an example of a v4.0 vCard:
 
+```
+BEGIN:VCARD
+VERSION:4.0
+FN:Dr. John Doe
+N:Doe;John;;Dr.;
+EMAIL;TYPE=work:johndoe@example.com
+NOTE:This is an example note that contains a comma\, which according to th
+ e v4.0 specification must be escaped with a backslash.
+END:VCARD
+```
+
+[//]: # (TODO: Update examples with more elaborate ones produced by Tribal)
 
 [//]: # (TODO: Update these to repository hosted documents)
 [v2.1]: https://github.com/PhilipBorgesen/tribal/wiki/Notes-on-the-v2.1-Format

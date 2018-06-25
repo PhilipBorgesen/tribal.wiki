@@ -27,9 +27,9 @@ To decode a vCard data stream created by a writer of any of these inconsistent d
 ```
 ws         = 1*(SPACE / HTAB)
 wsls       = 1*(SPACE / HTAB / CRLF)
-vcard      = [ws] “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
+vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
              items *CRLF
-             “END” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
+             “END” [ws] “:” [ws] “VCARD”
 vcard_file = [wsls] 1*(vcard [wsls])
 ```
 Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are *not* properties. Since folding only is specified for properties (sec. 2.1.2 and even sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard**. A lenient reader may however choose to unfold delimiters that appear folded.

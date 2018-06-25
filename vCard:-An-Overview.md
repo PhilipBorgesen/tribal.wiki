@@ -20,7 +20,7 @@ Text-based vCards — from here on simply referred to a vCards — consist of **
 The unfolded content line representation of a property has the generic form:
 1. If present, the group name followed by `.`
 2. The property name
-3. Every parameter prefixed with `;`, its key and value separated by `=`
+3. Each parameter prefixed with `;`, its key and value separated by `=`
 4. `:` followed by the property value
 
 Individual vCards are delimited by the special delimiter properties `BEGIN` and `END`, each having the value `VCARD`. Here is an example of a v4.0 vCard:

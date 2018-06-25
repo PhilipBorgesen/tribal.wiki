@@ -42,6 +42,7 @@ vcard      = “BEGIN:VCARD” CRLF
              items CRLF
              “END:VCARD” CRLF
 vcard_file = 1*vcard
+```
 
 ### END:VCARD is optional
 vCards may be terminated abruptly by end-of-file rather than a `END:VCARD` delimiter (sec. 2.1.1):

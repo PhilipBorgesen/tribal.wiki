@@ -32,7 +32,7 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
              “END” [ws] “:” [ws] “VCARD”
 vcard_file = [wsls] 1*(vcard [wsls])
 ```
-Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are *not* properties. Since folding only is specified for properties (sec. 2.1.2 and even sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard**. A lenient reader may however choose to unfold delimiters that appear folded.
+Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are *not* properties. Since folding only is specified for properties (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard**. A lenient reader may however choose to unfold delimiters that appear folded.
 
 When it comes to writing a compliant, reader-compatible v2.1 data stream, **the formal grammar to implement appears to be**:
 ```

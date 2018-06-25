@@ -16,7 +16,7 @@ Text-based vCards are the most common and follow a similar structure across vers
 
 Text-based vCards — from here on simply referred to a vCards — consist of **content lines**, with each content line corresponding to one property. A content line that becomes too long, e.g. due to a large property value, may be split to span multiple physical lines using a procedure called **folding**. Every physical line, and thus content line, is terminated by CRLF (U+000D followed by U+000A). A physical line that continues a content line from the previous physical line is called a **folded line** and starts with either space (U+0020) or horizontal tab (U+0009). The procedure to reconstruct a content line from its folded representation is called **unfolding**. How to fold and unfold a content line depends on the concrete vCard version used.
 
-The unfolded content line representation of a property has the following form:
+The unfolded content line representation of a property has the generic form:
 1. If present, the group name followed by `.`
 2. The property name
 3. Every parameter prefixed with `;`, its key and value separated by `=`

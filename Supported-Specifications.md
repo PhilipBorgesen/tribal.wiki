@@ -8,12 +8,13 @@ These are the specifications which already are supported or are planned for a fu
 | | [RFC 2739][rfc2739]: Calendar Attributes for vCard and LDAP          |   January, 2000 | *Unsupported* |
 | | [RFC 4770][rfc4770]: vCard Extensions for Instant Messaging (IM)     |   January, 2007 | *Unsupported* |
 | v4.0 | [RFC 6350][rfc6350]: vCard Format Specification                      |    August, 2011 | *Unsupported* |
-| | [RFC 6351][rfc6351]: xCard: vCard XML Representation                 |    August, 2011 | *Unsupported* |
 | | [RFC 6473][rfc6473]: vCard KIND:application                          |  December, 2011 | *Unsupported* |
 | | [RFC 6474][rfc6474]: vCard Format Extensions: Place of Birth, Place and Date of Death | December, 2011 | *Unsupported* |
 | | [RFC 6868][rfc6868]: Parameter Value Encoding in iCalendar and vCard |  February, 2013 | *Unsupported* |
 | | [RFC 6869][rfc6869]: vCard KIND:device                               |  February, 2013 | *Unsupported* |
-| | [RFC 7095][rfc7095]: jCard: The JSON Format for vCard                |   January, 2014 | *Unsupported* |
+
+[//]: # (| | [RFC 6351][rfc6351]: xCard: vCard XML Representation                 |    August, 2011 |  |)
+[//]: # (| | [RFC 7095][rfc7095]: jCard: The JSON Format for vCard                |   January, 2014 |  |)
 
 [//]: # (TODO: Redirect links to GitHub pages of repository's docs/specs directory)
 [rfc2425]: https://tools.ietf.org/html/rfc2425

@@ -72,7 +72,18 @@ The best interpretation seems to be that **parameter keys are case insensitive**
 For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification. Also **different casings of the same group name should not be used**, neither for the same nor different groups.
 
 ## Number of Groups
-* `The property name, along with an optional grouping label, must appear as the first characters on a line.` (sec. 2.1.2)
+Section 2.1.2 says:
+> The property name, along with an optional grouping label, must appear as the first characters on a line.
+
+This clearly indicates that a property can be prefixed with a _single_ group name, something which section 2.1.4.2 supports:
+> The Property Grouping is identified by a character string prefix to the property name; separated by the Period character (ASCII decimal 46).
+
+Yet again, the formal grammar (sec 2.9) differs with its `groups` definition, which indicates that multiple groups in fact may be assigned to a property:
+```
+groups = groups “.” word
+       / word
+```
+A lenient reader could decide to support the formal grammar definition but in practice multi-group properties do not seem to be produced by any vCard writer. It should therefore be safe for both readers and writers to **only support one grouping per property**.
 
 ## Group Semantics
 

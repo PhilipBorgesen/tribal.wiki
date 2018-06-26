@@ -220,7 +220,19 @@ So transferring our findings to v2.1 vCards, these seem to be the folding rules:
   * Although you have no good reason, you are allowed to insert extra horizontal tabs or spaces at the fold, given that the semantic meaning will be preserved upon unfolding the line.
 * **You unfold a fold by removing the CRLF.**
 
-While these folding rules are what makes sense and what v2.1 writers usually implement, many of the examples throughout the specification fails to unfold cleanly, as the folded lines appear to be indented with 2–4 spaces (sec. 2.1.3), a tab rendered with a width of that many spaces, or even no whitespace at all (sec. 2.3.2, 2.6.1), which is illegal. Noteworthy however is that the four-space-indented base64 encoding examples (e.g. sec. 2.2.3) actually _are_ valid, as the base64 encoding is specified in terms of [RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
+While these folding rules are what makes sense and what v2.1 writers usually implement, many of the examples throughout the specification fails to unfold cleanly, as the folded lines appear to be indented with 2–4 spaces (sec. 2.1.3), a tab rendered with a width of that many spaces, or even no whitespace at all (sec. 2.3.2, 2.6.1), which is illegal. Noteworthy however is that the four-space-indented base64 encoding examples actually _are_ valid, as [the base64 encoding is specified in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
+
+### When should a property be folded?
+The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting, as [its quoted-printable format is defined in terms of RFC 1521][qp], which allows quoted-printable lines to be one character longer through its requirement of `encoded lines be no more than 76 characters long`. Its [base64 encodings are also defined in terms of RFC 1521][base64], which requires each line to be `of no more than 76 characters each`.
+
+Later specifications recommends what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values. It should also be noted that all the specification's quoted-printable examples seem to include the property group, name, and parameters in the line length of the first value line.
+
+### I want to fold, but there is no whitespace...
+TODO
+
+## Group Names and Custom Identifiers
+
+## Extra Parameter Whitespace
 
 ## Nested vCards
 * `a vCard can include other, nested vCard objects` (sec. 2)
@@ -240,4 +252,5 @@ While these folding rules are what makes sense and what v2.1 writers usually imp
 [rfc2425]:       https://tools.ietf.org/html/rfc2425#section-5.8.2
 [foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards
 [rfcFolding]:    https://tools.ietf.org/html/rfc822#section-3.1.1
+[qp]:            https://tools.ietf.org/html/rfc1521#section-5.1
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2

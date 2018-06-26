@@ -137,7 +137,7 @@ knowntype    = “DOM” / “INTL” / “POSTAL” / “PARCEL” / “HOME”
              / “PCM” / “X509” / “PGP”
 ```
 
-And yes, of course, the formal grammar again conflicts with the textual description. Section 2.1.2 explicitly exemplifies a key-less `ENCODING` parameter just after the passage quoted above:
+And yes, of course, the formal grammar again conflicts with the textual description. Section 2.1.2 explicitly exemplifies a key-less `ENCODING` parameter (`QUOTED-PRINTABLE`) just after the passage quoted above:
 > For example a complete property parameter specification might be:
 > ```
 > NOTE;ENCODING=QUOTED-PRINTABLE:Don’t remember to order Girl=
@@ -159,7 +159,7 @@ And in section 2.6.3 another key-less `ENCODING` parameter (`BASE64`) is exempli
 > 	...
 > ```
 
-A writer seeking compatibility with other readers should use the formal grammar referenced above, i.e. only produce key-less `TYPE` parameters (and skip the `[ws]`). A lenient reader should instead use this definition of `param`, which also allow the predefined `VALUE` and `ENCODING` parameter values stand alone:
+A writer seeking compatibility with other readers should use the formal grammar referenced above, i.e. **only produce key-less `TYPE` parameters** (and skip the `[ws]`s). A lenient reader should instead use this following definition of `param`, which also **allow decoding of predefined stand alone `VALUE` and `ENCODING` parameter values**:
 ```
 param = “TYPE”     [ws] “=“ [ws] ptypeval
       / “VALUE”    [ws] “=“ [ws] pvalueval
@@ -171,7 +171,7 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
       / “INLINE” / “URL” / “CONTENT-ID” / “CID”
       / “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64”
 ```
-
+When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also handle mixed casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
 
 ## Folding
 

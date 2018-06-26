@@ -10,7 +10,7 @@ Section 2.1.1 leads the reader to expect v2.1 vCards and streams of these to alw
 >
 > **The sentinel string must appear as the first characters in the data stream or the first characters on a line.**
 
-The formal grammar (sec 2.9) however allows any amount of whitespace to surround the `BEGIN` and `VCARD` strings, and there may even be entire lines of whitespace before and after a vCard:
+According to the formal grammar (sec 2.9) however, **any amount of whitespace may surround the `BEGIN` and `VCARD` strings, and there may even be entire lines of whitespace before and after a vCard**:
 ```
 ws         = 1*(SPACE / HTAB)
 wsls       = 1*(SPACE / HTAB / CRLF)
@@ -31,7 +31,7 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
              “END” [ws] “:” [ws] “VCARD”
 vcard_file = [wsls] vcard *([wsls] CRLF [wsls] vcard) [wsls]
 ```
-Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are *not* properties. Since folding only is specified for properties (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace.
+Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since folding only is specified for properties (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace.
 
 When it comes to writing a compliant, uniformly reader-compatible v2.1 data stream, the subset of formal grammar to implement appears to be:
 ```
@@ -44,7 +44,7 @@ vcard_file = vcard
 Note that every `item` that `items` is made up by, by expansion ends with one or more CRLFs (sec. 2.9) and that vCards and their properties are delimited — not terminated — by CRLF (sec. 2.1.3, 2.9).
 
 ## Final END:VCARD is Optional
-vCards may be terminated abruptly by end-of-file rather than a `END:VCARD` delimiter (sec. 2.1.1):
+**vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):
 > **The vCard object is terminated with either the logical end of the data stream** or the appearance of the End vCard Delimiter as the first character on a line:
 >
 > `END:VCARD`
@@ -56,12 +56,20 @@ The specification only mentions case sensitivity two places:
 * `The specification of property names and property parameters is case insensitive` (sec. 2.1.2)
 * `All literal property names are valid as upper, lower, or mixed case` (sec. 2.9)
 
-The immediate take-away is that **property names are case insensitive**, and that **values and groups by default are case sensitive** since nothing are stated about these — noteworthy, as later versions explicitly specifies groups as case insensitive.
+The immediate take-aways are that **property names are case insensitive** and that **values and groups by default are case sensitive** since nothing are stated about these — noteworthy, as later versions explicitly specifies groups as case insensitive.
 
-**The casing rules for parameters are not clear** though: What parts of a parameter is case insensitive? Both key and value, or only the key? Section 2.1.2 throughly refers to a complete parameter as a "parameter expression" or "parameter specification", while section 2.1.3 calls them "parameter substrings".  The rest of the specification seems to refer to complete parameters with phrases such as `by using the “CHARSET” property parameter` (sec. 2.1.6) or `This property parameter` (sec. 2.2.3.1), with `This` referring to the section title. Meanwhile there are multiple explicit references to "parameter value" throughout the specification, while the key of the key/value pair only is identified once: as `name` in section 2.1.2.
-Furthermore while the formal grammar explicitly states that property names are case insensitive, it does not mention any casing deliberties for parameters.
+The casing rules for parameters are not clear though: What parts of a parameter is case insensitive? The key, value, or both? There are no examples or formal grammar comments to clarify this and there are no other standalone mentions of "parameters", only parameter values and references to whole parameters such as "parameter expression" (sec. 2.1.2), "parameter substrings" (sec. 2.1.3), and phrases such `by using the “CHARSET” property parameter` (sec. 2.1.6).
 
-TODO: Implemention conclusions
+The best interpretation seems to be that **parameter keys are case insensitive** and that **the standard parameter values _may_ be treated as case insensitive**:
+1) If only parameter values were case insensitive, the section 2.1.2 passage would have used the consistent term "parameter values" rather than "parameters". Parameter keys at least are hence included in "parameters" and thus case insensitive.
+2) The concrete terminology is that the `specification of [...] property parameters is case insensitive`. A "property parameter specification" is only mentioned twice more in the specification, at the closing example of the section, where "property parameter specification" is used interchangeably with "property parameter expression". Since `property parameter expressions are specified as either a name=value or a value string` (sec. 2.1.2), this indicates that parameter values also are case insensitive.
+3) It is not insensible to treat both parameter keys and values as case insensitive:
+   * Most v2.1 vCard writers write uppercase parameters keys, but some *do* output lowercase keys, and parameters can unambiguously be identified despite casing differences.
+   * Of all the v2.1 parameters specified, the values for the `ENCODING`, `VALUE` and `TYPE` parameters are all predefined with no risk of ambiguity in the advert of mixed casing. As for the `LANGUAGE` and `CHARSET` parameters, values are specified as `consistent with RFC 1766` (sec. 2.1.7) and as `any character set registered with the Internet Assigned Numbers Authority (IANA)` (sec. 2.1.6). Coincidentally, [RFC 1766 language tags are case insensitive][langTagCasing] and [so are IANA charset identifiers][charsetCasing].
+4) This interpretation aligns with the later vCard specifications e.g. [RFC 2425][rfc2425] which states that:
+> Type names and **parameter names are case insensitive** (e.g., the type name "fn" is the same as "FN" and "Fn"). **Parameter values MAY be case sensitive or case insensitive**, depending on their definition.
+
+For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification. Also **different casings of the same group name should not be used**, neither for the same nor different groups.
 
 ## Number of Groups
 * `The property name, along with an optional grouping label, must appear as the first characters on a line.` (sec. 2.1.2)
@@ -99,7 +107,10 @@ Section 2.1.2 says:
 * The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are now [deprecated][mimeRef]; `text/vcard` should be used instead.
 * Suggested file extension: `.vcf` (sec. 4.1)
 
-[spec]:    https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
-[versit]:  https://en.wikipedia.org/wiki/Versit_Consortium
-[bnf]:     https://tools.ietf.org/html/rfc822#section-2
-[mimeRef]: https://tools.ietf.org/html/rfc6350#section-10.1
+[spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
+[versit]:        https://en.wikipedia.org/wiki/Versit_Consortium
+[bnf]:           https://tools.ietf.org/html/rfc822#section-2
+[langTagCasing]: https://tools.ietf.org/html/rfc1766#section-2
+[charsetCasing]: https://www.iana.org/assignments/character-sets/character-sets.xhtml
+[rfc2425]:       https://tools.ietf.org/html/rfc2425#section-5.8.2
+[mimeRef]:       https://tools.ietf.org/html/rfc6350#section-10.1

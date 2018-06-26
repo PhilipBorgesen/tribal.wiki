@@ -171,7 +171,7 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
       / “INLINE” / “URL” / “CONTENT-ID” / “CID”
       / “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64”
 ```
-When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also handle mixed casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
+When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also consider mixed value casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
 
 ## Folding
 

@@ -38,11 +38,11 @@ When it comes to writing a compliant, uniformly reader-compatible v2.1 data stre
 ```
 vcard      = “BEGIN:VCARD” CRLF
              items
-             “END:VCARD” CRLF
+             “END:VCARD”
 vcard_file = vcard
            ; Multi-vCard streams is not supported by all readers
 ```
-Note that every `item` that `items` is made up by, by expansion ends with one or more CRLFs.
+Note that every `item` that `items` is made up by, by expansion ends with one or more CRLFs (sec. 2.9), and that vCard properties are delimited, not terminated, by CRLF (sec. 2.1.3).
 
 ### Final END:VCARD is optional
 vCards may be terminated abruptly by end-of-file rather than a `END:VCARD` delimiter (sec. 2.1.1):

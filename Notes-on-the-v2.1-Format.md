@@ -111,8 +111,34 @@ paramlist = paramlist [ws] “;” [ws] param
 ```
 
 ## Key-less Parameters
-Section 2.1.2 says:
-> The property parameter expressions are specified as either a name=value or a value string. The value string can be specified alone in those cases where the value is unambiguous. For example a complete property parameter specification might be:
+**Parameters which unambiguously can be identified from their value may leave out the parameter key and `=`** (sec. 2.1.2):
+> The property parameter expressions are specified as either a name=value or a value string. The value string can be specified alone in those cases where the value is unambiguous.
+
+This leaves the question: Which value strings are unambiguous? According to the formal grammar (sec. 2.9) only `TYPE` parameters may be key-less (see `knowntype` and `ptypeval`):
+```
+param        = “TYPE”     [ws] “=“ [ws] ptypeval
+             / “VALUE”    [ws] “=“ [ws] pvalueval
+             / “ENCODING” [ws] “=“ [ws] pencodingval
+             / “CHARSET”  [ws] “=“ [ws] charsetval
+             / “LANGUAGE” [ws] “=“ [ws] langval
+             / “X-” word  [ws] “=“ [ws] word
+             / knowntype
+ptypeval     = knowntype / “X-” word
+pvalueval    = “INLINE” / “URL” / “CONTENT-ID” / “CID” / “X-” word
+pencodingval = “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64” / “X-” word
+knowntype    = “DOM” / “INTL” / “POSTAL” / “PARCEL” / “HOME” / “WORK”
+             / “PREF” / “VOICE” / “FAX” / “MSG” / “CELL” / “PAGER”
+             / “BBS” / “MODEM” / “CAR” / “ISDN” / “VIDEO” / “AOL”
+             / “APPLELINK” / “ATTMAIL” / “CIS” / “EWORLD” / “INTERNET”
+             / “IBMMAIL” / “MCIMAIL” / “POWERSHARE” / “PRODIGY” / “TLX”
+             / “X400” / “GIF” / “CGM” / “WMF” / “BMP” / “MET” / “PMB”
+             / “DIB” / “PICT” / “TIFF” / “PDF” / “PS” / “JPEG”
+             / “QTIME” / “MPEG” / “MPEG2” / “AVI” / “WAVE” / “AIFF”
+             / “PCM” / “X509” / “PGP”
+```
+
+And yes, of course, the formal grammar again conflicts with the textual description. Section 2.1.2 explicitly exemplifies a key-less `ENCODING` parameter just after the passage quoted above:
+> For example a complete property parameter specification might be:
 > ```
 > NOTE;ENCODING=QUOTED-PRINTABLE:Don’t remember to order Girl=
 >   Scout cookies from Stacey today! //Full property parameter expression
@@ -122,6 +148,30 @@ Section 2.1.2 says:
 > NOTE;QUOTED-PRINTABLE:Don’t remember to order Girl=
 >   Scout cookies from Stacey today! //Full property parameter expression
 > ```
+
+And in section 2.6.3 another key-less `ENCODING` parameter (`BASE64`) is exemplified:
+> The following example shows the digtial sound representation and INLINE value:
+> ```
+> SOUND;WAVE;BASE64:
+> 	UklGRhAsAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YesrAACAg4eC
+> 	eXR4e3uAhoiIiYmKjIiDfnx5eX6CgoKEhYWDenV5fH6BhISGiIiDfHZ2eXt/hIiK
+> 	jY2IhH12d3Vyc3uDiIiFf3l7fn18eXl+houFf319fnyAgHl5eoCIiISChIeAfnt2
+> 	...
+> ```
+
+A writer seeking compatibility with other readers should use the formal grammar referenced above, i.e. only produce key-less `TYPE` parameters (and skip the `[ws]`). A lenient reader should instead use this definition of `param`, which also allow the predefined `VALUE` and `ENCODING` parameter values stand alone:
+```
+param = “TYPE”     [ws] “=“ [ws] ptypeval
+      / “VALUE”    [ws] “=“ [ws] pvalueval
+      / “ENCODING” [ws] “=“ [ws] pencodingval
+      / “CHARSET”  [ws] “=“ [ws] charsetval
+      / “LANGUAGE” [ws] “=“ [ws] langval
+      / “X-” word  [ws] “=“ [ws] word
+      / knowntype
+      / “INLINE” / “URL” / “CONTENT-ID” / “CID”
+      / “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64”
+```
+
 
 ## Folding
 

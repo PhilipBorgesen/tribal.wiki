@@ -2,8 +2,7 @@ v2.1 is the oldest of the published vCard formats, dating back to September, 199
 
 The specification itself has several weak points, incl. inconsistencies and what appears to be contractions, especially between its textual description and formal grammar. The below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. All section references will be to the v2.1 specification mentioned above, while emphasis in block quotes will be added to point out passages of interest.
 
-## Delimiters
-### Special treatment of delimiters
+## Special Treatment of Delimiters
 Section 2.1.1 leads the reader to expect v2.1 vCards and streams of these to always begin with the string `BEGIN:VCARD`:
 > A vCard data stream may include one or more vCard objects. An individual vCard object is identified within a data stream by the appearance of the Begin vCard Delimiter:
 >
@@ -30,7 +29,7 @@ wsls       = 1*(SPACE / HTAB / CRLF)
 vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
              items *CRLF
              “END” [ws] “:” [ws] “VCARD”
-vcard_file = [wsls] 1*(vcard [wsls])
+vcard_file = [wsls] vcard *([wsls] CRLF [wsls] vcard) [wsls]
 ```
 Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are *not* properties. Since folding only is specified for properties (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace.
 
@@ -42,15 +41,51 @@ vcard      = “BEGIN:VCARD” CRLF
 vcard_file = vcard
            ; Multi-vCard streams is not supported by all readers
 ```
-Note that every `item` that `items` is made up by, by expansion ends with one or more CRLFs (sec. 2.9), and that vCard properties are delimited, not terminated, by CRLF (sec. 2.1.3).
+Note that every `item` that `items` is made up by, by expansion ends with one or more CRLFs (sec. 2.9) and that vCards and their properties are delimited — not terminated — by CRLF (sec. 2.1.3, 2.9).
 
-### Final END:VCARD is optional
+## Final END:VCARD is Optional
 vCards may be terminated abruptly by end-of-file rather than a `END:VCARD` delimiter (sec. 2.1.1):
 > **The vCard object is terminated with either the logical end of the data stream** or the appearance of the End vCard Delimiter as the first character on a line:
 >
 > `END:VCARD`
 
 Although technically optional, a vCard writer should always write the `END:VCARD` delimiter for the sake of compatibility.
+
+## Case Sensitivity
+The specification only mentions case sensitivity two places:
+* `The specification of property names and property parameters is case insensitive` (sec. 2.1.2)
+* `All literal property names are valid as upper, lower, or mixed case` (sec. 2.9)
+
+The immediate take-away is that **property names are case insensitive**, and that **values and groups by default are case sensitive** since nothing are stated about these — noteworthy, as later versions explicitly specifies groups as case insensitive.
+
+**The casing rules for parameters are not clear** though: What parts of a parameter is case insensitive? Both key and value, or only the key? Section 2.1.2 throughly refers to a complete parameter as a "parameter expression" or "parameter specification", while section 2.1.3 calls them "parameter substrings".  The rest of the specification seems to refer to complete parameters with phrases such as `by using the “CHARSET” property parameter` (sec. 2.1.6) or `This property parameter` (sec. 2.2.3.1), with `This` referring to the section title. Meanwhile there are multiple explicit references to "parameter value" throughout the specification, while the key of the key/value pair only is identified once: as `name` in section 2.1.2.
+Furthermore while the formal grammar explicitly states that property names are case insensitive, it does not mention any casing deliberties for parameters.
+
+TODO: Implemention conclusions
+
+## Number of Groups
+* `The property name, along with an optional grouping label, must appear as the first characters on a line.` (sec. 2.1.2)
+
+## Group Semantics
+
+## Semicolons in Parameter Values
+* `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)` (sec. 2.1.2)
+
+## Key-less Parameters
+Section 2.1.2 says:
+> The property parameter expressions are specified as either a name=value or a value string. The value string can be specified alone in those cases where the value is unambiguous. For example a complete property parameter specification might be:
+> ```
+> NOTE;ENCODING=QUOTED-PRINTABLE:Don’t remember to order Girl=
+>   Scout cookies from Stacey today! //Full property parameter expression
+> ```
+> A valid short version of the same property parameter specification might be:
+> ```
+> NOTE;QUOTED-PRINTABLE:Don’t remember to order Girl=
+>   Scout cookies from Stacey today! //Full property parameter expression
+> ```
+
+## Folding
+
 
 ## Nested vCards
 * `a vCard can include other, nested vCard objects` (sec. 2)
@@ -60,6 +95,7 @@ Although technically optional, a vCard writer should always write the `END:VCARD
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
+* `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)` (sec. 2.1.2)
 * The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are now [deprecated][mimeRef]; `text/vcard` should be used instead.
 * Suggested file extension: `.vcf` (sec. 4.1)
 

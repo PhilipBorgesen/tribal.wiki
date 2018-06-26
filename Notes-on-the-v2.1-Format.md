@@ -35,7 +35,7 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
              “END” [ws] “:” [ws] “VCARD”
 vcard_file = [wsls] vcard *([wsls] CRLF [wsls] vcard) [wsls]
 ```
-Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since folding only is specified for properties (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace.
+Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since folding only is specified for properties (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace. See also "[Are delimiters folded?](#are-delimiters-folded)"
 
 When it comes to writing a compliant, uniformly reader-compatible v2.1 data stream, the subset of formal grammar to implement appears to be:
 ```
@@ -45,7 +45,7 @@ vcard      = “BEGIN:VCARD” CRLF
 vcard_file = vcard
            ; Multi-vCard streams is not supported by all readers
 ```
-Note that every `item` that `items` is made up by, by expansion ends with one or more CRLFs (sec. 2.9) and that vCards and their properties are delimited — not terminated — by CRLF (sec. 2.1.3, 2.9).
+Note that every `item` that `items` is made up by, by expansion ends with one or more CRLFs (sec. 2.9) and that vCards and their properties are delimited — not terminated — by CRLF (sec. 2.1.3, 2.9). **There is no CRLF after the last `END:VCARD`.**
 
 ## Final END:VCARD is Optional
 **vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):
@@ -153,13 +153,13 @@ And in section 2.6.3 another key-less `ENCODING` parameter (`BASE64`) is exempli
 > The following example shows the digtial sound representation and INLINE value:
 > ```
 > SOUND;WAVE;BASE64:
-> 	UklGRhAsAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YesrAACAg4eC
-> 	eXR4e3uAhoiIiYmKjIiDfnx5eX6CgoKEhYWDenV5fH6BhISGiIiDfHZ2eXt/hIiK
-> 	jY2IhH12d3Vyc3uDiIiFf3l7fn18eXl+houFf319fnyAgHl5eoCIiISChIeAfnt2
-> 	...
+>     UklGRhAsAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YesrAACAg4eC
+>     eXR4e3uAhoiIiYmKjIiDfnx5eX6CgoKEhYWDenV5fH6BhISGiIiDfHZ2eXt/hIiK
+>     jY2IhH12d3Vyc3uDiIiFf3l7fn18eXl+houFf319fnyAgHl5eoCIiISChIeAfnt2
+>     ...
 > ```
 
-A writer seeking compatibility with other readers should use the formal grammar referenced above, i.e. **only produce key-less `TYPE` parameters** (and skip the `[ws]`s). A lenient reader should instead use this following definition of `param`, which also **allow decoding of predefined stand alone `VALUE` and `ENCODING` parameter values**:
+A writer seeking compatibility with other readers should use the formal grammar referenced above, i.e. **only produce key-less `TYPE` parameters** (and skip the `[ws]`s). A lenient reader should instead use this following definition of `param`, which also **allow parameter decoding from stand alone values predefined for `VALUE` and `ENCODING` parameters**:
 ```
 param = “TYPE”     [ws] “=“ [ws] ptypeval
       / “VALUE”    [ws] “=“ [ws] pvalueval
@@ -174,7 +174,53 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
 When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also consider mixed value casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
 
 ## Folding
+The folding procedure described by the specification (sec. 2.1.3) is cryptic and difficult to make sense of. Here is a break-down:
 
+### Lines are delimited, not terminated
+[As already explained][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).
+
+### Are delimiters folded?
+Section 2.1.3 says `Long lines of text can be split into a multiple-line representation` but afterwards only mentions unfolding to the single-line representation of a _property definition_. If delimiters merely are (complicated) sentinel strings and not properties, then this makes it uncertain whether those can be folded. **Writers should therefore not fold the delimiters** (and really, there is no need), but a lenient reader may want to handle those; [see earlier advice](#special-treatment-of-delimiters).
+
+### How do you actually fold/unfold?
+The folding technique description is almost directly copied from [RFC 822][rfcFolding], which is key to understanding how folding actually works. Here is the v2.1 specification wording stripped from its example:
+> wherever there may be linear white space (NOT simply LWSP-chars), a CRLF immediately followed by at least one LWSP-char may instead be inserted.
+>
+> The process of moving from this folded multiple-line representation of a _property definition_ to its single line representation is called “unfolding”.
+> Unfolding is accomplished by regarding CRLF immediately followed by a LWSP-char as equivalent to the LWSP-char.
+>
+> It is recommended that folding be limited to higher-level syntactic breaks in structured components of the property definition.
+
+And here is a nearly identical, shortened [RFC 822][rfcFolding] exempt, it too stripped from examples:
+> wherever there may be linear-white-space (NOT simply LWSP-chars), a CRLF immediately followed by AT LEAST one LWSP-char may instead be inserted.
+>
+> The process of moving from this folded multiple-line representation of a _header field_ to its single line representation is called "unfolding".
+> Unfolding is accomplished by regarding CRLF immediately followed by a LWSP-char as equivalent to the LWSP-char.
+>
+> [...] it is recommended that structured fields, such as those containing addresses, limit folding to higher-level syntactic breaks.
+
+By reading into RFC 822 we get two pieces of information that are missing in the v2.1 specification, namely the definition of `LWSP-char`s and linear white space, in RFC 822 called `linear-white-space`:
+```
+LWSP-char          = SPACE / HTAB          ; semantics = SPACE
+linear-white-space = 1*([CRLF] LWSP-char)  ; semantics = SPACE
+                                           ; CRLF => folding
+```
+The next piece we are missing is context: RFC 822 describes header fields that consist of a name and body. Header field bodies may either be plain text or follow some syntax described as a series of lexical tokens; the former are called unstructured fields, while the latter are called structured fields (RFC 822, sec. 3.1.2).
+
+Inside RFC 822's structured fields, individual lexical tokens may be separated by any amount of `linear-white-space` deemed necessary, such as to allow the structured field to be folded. Ultimately however, the inter-token whitespace will be ignored, and so any amount of `LWSP-char`s has the semantics of a single space, which may serve to delimit tokens that are not self-delimiting (RFC 822, sec. 3.1.4 and 3.4.2).
+
+When the RFC recommends limiting folding to "higher-level syntactic breaks" it means that folds preferably should be inserted between lexical tokens, rather than inside them, such as is possible in quoted-string tokens.
+Any folding done inside tokens that are whitespace sensitive should however be done in such a way that the unfolding procedure will regenerate the original, non-folded token; inserting CRLF followed by a different or multiple `LWSP-char`s compared to the original `LWSP-char` is one sure way to mess this up.
+
+There is a limit on how much we can learn from the RFC though. Particularly the RFC does not explain in which cases there may be `LWSP-char`s but not `linear-white-space` as per the cryptic `wherever there may be linear-white-space (NOT simply LWSP-chars)`. The gist seems to be that you can fold a line wherever you wish, inserting as many `LWSP-char`s as you wish, _as long as you ensure that the original meaning will be preserved when unfolding removes the CRLF_.
+
+So transferring our findings to v2.1 vCards, these seem to be the folding rules:
+* **You fold by inserting a CRLF before a horizontal tab or space.**
+  * You should prefer to fold properties after the occurrence of a delimiter.
+  * Although you have no good reason, you are allowed to insert extra horizontal tabs or spaces at the fold, given that the semantic meaning will be preserved upon unfolding the line.
+* **You unfold a fold by removing the CRLF.**
+
+While these folding rules are what makes sense and what v2.1 writers usually implement, many of the examples throughout the specification fails to unfold cleanly, as the folded lines appear to be indented with 2–4 spaces (sec. 2.1.3), a tab rendered with a width of that many spaces, or even no whitespace at all (sec. 2.3.2, 2.6.1), which is illegal. Noteworthy however is that the four-space-indented base64 encoding examples (e.g. sec. 2.2.3) actually _are_ valid, as the base64 encoding is specified in terms of [RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
 
 ## Nested vCards
 * `a vCard can include other, nested vCard objects` (sec. 2)
@@ -187,8 +233,11 @@ When parsing vCard parameters and determining the parameter key from a standalon
 
 [spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [versit]:        https://en.wikipedia.org/wiki/Versit_Consortium
+[mimeRef]:       https://tools.ietf.org/html/rfc6350#section-10.1
 [bnf]:           https://tools.ietf.org/html/rfc822#section-2
 [langTagCasing]: https://tools.ietf.org/html/rfc1766#section-2
 [charsetCasing]: https://tools.ietf.org/html/rfc1521#section-7.1.1
 [rfc2425]:       https://tools.ietf.org/html/rfc2425#section-5.8.2
-[mimeRef]:       https://tools.ietf.org/html/rfc6350#section-10.1
+[foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards
+[rfcFolding]:    https://tools.ietf.org/html/rfc822#section-3.1.1
+[base64]:        https://tools.ietf.org/html/rfc1521#section-5.2

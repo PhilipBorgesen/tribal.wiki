@@ -2,6 +2,10 @@ v2.1 is the oldest of the published vCard formats, dating back to September, 199
 
 The specification itself has several weak points, incl. inconsistencies and what appears to be contractions, especially between its textual description and formal grammar. The below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. All section references will be to the v2.1 specification mentioned above, while emphasis in block quotes will be added to point out passages of interest.
 
+## File Extension and Media Type
+* Suggested file extension: `.vcf` (sec. 4.1)
+* The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are now [deprecated][mimeRef]; **`text/vcard` should be used instead**.
+
 ## Special Treatment of Delimiters
 Section 2.1.1 leads the reader to expect v2.1 vCards and streams of these to always begin with the string `BEGIN:VCARD`:
 > A vCard data stream may include one or more vCard objects. An individual vCard object is identified within a data stream by the appearance of the Begin vCard Delimiter:
@@ -86,9 +90,25 @@ groups = groups “.” word
 A lenient reader could decide to support the formal grammar definition but in practice multi-group properties do not seem to exist in the wild. It should therefore be safe for both readers and writers to **only support one group identifier per property**.
 
 ## Group Semantics
+**Group names carry no meaning in themselves** and implementations are free to rename group names as they wish, as long as the member properties stay the same (sec. 2.1.4.2):
+> _A Property Grouping_ is the definition of a method for specifying a collection of related properties within a vCard object. There is no requirement on a vCard reader that it preserve the property group name. However, the vCard reader is required to preserve the grouping of the properties.
+
+Unlike later specifications, grouping a `NOTE` property with other properties carry the semantic meaning of that note/comment pertaining to those properties (sec. 2.6.1). The introduction of section 2 even gives an example:
+> For example, the properties for a telephone number and comment can be grouped in order to preserve the coupling of the annotation with the telephone number.
 
 ## Semicolons in Parameter Values
-* `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)` (sec. 2.1.2)
+Section 2.1.2 states that `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)`. This differs from later specifications, which only allow semicolons in quoted parameter values.
+Notably the specification does not specify any escaping mechanism of backslashes, meaning **a naturally occurring `\` at the end of a (non-standard) parameter value can cause ambiguity and break readers**.
+
+There are two ways to handle this situation:
+1. If only one parameter value ends with `\`, position the parameter as the last parameter of the property, just before the value. This is the preferred solution as it will work with readers unaware of inter-parameter whitespace. Note that `:` is not allowed in parameter values and thus has no escape sequence.
+2. If the parameter is _not_ the last parameter, instead insert a space (or horizontal tab) at the end of the value, thus breaking the escape sequence that otherwise would form. This is allowed by the formal grammar (sec. 2.9) for all parameters but the last:
+```
+ws        = 1*(SPACE / HTAB)
+params    = “;” [ws] paramlist
+paramlist = paramlist [ws] “;” [ws] param
+          / param
+```
 
 ## Key-less Parameters
 Section 2.1.2 says:
@@ -114,14 +134,11 @@ Section 2.1.2 says:
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
-* `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)` (sec. 2.1.2)
-* The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are now [deprecated][mimeRef]; `text/vcard` should be used instead.
-* Suggested file extension: `.vcf` (sec. 4.1)
 
 [spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [versit]:        https://en.wikipedia.org/wiki/Versit_Consortium
 [bnf]:           https://tools.ietf.org/html/rfc822#section-2
 [langTagCasing]: https://tools.ietf.org/html/rfc1766#section-2
-[charsetCasing]: https://www.iana.org/assignments/character-sets/character-sets.xhtml
+[charsetCasing]: https://tools.ietf.org/html/rfc1521#section-7.1.1
 [rfc2425]:       https://tools.ietf.org/html/rfc2425#section-5.8.2
 [mimeRef]:       https://tools.ietf.org/html/rfc6350#section-10.1

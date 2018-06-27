@@ -118,7 +118,7 @@ extension       = “X-” word
                 ; custom, non-standard properties and parameters
                 ; also non-standard values of standard parameters
 ```
-Looking at the definition of `word`, one may doubt whether space is included in the definition or not. For the syntax to stay unambiguous however, space must be excluded; if not, one cannot differentiate a leading or ending space in a parameter value from [additionally inserted parameter whitespace](#extra-parameter-whitespace).
+Looking at the definition of `word`, one may doubt whether space is included in the definition or not. For the syntax to stay unambiguous however, space must be excluded; if not, one cannot differentiate a leading or ending space in a parameter value from [additionally inserted parameter whitespace](#extra-parameter-whitespace). It would also make sense that space is excluded since horizontal tabs are.
 
 The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of ``!"#$%&'()*+-/0123456789;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\^_`abcdefghijklmnopqrstuvwxyz{|}~``. Of course such an inclusion of special symbol characters leads to encoding complications, in this case due to the `\` and `;` characters:
 * [A raw parameter value ending with an `\` requires special encoding care.](#semicolons-in-parameter-values)

@@ -6,6 +6,28 @@ The specification itself has several weak points, incl. inconsistencies and what
 * Suggested file extension: `.vcf` (sec. 4.1)
 * The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are now [deprecated][mimeRef]; **`text/vcard` should be used instead**.
 
+## Number of vCards in a Stream
+According to the formal grammar (sec. 2.9), a vCard file may only contain a single vCard:
+```
+wsls       = 1*(SPACE / HTAB / CRLF)
+vcard_file = [wsls] vcard [wsls]
+```
+This conflict with the rest of the specification which numerous times declare that **a data stream may contain multiple vCards**. Here is the definition of a data stream from section 1.1:
+> **A vCard is a data stream consisting of one or more vCard objects.** The individual vCard definitions can be identified and parsed within the datastream. **The vCard data stream may exist as a persistent form in a file system**, document management system, network connection between two network endpoints, or in any other digital transport that has an abstraction of a stream of bytes.
+
+And here is an explicit requirement of a reader being able to handle multi-vCard data streams:
+> The vCard data stream can consist of multiple vCard objects.
+> **The vCard data stream can, sequentially, contain one or more vCard objects.**,
+> In addition, the vCard data stream can contain a property whose value is a nested vCard.
+> In both of these cases, each vCard object will be delimited by the vCard Delimiters.
+> **The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.**
+
+In conclusion, a vCard writer aiming for maximum compatibility should **only write a single vCard to individual data streams**, as per the defined formal grammar excluding additional whitespace (`[wsls]`); see grammar in [next section](#special-treatment-of-delimiters). A vCard reader should **expect multiple vCards to have been concatenated into a single vCard stream**, as per this modified grammar:
+```
+vcard_file = [wsls] vcard *([wsls] CRLF [wsls] vcard) [wsls]
+```
+Note that vCards and their properties are delimited — not terminated — by CRLF (sec. 2.1.3), although a writer _is_ allowed to include a terminating CRLF, for instance to reduce differences to vCards produced by later specifications.
+
 ## Special Treatment of Delimiters
 Section 2.1.1 leads the reader to expect v2.1 vCards and streams of these to always begin with the string `BEGIN:VCARD`:
 > A vCard data stream may include one or more vCard objects. An individual vCard object is identified within a data stream by the appearance of the Begin vCard Delimiter:
@@ -23,29 +45,17 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
              “END” [ws] “:” [ws] “VCARD”
 vcard_file = [wsls] vcard [wsls]
 ```
-As if one inconsistency is not enough, the formal grammar only allows one vCard object per file, which conflicts with the definition of a data stream (sec. 1.1):
-> **A vCard is a data stream consisting of one or more vCard objects**. The individual vCard definitions can be identified and parsed within the datastream. **The vCard data stream may exist as a persistent form in a file system**, document management system, network connection between two network endpoints, or in any other digital transport that has an abstraction of a stream of bytes.
 
-To decode a vCard data stream created by a writer of any of these inconsistent definitions, the superset of formal grammar to implement thus must allow one or more vCards for `vcard_file`; simultaneously inter-`vcard` whitespace should still be allowed to support simple concatenation of individual `vcard_file`s:
-```
-ws         = 1*(SPACE / HTAB)
-wsls       = 1*(SPACE / HTAB / CRLF)
-vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
-             items *CRLF
-             “END” [ws] “:” [ws] “VCARD”
-vcard_file = [wsls] vcard *([wsls] CRLF [wsls] vcard) [wsls]
-```
-Note that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since folding only is specified for properties (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace. See also "[Are delimiters folded?](#are-delimiters-folded)"
+It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#are-delimiters-folded) (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace; see also grammar in [previous section](#number-of-vcards-in-a-stream).
 
-When it comes to writing a compliant, uniformly reader-compatible v2.1 data stream, the subset of formal grammar to implement appears to be:
+The recommended formal grammar for _writing_ vCards is:
 ```
 vcard      = “BEGIN:VCARD” CRLF
              items
              “END:VCARD”
-vcard_file = vcard
-           ; Multi-vCard streams is not supported by all readers
+vcard_file = vcard *(CRLF vcard) [CRLF]
 ```
-Note that every `item` that `items` is made up by, by expansion ends with one or more CRLFs (sec. 2.9) and that vCards and their properties are delimited — not terminated — by CRLF (sec. 2.1.3, 2.9). **There is no CRLF after the last `END:VCARD`.**
+Note that each `item` of `items` itself ends with a CRLF, 
 
 ## Final END:VCARD is Optional
 **vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):
@@ -62,18 +72,18 @@ The specification only mentions case sensitivity two places:
 
 The immediate take-aways are that **property names are case insensitive** and that **values and groups by default are case sensitive** since nothing are stated about these — noteworthy, as later versions explicitly specifies groups as case insensitive.
 
-The casing rules for parameters are not clear though: What parts of a parameter is case insensitive? The key, value, or both? There are no examples or formal grammar comments to clarify this and there are no other standalone mentions of "parameters", only parameter values and references to whole parameters such as "parameter expression" (sec. 2.1.2), "parameter substrings" (sec. 2.1.3), and phrases such `by using the “CHARSET” property parameter` (sec. 2.1.6).
+The casing rules for parameters are not clear though: What parts of a parameter is case insensitive? The key, value, or both? There are no examples or formal grammar comments to clarify this and there are no other standalone mentions of "parameters", only parameter values and references to whole parameters such as "parameter substrings" (sec. 2.1.3), "parameter expression" (sec. 2.1.2), and phrases such `by using the “CHARSET” property parameter` (sec. 2.1.6).
 
 The best interpretation seems to be that **parameter keys are case insensitive** and that **the standard parameter values _may_ be treated as case insensitive**:
 1) If only parameter values were case insensitive, the section 2.1.2 passage would have used the consistent term "parameter values" rather than "parameters". Parameter keys at least are hence included in "parameters" and thus case insensitive.
-2) The concrete terminology is that the `specification of [...] property parameters is case insensitive`. A "property parameter specification" is only mentioned twice more in the specification, at the closing example of the section, where "property parameter specification" is used interchangeably with "property parameter expression". Since `property parameter expressions are specified as either a name=value or a value string` (sec. 2.1.2), this indicates that parameter values also are case insensitive.
+2) The concrete terminology is that the `specification of [...] property parameters is case insensitive`. A "property parameter specification" is only mentioned twice more in the specification, at the closing example of the section where "property parameter specification" is used interchangeably with "property parameter expression". Since `property parameter expressions are specified as either a name=value or a value string` (sec. 2.1.2), this indicates that parameter values indeed also are case insensitive.
 3) It is not insensible to treat both parameter keys and values as case insensitive:
-   * Most v2.1 vCard writers write uppercase parameters keys, but some *do* output lowercase keys, and parameters can unambiguously be identified despite casing differences.
+   * Most v2.1 vCard writers write uppercase parameters keys, but some _do_ output lowercase keys, and parameters _can_ unambiguously be identified despite casing differences.
    * Of all the v2.1 parameters specified, the values for the `ENCODING`, `VALUE` and `TYPE` parameters are all predefined with no risk of ambiguity in the advert of mixed casing. As for the `LANGUAGE` and `CHARSET` parameters, values are specified as `consistent with RFC 1766` (sec. 2.1.7) and as `any character set registered with the Internet Assigned Numbers Authority (IANA)` (sec. 2.1.6). Coincidentally, [RFC 1766 language tags are case insensitive][langTagCasing] and [so are IANA charset identifiers][charsetCasing].
-4) This interpretation aligns with the later vCard specifications e.g. [RFC 2425][rfc2425] which states that:
+4) The interpretation aligns with the later vCard specifications e.g. [RFC 2425, sec. 5.8.2][rfc2425], which states that:
 > Type names and **parameter names are case insensitive** (e.g., the type name "fn" is the same as "FN" and "Fn"). **Parameter values MAY be case sensitive or case insensitive**, depending on their definition.
 
-For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification. Also **different casings of the same group name should not be used**, neither for the same nor different groups.
+For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification. Additionally **different casings of the same group name should not be used**, neither for the same nor different groups. A lenient reader should naturally be able to handle these identifiers independently of their casing.
 
 ## Number of Groups
 Section 2.1.2 says:
@@ -82,7 +92,7 @@ Section 2.1.2 says:
 This clearly indicates that a property can be prefixed with a _single_ group name, something which section 2.1.4.2 supports:
 > The Property Grouping is identified by a character string prefix to the property name; separated by the Period character (ASCII decimal 46).
 
-Yet again, the formal grammar (sec 2.9) differs with its `groups` definition, which indicates that multiple groups in fact may be assigned to a property:
+Yet again, the formal grammar (sec 2.9) differs with its `groups` definition, which indicates that multiple groups may be assigned to a single property:
 ```
 groups = groups “.” word
        / word
@@ -98,7 +108,7 @@ Unlike later specifications, grouping a `NOTE` property with other properties ca
 
 ## Semicolons in Parameter Values
 Section 2.1.2 states that `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)`. This differs from later specifications, which only allow semicolons in quoted parameter values.
-Notably the specification does not specify any escaping mechanism of backslashes, meaning **a naturally occurring `\` at the end of a (non-standard) parameter value can cause ambiguity and break readers**.
+Notably the specification does not specify any escaping mechanism of backslashes, meaning **a naturally occurring `\` at the end of a parameter value can cause ambiguity and break readers**.
 
 There are two ways to handle this situation:
 1. If only one parameter value ends with `\`, position the parameter as the last parameter of the property, just before the value. This is the preferred solution as it will work with readers unaware of inter-parameter whitespace. Note that `:` is not allowed in parameter values and thus has no escape sequence.

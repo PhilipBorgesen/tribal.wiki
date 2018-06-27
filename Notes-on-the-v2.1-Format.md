@@ -219,6 +219,48 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
 ```
 When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also consider mixed value casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
 
+## Nested vCards
+A property value may have an entire vCard embedded as its value (sec. 2.1.4.1):
+> The vCard data stream can consist of multiple vCard objects. The vCard data stream can, sequentially, contain one or more vCard objects., In addition, **the vCard data stream can contain a property whose value is a nested vCard. In both of these cases, each vCard object will be delimited by the vCard Delimiters.** The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.
+
+This is done by inserting the entire vCard after the property that should have its value set, as exemplified by the relatively uncommon `AGENT` property (sec. 2.5.4):
+> This property is identified by the property name `AGENT`. The value of this property is a string containing another vCard object. An example of this property follows:
+> ```
+> AGENT:
+> BEGIN:VCARD
+> VERSION:2.1
+> N:Friday;Fred
+> TEL;WORK;VOICE:+1-213-555-1234
+> TEL;WORK;FAX:+1-213-555-5678
+> END:VCARD
+> ```
+
+Interestingly the formal grammar for the `AGENT` property does not declare the CRLF that makes the embedded vCard start on a new line (sec. 2.9), and the embedded vCard is hardly _just_ a string value as the example performs no folding, thus reinforcing that a full set of delimited vCard properties indeed have been inserted. The two are likely errors as the example in section 2.8.1 shows multiple nested vCards assigned to a single extension property which simultaneously stores their UIDs in a compound value:
+> the following example might be an extension for grouping vCard objects into a distribution list for the Design Work Group.
+> ```
+> BEGIN:VCARD
+> VERSION:2.1
+> X-DL;Design Work Group:List Item 1;List Item 2;List Item 3
+> BEGIN:VCARD
+> UID:List Item 1
+> N:John Smith
+> TEL:+1-213-555-1111
+> END:VCARD
+> BEGIN:VCARD
+> UID:List Item 2
+> N:I. M. Big
+> TEL:+1-213-555-9999
+> END:VCARD
+> BEGIN:VCARD
+> UID:List Item 3
+> N:Jane Doe
+> TEL:+1-213-555-5555
+> END:VCARD
+> END:VCARD
+> ```
+
+Ignoring that the example `X-DL` property sports an illegal parameter (`Design Work Group` — [spaces are not allowed](#custom-identifiers--values), and where is the parameter key?), this reinforces the interpretation that **embedded vCards belong to the property that they follow**, which furthermore may have its own separate value.
+
 ## Folding
 The folding procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:
 
@@ -290,8 +332,35 @@ In that case, here are your options:
 ---------------
 # TODO
 
-## Nested vCards
-* `a vCard can include other, nested vCard objects` (sec. 2)
+## Encoding
+
+## Charset
+
+## Value
+Section 2.1.3:
+* Newlines are encoded as CRLF.
+* Values containing CRLF must be encoded as quoted-printable or base64.
+  * Add references and comments on these encoding formats.
+* Values may consist of multiple fields (component) delimited by `;`. Such multi-field values are called compound values.
+  * A `;` inside a field _must_ be escaped with a `\`
+  * `;`s in normal values are not escaped with `\`
+
+The formal grammar defines each component as:
+```
+strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
+          ; To include a semicolon in this string, it must be escaped
+          ; with a “\” character.
+nonsemi   = <any non-control ASCII except “;”>
+```
+What the heck does `“\” CRLF` mean?
+
+The compound values allow some of the components to be missing, e.g.:
+```
+addressparts = 0*6(strnosemi “;”) strnosemi
+             ; PO Box, Extended Address, Street, Locality, Region, Postal
+             ; Code, Country Name
+```
+But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data. It is probably be better to always write all fields and then leave some of them empty.
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)

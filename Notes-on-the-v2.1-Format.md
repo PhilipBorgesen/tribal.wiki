@@ -106,6 +106,31 @@ A lenient reader could decide to support the formal grammar definition but in pr
 Unlike later specifications, grouping a `NOTE` property with other properties carry the semantic meaning of that note/comment pertaining to those properties (sec. 2.6.1). The introduction of section 2 even gives an example:
 > For example, the properties for a telephone number and comment can be grouped in order to preserve the coupling of the annotation with the telephone number.
 
+## Custom Identifiers & Values
+The specification specifies a number of predefined names for properties and parameters that one may use. It also allows custom groups, properties, and parameters to be declared, loosely defining their names as "strings" (sec. 2.1.4.2, 2.8.1). So which characters may these "strings" contain?
+
+Here is an overview based on the formal grammar in section 2.9:
+```
+word            = <any printable 7bit us-ascii except []=:., >
+group           = word
+extension-value = word          ; the value of a custom parameter
+extension       = “X-” word
+                ; custom, non-standard properties and parameters
+                ; also non-standard values of standard parameters
+```
+Looking at the definition of `word`, one may doubt whether space is included in the definition or not. For the syntax to stay unambiguous however, space must be excluded; if not, one cannot differentiate a leading or ending space in a parameter value from [additionally inserted parameter whitespace](#extra-parameter-whitespace).
+
+The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of ``!"#$%&'()*+-/0123456789;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\^_`abcdefghijklmnopqrstuvwxyz{|}~``. Of course such an inclusion of special symbol characters leads to complications, in this case due to the `\` and `;` characters:
+* [A raw parameter value ending with an `\` requires special encoding care.](#semicolons-in-parameter-values)
+* A raw parameter value cannot contain the sequence `\;` as that would be unescaped to a single semicolon.
+* Property and parameter names cannot include `;` as that would be ambiguous with the parameter delimiter; they _may_ however contain and end with `\` as the parameter delimiter cannot be escaped outside parameter values.
+* Although not ambiguous, group names _should not_ contain `;` as simple readers could parse that as the separator between the property name and parameters. A sophisticated reader can handle this case correctly by detecting the presence of `.` at a later, otherwise illegal position.
+
+For best compatibility it is recommended for vCard producers to **limit group, property, and parameter names to the US-ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425].
+
+Also note that section 2.8.1 explicitly specifies the extension prefix `X-` as capitalized, which is another reason to always [encode property names in uppercase](#case-sensitivity). The specification also recommends extensions to include a vendor prefix in order to "facilitate readability of the extensions and minimize possible collision of names between different vendors" (sec. 2.8.1). Section 5 exemplifies these prefixes:
+> It is requested that any vendor-specific extensions include the vendor identification sub-string in the extension name. **For example, the extension name _X-ABC-_ for an extension created by the ABC organization.**
+
 ## Extra Parameter Whitespace
 According to the formal grammar (sec. 2.9) **extra whitespace may surround each individual parameter key and value**, except after the final parameter value:
 ```
@@ -238,7 +263,7 @@ There is a limit on how much we can learn from the RFC though. Particularly the 
 So transferring our findings to v2.1 vCards, these seem to be the folding rules:
 * **You fold by inserting a CRLF before a horizontal tab or space.**
   * You should prefer to fold properties after the occurrence of a delimiter.
-  * You should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces; otherwise you risk data loss when the property is unfolded by an implementation that greedily collapses multiple whitespaces.
+  * **You should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces**; otherwise you risk data loss when the property is unfolded by an implementation that greedily collapses multiple whitespaces.
   * Although you have no good reason, and for compatibility reasons should abstain, you are allowed to insert extra horizontal tabs or spaces at the fold, given that the semantic meaning will be preserved upon unfolding the line.
 * **You unfold a fold by removing the CRLF.**
 
@@ -249,16 +274,19 @@ The specification only states that lines encoded as quoted-printable must be lim
 
 Later specifications recommends what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values. It should also be noted that the specification's quoted-printable examples appear to include the group, name, and parameters of the property in the line count of that property's first value line.
 
-### I want to fold, but there is no whitespace...
-TODO
+If you are to embed the vCard into other protocols, [notably mail][mailLimits], there might be other line limitations.
 
-## Group Names and Custom Identifiers
+### I want to fold, but there is no whitespace...
+In that case, here are your options:
+* You can [insert whitespace after any of the `;` parameter delimiters](#extra-parameter-whitespace) and then fold there.
+* You can encode a value as base64 and insert whitespace to be folded as you please.
+* You can **fold before or after an unfoldable word**, instead creating lines of uniform length. This is the recommended and most cross-compatible solution.
+
+---------------
+# TODO
 
 ## Nested vCards
 * `a vCard can include other, nested vCard objects` (sec. 2)
-
-## Non-standard Properties and Parameters
-* Vendor-specific extension names SHOULD be prefixed with a vendor identification sub-string, e.g. `X-ABC-` for an extension created by the ABC organization. (sec. 5)
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
@@ -274,3 +302,4 @@ TODO
 [rfcFolding]:    https://tools.ietf.org/html/rfc822#section-3.1.1
 [qp]:            https://tools.ietf.org/html/rfc1521#section-5.1
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
+[mailLimits]:    https://tools.ietf.org/html/rfc5321#section-4.5.3.1.6

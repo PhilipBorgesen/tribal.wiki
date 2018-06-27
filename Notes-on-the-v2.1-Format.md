@@ -269,6 +269,11 @@ So transferring our findings to v2.1 vCards, these seem to be the folding rules:
 
 While these folding rules are what makes sense, many of the examples throughout the specification fails to unfold cleanly, as the folded lines appear to be indented with 2–4 spaces (sec. 2.1.3) or a tab rendered with a width of that many spaces (sec. 2.2.3), or even no whitespace at all (sec. 2.3.2, 2.6.1), which is illegal. Noteworthy however is that the four-space-indented base64 encoding examples actually _are_ valid, as the base64 encoding is specified [in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
 
+### Can property names be folded?
+The formal grammar (sec. 2.9) has comment at the declaration of the property `name` saying that `these may be “folded”`. This does not makes sense however as [individual names cannot contain whitespace](#custom-identifiers--values); thus the earliest possible location for foldable whitespace is [just after the parameter delimiter](#extra-parameter-whitespace).
+
+The comment _could_ be taken to mean that whitespace freely may be inserted into property names to fold them, as whitespace legally cannot exist inside a property name and thus unambiguously can be ignored, preserving semantics. The most simple and cross-compliant interpretation however is that _the comment is a mistake_, meaning that **property names cannot be folded**.
+
 ### When should a property be folded?
 The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting, as its quoted-printable format is [defined by RFC 1521][qp], which allows quoted-printable lines to be one character longer through its requirement of `encoded lines be no more than 76 characters long`. Its base64 encodings are also defined [in terms of RFC 1521][base64], which requires each line to be `of no more than 76 characters each`.
 

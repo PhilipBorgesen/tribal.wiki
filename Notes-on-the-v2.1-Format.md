@@ -7,7 +7,7 @@ The specification itself has several weak points, incl. inconsistencies and what
 * The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are now [deprecated][mimeRef]; **`text/vcard` should be used instead**.
 
 ## Number of vCards in a Stream
-According to the formal grammar (sec. 2.9), a vCard file may only contain a single vCard:
+According to the formal grammar a vCard file may only contain a single vCard (sec. 2.9):
 ```
 wsls       = 1*(SPACE / HTAB / CRLF)
 vcard_file = [wsls] vcard [wsls]
@@ -22,11 +22,11 @@ And here is an explicit requirement of a reader being able to handle multi-vCard
 > In both of these cases, each vCard object will be delimited by the vCard Delimiters.
 > **The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.**
 
-In conclusion, a vCard writer aiming for maximum compatibility should **only write a single vCard to individual data streams**, as per the defined formal grammar excluding additional whitespace (`[wsls]`); see grammar in [next section](#special-treatment-of-delimiters). A vCard reader should **expect multiple vCards to have been concatenated into a single vCard stream**, as per this modified grammar:
+In conclusion, a vCard writer aiming for maximum compatibility should **only write a single vCard to individual data streams**, as per the defined formal grammar, but excluding additional whitespace (`[wsls]`); see the grammar in [next section](#special-treatment-of-delimiters). A vCard reader should **expect multiple vCards to have been concatenated into a single vCard stream**, as per this modified grammar:
 ```
 vcard_file = [wsls] vcard *([wsls] CRLF [wsls] vcard) [wsls]
 ```
-Note that vCards and their properties are delimited — not terminated — by CRLF (sec. 2.1.3), although a writer _is_ allowed to include a terminating CRLF, for instance to reduce differences to vCards produced by later specifications.
+Note that vCards and their properties are delimited — not terminated — by CRLF (sec. 2.1.3), although a writer _is_ allowed to include a terminating CRLF.
 
 ## Special Treatment of Delimiters
 Section 2.1.1 leads the reader to expect v2.1 vCards and streams of these to always begin with the string `BEGIN:VCARD`:
@@ -46,7 +46,7 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
 vcard_file = [wsls] vcard [wsls]
 ```
 
-It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#are-delimiters-folded) (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace; see also grammar in [previous section](#number-of-vcards-in-a-stream).
+It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#are-delimiters-folded) (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace; see also the grammar in [previous section](#number-of-vcards-in-a-stream).
 
 The recommended formal grammar for _writing_ vCards is:
 ```
@@ -83,7 +83,7 @@ The best interpretation seems to be that **parameter keys are case insensitive**
 4) The interpretation aligns with the later vCard specifications e.g. [RFC 2425, sec. 5.8.2][rfc2425], which states that:
 > Type names and **parameter names are case insensitive** (e.g., the type name "fn" is the same as "FN" and "Fn"). **Parameter values MAY be case sensitive or case insensitive**, depending on their definition.
 
-For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification. Additionally **different casings of the same group name should not be used**, neither for the same nor different groups. A lenient reader should naturally be able to handle these identifiers independently of their casing.
+For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification. Additionally **different casings of the same group name should not be used**, neither for the same nor different groups. A lenient reader should be able to handle these identifiers independent of their casing.
 
 ## Number of Groups
 Section 2.1.2 says:
@@ -97,7 +97,7 @@ Yet again, the formal grammar (sec 2.9) differs with its `groups` definition, wh
 groups = groups “.” word
        / word
 ```
-A lenient reader could decide to support the formal grammar definition but in practice multi-group properties do not seem to exist in the wild. It should therefore be safe for both readers and writers to **only support one group identifier per property**.
+A lenient reader could decide to support the formal grammar definition but in practice no implementation seems to generate multi-group properties. It should therefore be safe for both readers and writers to **only support one group identifier per property**. This also simplifies the data model.
 
 ## Group Semantics
 **Group names carry no meaning in themselves** and implementations are free to rename group names as they wish, as long as the member properties stay the same (sec. 2.1.4.2):

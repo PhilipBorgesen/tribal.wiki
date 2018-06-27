@@ -7,7 +7,7 @@ The specification itself has several weak points, incl. inconsistencies and what
 * The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are now [deprecated][mimeRef]; **`text/vcard` should be used instead**.
 
 ## Number of vCards in a Stream
-According to the formal grammar a vCard file may only contain a single vCard (sec. 2.9):
+According to the formal grammar (sec. 2.9) a vCard file may only contain a single vCard:
 ```
 wsls       = 1*(SPACE / HTAB / CRLF)
 vcard_file = [wsls] vcard [wsls]
@@ -22,7 +22,7 @@ And here is an explicit requirement of a reader being able to handle multi-vCard
 > In both of these cases, each vCard object will be delimited by the vCard Delimiters.
 > **The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.**
 
-In conclusion, a vCard writer aiming for maximum compatibility should **only write a single vCard to individual data streams**, as per the defined formal grammar, but excluding additional whitespace (`[wsls]`); see the grammar in [next section](#special-treatment-of-delimiters). A vCard reader should **expect multiple vCards to have been concatenated into a single vCard stream**, as per this modified grammar:
+In conclusion, a vCard writer aiming for maximum compatibility should **only write a single vCard to individual data streams**, as per the defined formal grammar, but excluding additional whitespace (`[wsls]`); see the grammar at the end of [next section](#special-treatment-of-delimiters). A vCard reader should **expect multiple vCards to have been concatenated into a single vCard stream**, as per this modified grammar:
 ```
 vcard_file = [wsls] vcard *([wsls] CRLF [wsls] vcard) [wsls]
 ```
@@ -46,7 +46,7 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
 vcard_file = [wsls] vcard [wsls]
 ```
 
-It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#are-delimiters-folded) (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace; see also the grammar in [previous section](#number-of-vcards-in-a-stream).
+It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#are-delimiters-folded) (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
 
 The recommended formal grammar for _writing_ vCards is:
 ```
@@ -55,7 +55,7 @@ vcard      = “BEGIN:VCARD” CRLF
              “END:VCARD”
 vcard_file = vcard *(CRLF vcard) [CRLF]
 ```
-Note that each `item` of `items` itself ends with a CRLF, 
+Note that each `item` of `items` itself ends with a CRLF.
 
 ## Final END:VCARD is Optional
 **vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):
@@ -97,11 +97,11 @@ Yet again, the formal grammar (sec 2.9) differs with its `groups` definition, wh
 groups = groups “.” word
        / word
 ```
-A lenient reader could decide to support the formal grammar definition but in practice no implementation seems to generate multi-group properties. It should therefore be safe for both readers and writers to **only support one group identifier per property**. This also simplifies the data model.
+A lenient reader could decide to support the formal grammar definition but in practice no implementation in use seems to generate multi-group properties. It should therefore be safe for both readers and writers to **only support one group identifier per property**; this also simplifies the data model.
 
 ## Group Semantics
 **Group names carry no meaning in themselves** and implementations are free to rename group names as they wish, as long as the member properties stay the same (sec. 2.1.4.2):
-> _A Property Grouping_ is the definition of a method for specifying a collection of related properties within a vCard object. There is no requirement on a vCard reader that it preserve the property group name. However, the vCard reader is required to preserve the grouping of the properties.
+> _A Property Grouping_ is the definition of a method for specifying a collection of related properties within a vCard object. **There is no requirement on a vCard reader that it preserve the property group name. However, the vCard reader is required to preserve the grouping of the properties.**
 
 Unlike later specifications, grouping a `NOTE` property with other properties carry the semantic meaning of that note/comment pertaining to those properties (sec. 2.6.1). The introduction of section 2 even gives an example:
 > For example, the properties for a telephone number and comment can be grouped in order to preserve the coupling of the annotation with the telephone number.
@@ -120,13 +120,15 @@ extension       = “X-” word
 ```
 Looking at the definition of `word`, one may doubt whether space is included in the definition or not. For the syntax to stay unambiguous however, space must be excluded; if not, one cannot differentiate a leading or ending space in a parameter value from [additionally inserted parameter whitespace](#extra-parameter-whitespace).
 
-The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of ``!"#$%&'()*+-/0123456789;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\^_`abcdefghijklmnopqrstuvwxyz{|}~``. Of course such an inclusion of special symbol characters leads to complications, in this case due to the `\` and `;` characters:
+The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of ``!"#$%&'()*+-/0123456789;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\^_`abcdefghijklmnopqrstuvwxyz{|}~``. Of course such an inclusion of special symbol characters leads to encoding complications, in this case due to the `\` and `;` characters:
 * [A raw parameter value ending with an `\` requires special encoding care.](#semicolons-in-parameter-values)
 * A raw parameter value cannot contain the sequence `\;` as that would be unescaped to a single semicolon.
 * Property and parameter names cannot include `;` as that would be ambiguous with the parameter delimiter; they _may_ however contain and end with `\` as the parameter delimiter cannot be escaped outside parameter values.
 * Although not ambiguous, group names _should not_ contain `;` as simple readers could parse that as the separator between the property name and parameters. A sophisticated reader can handle this case correctly by detecting the presence of `.` at a later, otherwise illegal position.
 
-For best compatibility it is recommended for vCard producers to **limit group, property, and parameter names to the US-ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425].
+For best compatibility it is recommended for vCard producers to **limit group, property, and parameter names to the US-ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425]. This avoids most of the complications listed above.
+
+While `[]= .,` and the non-printable US-ASCII characters are not allowed by `word`, lenient readers should handle those gracefully anyway. No complications arise from accepting non-printable characters or `[] ,`, `=` can unambiguously be handled outside parameter names given `;` does not occur before it, and `.` can unambiguously be handled in group names and `word`s occurring after the first `=` in a parameter.
 
 Also note that section 2.8.1 explicitly specifies the extension prefix `X-` as capitalized, which is another reason to always [encode property names in uppercase](#case-sensitivity). The specification also recommends extensions to include a vendor prefix in order to "facilitate readability of the extensions and minimize possible collision of names between different vendors" (sec. 2.8.1). Section 5 exemplifies these prefixes:
 > It is requested that any vendor-specific extensions include the vendor identification sub-string in the extension name. **For example, the extension name _X-ABC-_ for an extension created by the ABC organization.**
@@ -146,14 +148,14 @@ param     = “TYPE”     [ws] “=“ [ws] ptypeval
           / “X-” word  [ws] “=“ [ws] word
           / knowntype
 ```
-A reader should naturally be able to handle these, while a writer is better of not outputting these. Note however that they have their [corner-case uses](#semicolons-in-parameter-values).
+A reader should be able to handle these, while a writer generally should abstain from outputting these. Note however that they have their [corner-case](#semicolons-in-parameter-values) [encoding uses](#i-want-to-fold-but-there-is-no-whitespace).
 
 ## Semicolons in Parameter Values
 Section 2.1.2 states that `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)`. This differs from later specifications, which only allow semicolons in quoted parameter values.
 Notably the specification does not specify any escaping mechanism of backslashes, meaning **a naturally occurring `\` at the end of a parameter value can cause ambiguity and break readers**.
 
-There are two ways to handle this situation:
-1. If only one parameter value ends with `\`, position the parameter as the last parameter of the property, just before the value. This is the preferred solution as it will work with readers unaware of inter-parameter whitespace. Note that `:` is not allowed in parameter values and thus has no escape sequence.
+There are two ways to handle this situation for a writer:
+1. If only one parameter value ends with `\`, position that parameter as the last parameter of the property, just before the value. This is the preferred solution as it will work with readers unaware of inter-parameter whitespace. Note that `:` is not allowed in parameter values and thus has no escape sequence.
 2. If the parameter is _not_ the last parameter, instead insert a space (or horizontal tab) after the value, thus breaking the escape sequence that otherwise would form. [This is allowed](#extra-parameter-whitespace) by the formal grammar (sec. 2.9) for all parameters but the last.
 
 ## Key-less Parameters
@@ -214,8 +216,8 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
       / “LANGUAGE” [ws] “=“ [ws] langval
       / “X-” word  [ws] “=“ [ws] word
       / knowntype
-      / “INLINE” / “URL” / “CONTENT-ID” / “CID”
-      / “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64”
+      / “INLINE” / “URL” / “CONTENT-ID” / “CID”          ; VALUE values
+      / “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64”  ; ENCODING values
 ```
 When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also consider mixed value casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
 
@@ -328,6 +330,8 @@ In that case, here are your options:
 * You can [insert whitespace after any of the `;` parameter delimiters](#extra-parameter-whitespace) and then fold there.
 * You can encode a value as base64 and insert whitespace to be folded as you please.
 * You can **fold before or after an unfoldable word**, instead creating lines of uniform length. This is the recommended and most cross-compatible solution.
+
+When a writer has the option to insert whitespace to fold, **space should be chosen over horizontal tab**: Spaces are rendered consistently across viewers and take up less visual space, which combined improves human readability of the raw vCard data.
 
 ---------------
 # TODO

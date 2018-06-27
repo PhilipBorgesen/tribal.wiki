@@ -222,7 +222,7 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
 When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also consider mixed value casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
 
 ## Nested vCards
-A property value may have an entire vCard embedded as its value (sec. 2.1.4.1):
+A property may have an entire vCard embedded as its value (sec. 2.1.4.1):
 > The vCard data stream can consist of multiple vCard objects. The vCard data stream can, sequentially, contain one or more vCard objects., In addition, **the vCard data stream can contain a property whose value is a nested vCard. In both of these cases, each vCard object will be delimited by the vCard Delimiters.** The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.
 
 This is done by inserting the entire vCard after the property that should have its value set, as exemplified by the relatively uncommon `AGENT` property (sec. 2.5.4):
@@ -237,7 +237,7 @@ This is done by inserting the entire vCard after the property that should have i
 > END:VCARD
 > ```
 
-Interestingly the formal grammar for the `AGENT` property does not declare the CRLF that makes the embedded vCard start on a new line (sec. 2.9), and the embedded vCard is hardly _just_ a string value as the example performs no folding, thus reinforcing that a full set of delimited vCard properties indeed have been inserted. The two are likely errors as the example in section 2.8.1 shows multiple nested vCards assigned to a single extension property which simultaneously stores their UIDs in a compound value:
+Interestingly the formal grammar for the `AGENT` property does not declare the CRLF that makes the embedded vCard start on a new line (sec. 2.9), and the embedded vCard is hardly _just_ a string value as the example performs no folding, thus reinforcing that a full set of delimited vCard properties indeed have been inserted. The two are likely errors as the example in section 2.8.1 shows multiple nested vCards assigned to a single compound-value extension property:
 > the following example might be an extension for grouping vCard objects into a distribution list for the Design Work Group.
 > ```
 > BEGIN:VCARD
@@ -261,7 +261,7 @@ Interestingly the formal grammar for the `AGENT` property does not declare the C
 > END:VCARD
 > ```
 
-Ignoring that the example `X-DL` property sports an illegal parameter (`Design Work Group` — [spaces are not allowed](#custom-identifiers--values), and where is the parameter key?), this reinforces the interpretation that **embedded vCards belong to the property that they follow**, which furthermore may have its own separate value.
+Ignoring that the example `X-DL` property sports an illegal parameter (`Design Work Group` — [spaces are not allowed](#custom-identifiers--values), and where is the parameter key?), this reinforces the interpretation that **embedded vCards belong to the property that they follow**, which furthermore may be assigned a normal value.
 
 ## Folding
 The folding procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:
@@ -289,7 +289,7 @@ And here is a nearly identical, shortened exempt from [RFC 822, sec. 3.1.1][rfcF
 >
 > [...] it is recommended that structured fields, such as those containing addresses, limit folding to higher-level syntactic breaks.
 
-By reading into RFC 822 we get two pieces of information that are missing in the v2.1 specification, namely the definition of `LWSP-char`s and linear white space, in RFC 822 called `linear-white-space`:
+By reading into RFC 822 we get two pieces of information that are missing in the v2.1 specification, namely the definition of `LWSP-char`s and linear white space, in RFC 822 called `linear-white-space` (RFC 822, sec. 3.3):
 ```
 LWSP-char          = SPACE / HTAB          ; semantics = SPACE
 linear-white-space = 1*([CRLF] LWSP-char)  ; semantics = SPACE
@@ -308,20 +308,20 @@ So transferring our findings to v2.1 vCards, these seem to be the folding rules:
 * **You fold by inserting a CRLF before a horizontal tab or space.**
   * You should prefer to fold properties after the occurrence of a delimiter.
   * **You should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces**; otherwise you risk data loss when the property is unfolded by an implementation that greedily collapses multiple whitespaces.
-  * Although you have no good reason, and for compatibility reasons should abstain, you are allowed to insert extra horizontal tabs or spaces at the fold, given that the semantic meaning will be preserved upon unfolding the line.
+  * Although you have no good reason, and for compatibility reasons should not, you are allowed to insert extra horizontal tabs or spaces at the fold, given that the semantic meaning will be preserved upon unfolding the line.
 * **You unfold a fold by removing the CRLF.**
 
 While these folding rules are what makes sense, many of the examples throughout the specification fails to unfold cleanly, as the folded lines appear to be indented with 2–4 spaces (sec. 2.1.3) or a tab rendered with a width of that many spaces (sec. 2.2.3), or even no whitespace at all (sec. 2.3.2, 2.6.1), which is illegal. Noteworthy however is that the four-space-indented base64 encoding examples actually _are_ valid, as the base64 encoding is specified [in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
 
 ### Can property names be folded?
-The formal grammar (sec. 2.9) has comment at the declaration of the property `name` saying that `these may be “folded”`. This does not makes sense however as [individual names cannot contain whitespace](#custom-identifiers--values); thus the earliest possible location for foldable whitespace is [just after the parameter delimiter](#extra-parameter-whitespace).
+The formal grammar (sec. 2.9) has a comment at the declaration of the property `name` saying that `these may be “folded”`. This does not makes sense however as [individual names cannot contain whitespace](#custom-identifiers--values); thus the earliest possible location for foldable whitespace is [just after the parameter delimiter](#extra-parameter-whitespace).
 
 The comment _could_ be taken to mean that whitespace freely may be inserted into property names to fold them, as whitespace legally cannot exist inside a property name and thus unambiguously can be ignored, preserving semantics. The most simple and cross-compliant interpretation however is that _the comment is a mistake_, meaning that **property names cannot be folded**.
 
 ### When should a property be folded?
-The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting, as its quoted-printable format is [defined by RFC 1521][qp], which allows quoted-printable lines to be one character longer through its requirement of `encoded lines be no more than 76 characters long`. Its base64 encodings are also defined [in terms of RFC 1521][base64], which requires each line to be `of no more than 76 characters each`.
+The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting as its quoted-printable format is [defined by RFC 1521][qp], which allows quoted-printable lines to be one character longer. Its base64 encodings are also defined [in terms of RFC 1521][base64], which requires each line to be `of no more than 76 characters each`.
 
-Later specifications recommends what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values. It should also be noted that the specification's quoted-printable examples appear to include the group, name, and parameters of the property in the line count of that property's first value line.
+Later specifications recommend what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values. It should also be noted that the specification's quoted-printable examples appear to include the group, name, and parameters of the property in the line count of that property's first value line.
 
 If you are to embed the vCard into other protocols, [notably mail][mailLimits], there might be other line limitations.
 

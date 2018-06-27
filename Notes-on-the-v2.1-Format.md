@@ -106,19 +106,30 @@ A lenient reader could decide to support the formal grammar definition but in pr
 Unlike later specifications, grouping a `NOTE` property with other properties carry the semantic meaning of that note/comment pertaining to those properties (sec. 2.6.1). The introduction of section 2 even gives an example:
 > For example, the properties for a telephone number and comment can be grouped in order to preserve the coupling of the annotation with the telephone number.
 
+## Extra Parameter Whitespace
+According to the formal grammar (sec. 2.9) **extra whitespace may surround each individual parameter key and value**, except after the final parameter value:
+```
+ws        = 1*(SPACE / HTAB)
+params    = “;” [ws] paramlist
+paramlist = paramlist [ws] “;” [ws] param
+          / param
+param     = “TYPE”     [ws] “=“ [ws] ptypeval
+          / “VALUE”    [ws] “=“ [ws] pvalueval
+          / “ENCODING” [ws] “=“ [ws] pencodingval
+          / “CHARSET”  [ws] “=“ [ws] charsetval
+          / “LANGUAGE” [ws] “=“ [ws] langval
+          / “X-” word  [ws] “=“ [ws] word
+          / knowntype
+```
+A reader should naturally be able to handle these, while a writer is better of not outputting these. Note however that they have their [corner-case uses](#semicolons-in-parameter-values).
+
 ## Semicolons in Parameter Values
 Section 2.1.2 states that `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)`. This differs from later specifications, which only allow semicolons in quoted parameter values.
 Notably the specification does not specify any escaping mechanism of backslashes, meaning **a naturally occurring `\` at the end of a parameter value can cause ambiguity and break readers**.
 
 There are two ways to handle this situation:
 1. If only one parameter value ends with `\`, position the parameter as the last parameter of the property, just before the value. This is the preferred solution as it will work with readers unaware of inter-parameter whitespace. Note that `:` is not allowed in parameter values and thus has no escape sequence.
-2. If the parameter is _not_ the last parameter, instead insert a space (or horizontal tab) at the end of the value, thus breaking the escape sequence that otherwise would form. This is allowed by the formal grammar (sec. 2.9) for all parameters but the last:
-```
-ws        = 1*(SPACE / HTAB)
-params    = “;” [ws] paramlist
-paramlist = paramlist [ws] “;” [ws] param
-          / param
-```
+2. If the parameter is _not_ the last parameter, instead insert a space (or horizontal tab) after the value, thus breaking the escape sequence that otherwise would form. [This is allowed](#extra-parameter-whitespace) by the formal grammar (sec. 2.9) for all parameters but the last.
 
 ## Key-less Parameters
 **Parameters which unambiguously can be identified from their value may leave out the parameter key and `=`** (sec. 2.1.2):
@@ -147,7 +158,7 @@ knowntype    = “DOM” / “INTL” / “POSTAL” / “PARCEL” / “HOME”
              / “PCM” / “X509” / “PGP”
 ```
 
-And yes, of course, the formal grammar again conflicts with the textual description. Section 2.1.2 explicitly exemplifies a key-less `ENCODING` parameter (`QUOTED-PRINTABLE`) just after the passage quoted above:
+To no surprise the formal grammar yet again conflicts with the textual description, which in section 2.1.2, just after the passage quoted above, explicitly exemplifies a key-less `ENCODING` parameter (`QUOTED-PRINTABLE`):
 > For example a complete property parameter specification might be:
 > ```
 > NOTE;ENCODING=QUOTED-PRINTABLE:Don’t remember to order Girl=
@@ -169,7 +180,7 @@ And in section 2.6.3 another key-less `ENCODING` parameter (`BASE64`) is exempli
 >     ...
 > ```
 
-A writer seeking compatibility with other readers should use the formal grammar referenced above, i.e. **only produce key-less `TYPE` parameters** (and skip the `[ws]`s). A lenient reader should instead use this following definition of `param`, which also **allow parameter decoding from stand alone values predefined for `VALUE` and `ENCODING` parameters**:
+A writer seeking compatibility with other readers should use the formal grammar referenced above, i.e. **only produce key-less `TYPE` parameters** (and [skip the `[ws]`s](#extra-parameter-whitespace)). A lenient reader should instead use this following definition of `param`, which also **allow parameter decoding from stand alone values predefined for `VALUE` and `ENCODING` parameters**:
 ```
 param = “TYPE”     [ws] “=“ [ws] ptypeval
       / “VALUE”    [ws] “=“ [ws] pvalueval
@@ -184,16 +195,16 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
 When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also consider mixed value casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
 
 ## Folding
-The folding procedure described by the specification (sec. 2.1.3) is cryptic and difficult to make sense of. Here is a break-down:
+The folding procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:
 
 ### Lines are delimited, not terminated
-[As already explained][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).
+[As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).
 
 ### Are delimiters folded?
-Section 2.1.3 says `Long lines of text can be split into a multiple-line representation` but afterwards only mentions unfolding to the single-line representation of a _property definition_. If delimiters merely are (complicated) sentinel strings and not properties, then this makes it uncertain whether those can be folded. **Writers should therefore not fold the delimiters** (and really, there is no need), but a lenient reader may want to handle those; [see earlier advice](#special-treatment-of-delimiters).
+Section 2.1.3 says `Long lines of text can be split into a multiple-line representation` but afterwards only mentions unfolding to the single-line representation of a _property definition_. If [delimiters merely are (complicated) sentinel strings and not properties](#special-treatment-of-delimiters), then this makes it uncertain whether those can be folded. **Writers should therefore not fold the delimiters** (and really, there is no need), but a lenient reader may want to handle those.
 
 ### How do you actually fold/unfold?
-The folding technique description is almost directly copied from [RFC 822][rfcFolding], which is key to understanding how folding actually works. Here is the v2.1 specification wording stripped from its example:
+The folding technique description is almost directly copied from RFC 822, which provide insights to understand how folding is meant to work. Here is the v2.1 specification wording stripped from its example:
 > wherever there may be linear white space (NOT simply LWSP-chars), a CRLF immediately followed by at least one LWSP-char may instead be inserted.
 >
 > The process of moving from this folded multiple-line representation of a _property definition_ to its single line representation is called “unfolding”.
@@ -201,7 +212,7 @@ The folding technique description is almost directly copied from [RFC 822][rfcFo
 >
 > It is recommended that folding be limited to higher-level syntactic breaks in structured components of the property definition.
 
-And here is a nearly identical, shortened [RFC 822][rfcFolding] exempt, it too stripped from examples:
+And here is a nearly identical, shortened exempt from [RFC 822, sec. 3.1.1][rfcFolding], it too stripped from examples:
 > wherever there may be linear-white-space (NOT simply LWSP-chars), a CRLF immediately followed by AT LEAST one LWSP-char may instead be inserted.
 >
 > The process of moving from this folded multiple-line representation of a _header field_ to its single line representation is called "unfolding".
@@ -215,35 +226,33 @@ LWSP-char          = SPACE / HTAB          ; semantics = SPACE
 linear-white-space = 1*([CRLF] LWSP-char)  ; semantics = SPACE
                                            ; CRLF => folding
 ```
-The next piece we are missing is context: RFC 822 describes header fields that consist of a name and body. Header field bodies may either be plain text or follow some syntax described as a series of lexical tokens; the former are called unstructured fields, while the latter are called structured fields (RFC 822, sec. 3.1.2).
 
-Inside RFC 822's structured fields, individual lexical tokens may be separated by any amount of `linear-white-space` deemed necessary, such as to allow the structured field to be folded. Ultimately however, the inter-token whitespace will be ignored, and so any amount of `LWSP-char`s has the semantics of a single space, which may serve to delimit tokens that are not self-delimiting (RFC 822, sec. 3.1.4 and 3.4.2).
+The next piece we are missing is context: RFC 822 describes header fields that consist of a name and body, the latter either being plain text or a structured field described as a series of lexical tokens (RFC 822, sec. 3.1.2).
+Inside structured fields, individual lexical tokens may be separated by any amount of `linear-white-space` deemed necessary, such as to allow the structured field to be folded. Ultimately however, the inter-token whitespace will be ignored, and so any amount of `LWSP-char`s has the semantics of a single space, which may serve to delimit tokens that are not self-delimiting (RFC 822, sec. 3.1.4 and 3.4.2). This is what the BNF-notation refers to with its `semantics = SPACE` comment and why folding allows one or more `LWSP-char`s to be inserted.
 
-When the RFC recommends limiting folding to "higher-level syntactic breaks" it means that folds preferably should be inserted between lexical tokens, rather than inside them, such as is possible in quoted-string tokens.
-Any folding done inside tokens that are whitespace sensitive should however be done in such a way that the unfolding procedure will regenerate the original, non-folded token; inserting CRLF followed by a different or multiple `LWSP-char`s compared to the original `LWSP-char` is one sure way to mess this up.
+When the RFC recommends limiting folding to "higher-level syntactic breaks" it means that folds preferably should be inserted between lexical tokens, rather than inside them, such as is possible with `quoted-string` tokens.
+Any folding done inside tokens that are whitespace sensitive should also be done in such a way that the unfolding procedure will regenerate the original, non-folded token; inserting CRLF followed by a different or multiple `LWSP-char`s compared to the original is one sure way to mess this up.
 
 There is a limit on how much we can learn from the RFC though. Particularly the RFC does not explain in which cases there may be `LWSP-char`s but not `linear-white-space` as per the cryptic `wherever there may be linear-white-space (NOT simply LWSP-chars)`. The gist seems to be that you can fold a line wherever you wish, inserting as many `LWSP-char`s as you wish, _as long as you ensure that the original meaning will be preserved when unfolding removes the CRLF_.
 
 So transferring our findings to v2.1 vCards, these seem to be the folding rules:
 * **You fold by inserting a CRLF before a horizontal tab or space.**
   * You should prefer to fold properties after the occurrence of a delimiter.
-  * You should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces; otherwise you risk data loss when the property is unfolded by another reader.
-  * Although you have no good reason, you are allowed to insert extra horizontal tabs or spaces at the fold, given that the semantic meaning will be preserved upon unfolding the line. For compatibility reasons you should not do it though.
+  * You should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces; otherwise you risk data loss when the property is unfolded by an implementation that greedily collapses multiple whitespaces.
+  * Although you have no good reason, and for compatibility reasons should abstain, you are allowed to insert extra horizontal tabs or spaces at the fold, given that the semantic meaning will be preserved upon unfolding the line.
 * **You unfold a fold by removing the CRLF.**
 
-While these folding rules are what makes sense and what v2.1 writers usually implement, many of the examples throughout the specification fails to unfold cleanly, as the folded lines appear to be indented with 2–4 spaces (sec. 2.1.3), a tab rendered with a width of that many spaces, or even no whitespace at all (sec. 2.3.2, 2.6.1), which is illegal. Noteworthy however is that the four-space-indented base64 encoding examples actually _are_ valid, as [the base64 encoding is specified in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
+While these folding rules are what makes sense, many of the examples throughout the specification fails to unfold cleanly, as the folded lines appear to be indented with 2–4 spaces (sec. 2.1.3) or a tab rendered with a width of that many spaces (sec. 2.2.3), or even no whitespace at all (sec. 2.3.2, 2.6.1), which is illegal. Noteworthy however is that the four-space-indented base64 encoding examples actually _are_ valid, as the base64 encoding is specified [in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
 
 ### When should a property be folded?
-The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting, as [its quoted-printable format is defined in terms of RFC 1521][qp], which allows quoted-printable lines to be one character longer through its requirement of `encoded lines be no more than 76 characters long`. Its [base64 encodings are also defined in terms of RFC 1521][base64], which requires each line to be `of no more than 76 characters each`.
+The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting, as its quoted-printable format is [defined by RFC 1521][qp], which allows quoted-printable lines to be one character longer through its requirement of `encoded lines be no more than 76 characters long`. Its base64 encodings are also defined [in terms of RFC 1521][base64], which requires each line to be `of no more than 76 characters each`.
 
-Later specifications recommends what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values. It should also be noted that all the specification's quoted-printable examples seemingly includes the group, name, and parameters of the property in the line count of that property's first value line.
+Later specifications recommends what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values. It should also be noted that the specification's quoted-printable examples appear to include the group, name, and parameters of the property in the line count of that property's first value line.
 
 ### I want to fold, but there is no whitespace...
 TODO
 
 ## Group Names and Custom Identifiers
-
-## Extra Parameter Whitespace
 
 ## Nested vCards
 * `a vCard can include other, nested vCard objects` (sec. 2)

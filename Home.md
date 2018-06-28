@@ -1,5 +1,5 @@
 # Overview
-Tribal is a lenient vCard decoding/encoding Go library currently in development. Its current API and implementation is in flux and highly unstable to the point where it is yet not ready for publication.
+Tribal is a vCard decoding/encoding Go framework currently in development. Its current API and implementation is in flux and highly unstable to the point where it is yet not ready for publication.
 
 The Tribal wiki will serve as home for usage documentation beyond the scope of GoDoc. It will collect information on the vCard specifications and formats to help guide the design and implementation, provide Tribal users with help to correctly work with vCards, and serve as a useful vCard overview for authors of future vCard libraries.
 
@@ -12,6 +12,6 @@ The Tribal wiki will serve as home for usage documentation beyond the scope of G
 * Extensible support for non-standard parameters and properties.
 
 ### Out of Scope
+* Full-blown writer functionality; compatibility is a moving target.
 * Specialized out-of-the-box handling of non-standard parameters or properties.
-* Encoding presets for specific vCard reader implementations.
 * CardDAV functionality.

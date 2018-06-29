@@ -9,7 +9,7 @@ The Tribal wiki will serve as home for usage documentation beyond the scope of G
 * Correct decoding of valid vCards; lenient decoding of specification incompliant vCards.
 * Syntactically compliant vCard encoding; let programs freely choose what to encode.
 * Direct manipulation of the vCard data model.
-* Extensible support for non-standard parameters and properties.
+* Extensible support for extension parameters and properties.
 
 ### Out of Scope
 * Full-blown writer functionality; compatibility is a moving target.

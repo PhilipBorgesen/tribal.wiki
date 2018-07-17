@@ -1,5 +1,5 @@
 ## Introduction
-**vCards can be described as virtual business cards** in the regard that they can record all the same contact information as an ordinary paper business cards, including multimedia such as photos and company logos.
+**vCards can be described as virtual business cards** in the regard that they can record all the same contact information as ordinary paper business cards, including multimedia such as photos and company logos.
 More general however, a vCard records information related to a single contact, may it be an individual, a company, an organization, a computer system, or a grouping of any of these entities. vCards are ubiquitous and the most common means to exchange contact information between consumer applications, may it be e-mail programs or address book applications.  
 
 ## Data Model

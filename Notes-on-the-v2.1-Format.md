@@ -338,6 +338,8 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 
 ## Encoding
 
+Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred.
+
 ## Charset
 
 ## Value
@@ -365,6 +367,12 @@ addressparts = 0*6(strnosemi “;”) strnosemi
              ; Code, Country Name
 ```
 But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data. It is probably be better to always write all fields and then leave some of them empty.
+
+Section 2.1.8 describes the `VALUE` parameter as describing the location of the value:
+* `INLINE` is the default and means the value literally is the value.
+* `URL` means the value is a URL to the actual value; mostly used for multimedia.
+* `Content-ID`, or preferably `CID`, means the value is a reference to a MIME entity in the mail that transported the vCard. Outside specialized mail implementations, these have no use.
+  * Note: The section 2.1.8 Content-ID value example contains a leading `<`, which appears to be a mistake. Content-IDs are surrounded by `<` and `>` in MIME headers, the clamps are not part of the IDs themselves.
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)

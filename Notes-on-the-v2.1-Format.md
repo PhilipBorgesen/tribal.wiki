@@ -380,7 +380,7 @@ Section 2.1.8 describes the `VALUE` parameter as describing the location of the 
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
-* The `VALUE`, `ENCODING`, `CHARSET`, `LANGUAGE` parameters may be used on any property (sec. 2.1.5, 2.1.6, 2.1.7, 2.1.8); some combinations might not make sense though (e.g. setting `CHARSET` on an image).
+* The `VALUE`, `ENCODING`, `CHARSET`, `LANGUAGE` parameters may be used on any property (sec. 2.1.5, 2.1.6, 2.1.7, 2.1.8); some combinations might not make sense though (e.g. declaring the charset of an image).
 
 [spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [versit]:        https://en.wikipedia.org/wiki/Versit_Consortium

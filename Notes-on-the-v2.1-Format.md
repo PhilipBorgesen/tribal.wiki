@@ -221,6 +221,11 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
 ```
 When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also consider mixed value casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
 
+## Language
+Differing from later specifications, which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however, as vCard producers generally have little knowledge about the language of data they encode, meaning the language might not be specified even when different from the default. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important. If the language in question is en-US, the default language should not be relied upon for the sake of compatibility.
+
+Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification ([RFC 5646][rfc5646], [RFC 4646][rfc4646], [RFC 3066][rfc3066]) and need simplification before use in a v2.1 vCard.
+
 ## Nested vCards
 A property may have an entire vCard embedded as its value (sec. 2.1.4.1):
 > The vCard data stream can consist of multiple vCard objects. The vCard data stream can, sequentially, contain one or more vCard objects., In addition, **the vCard data stream can contain a property whose value is a nested vCard. In both of these cases, each vCard object will be delimited by the vCard Delimiters.** The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.
@@ -337,7 +342,6 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 # TODO
 
 ## Encoding
-
 Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred.
 
 ## Charset
@@ -376,6 +380,7 @@ Section 2.1.8 describes the `VALUE` parameter as describing the location of the 
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
+* The `VALUE`, `ENCODING`, `CHARSET`, `LANGUAGE` parameters may be used on any property (sec. 2.1.5, 2.1.6, 2.1.7, 2.1.8); some combinations might not make sense though (e.g. the CHARSET of an image).
 
 [spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [versit]:        https://en.wikipedia.org/wiki/Versit_Consortium
@@ -389,3 +394,7 @@ Section 2.1.8 describes the `VALUE` parameter as describing the location of the 
 [qp]:            https://tools.ietf.org/html/rfc1521#section-5.1
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
 [mailLimits]:    https://tools.ietf.org/html/rfc5321#section-4.5.3.1.6
+[rfc1766]:       https://tools.ietf.org/html/rfc1766#section-2
+[rfc5646]:       https://tools.ietf.org/html/rfc5646#section-2
+[rfc4646]:       https://tools.ietf.org/html/rfc4646#section-2
+[rfc3066]:       https://tools.ietf.org/html/rfc3066#section-2

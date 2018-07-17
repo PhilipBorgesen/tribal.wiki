@@ -378,7 +378,7 @@ Section 2.1.8 describes the `VALUE` parameter as describing the location of the 
 * `Content-ID`, or preferably `CID`, means the value is a reference to a MIME entity in the mail that transported the vCard. Outside specialized mail implementations, these have no use.
   * Note: The section 2.1.8 Content-ID value example contains a leading `<`, which appears to be a mistake. Content-IDs are surrounded by `<` and `>` in MIME headers, the clamps are not part of the IDs themselves.
 
-Note that section 2.1.8 allows an `URL` value to be set for any property, while at the same time discouraging use on `VERSION`, `NOTE`, `UID`, and `TZ` properties.
+Note that while section 2.1.8 allows non-`INLINE` values to be set for any property, external references should be reserved to multimedia data. In addition to improving compatibility, all the important contact information will remain accessible despite network failures.
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)

@@ -1,6 +1,6 @@
 v2.1 is the oldest of the published vCard formats, dating back to September, 1996 where the [vCard: The Electronic Business Card][spec] specification was published by the [versit Consortium][versit]. Old cellphones are likely to communicate contact information in this format, and so is Microsoft-based products such as Outlook.
 
-The specification itself has several weak points, incl. inconsistencies and what appears to be contractions, especially between its textual description and formal grammar. The below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. All section references will be to the v2.1 specification mentioned above, while emphasis in block quotes will be added to point out passages of interest.
+The specification itself has several weak points, incl. inconsistencies and what appears to be contractions, especially between its textual description and formal grammar. The below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. Unless otherwise stated, all section references will be to the v2.1 specification mentioned above, while emphasis in block quotes will be added to point out passages of interest.
 
 ## File Extension and Media Type
 * Suggested file extension: `.vcf` (sec. 4.1)

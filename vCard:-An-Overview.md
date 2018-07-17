@@ -3,7 +3,7 @@
 More general however, a vCard records information related to a single contact, may it be an individual, a company, an organization, a computer system, or a grouping of any of these entities. vCards are ubiquitous and the most common means to exchange contact information between consumer applications, may it be e-mail programs or address book applications.  
 
 ## Data Model
-Logically each vCard consists of a set of **properties**, each describing some aspect of the contact or being metadata about the vCard itself. Each property is made up by an identifying name, a value, a set of parameters (key/value attributes), and optionally a group name. Multiple properties sharing the same **group** name are grouped together, usually to relate one property to another, such as an address label to a structured representation of the same address.
+Logically each vCard consists of a set of **properties**, each describing some aspect of the contact or being metadata about the vCard itself. Each property is made up by an identifying name, a value, a set of parameters (key/value attributes), and optionally a group name. Multiple properties sharing the same **group name** are grouped together, usually to relate one property to another, such as an address label to a structured representation of the same address.
 
 **Parameters** are property metadata: They describe some aspect of the property, either its encoding, what contexts the property applies to (e.g. work or home), alternative encodings of the property value itself, or similar. Each parameter may carry a single value or — depending of parameter — a list of multiple values, with valid values predeclared either by enumeration or type specification.
 

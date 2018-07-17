@@ -130,7 +130,7 @@ For best compatibility it is recommended for vCard producers to **limit group, p
 
 While `[]= .,` and the non-printable US-ASCII characters are not allowed by `word`, lenient readers should handle those gracefully anyway. No complications arise from accepting non-printable characters or `[] ,`, `=` can unambiguously be handled outside parameter names given `;` does not occur before it, and `.` can unambiguously be handled in group names and `word`s occurring after the first `=` in a parameter.
 
-Also note that section 2.8.1 explicitly specifies the extension prefix `X-` as capitalized, which is another reason to always [encode property names in uppercase](#case-sensitivity). The specification also recommends extensions to include a vendor prefix in order to "facilitate readability of the extensions and minimize possible collision of names between different vendors" (sec. 2.8.1). Section 5 exemplifies these prefixes:
+Also note that section 2.8.1 explicitly specifies the extension prefix `X-` as capitalized, which is another reason to always [encode property names in uppercase](#case-sensitivity). **The specification also recommends extensions to include a vendor prefix** in order to "facilitate readability of the extensions and minimize possible collision of names between different vendors" (sec. 2.8.1). Section 5 exemplifies these prefixes:
 > It is requested that any vendor-specific extensions include the vendor identification sub-string in the extension name. **For example, the extension name _X-ABC-_ for an extension created by the ABC organization.**
 
 ## Extra Parameter Whitespace

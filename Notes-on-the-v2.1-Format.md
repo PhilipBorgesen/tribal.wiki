@@ -226,17 +226,23 @@ Differing from later specifications, which specify no default language, a v2.1 v
 
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification ([RFC 5646][rfc5646], [RFC 4646][rfc4646], [RFC 3066][rfc3066]) and need simplification before use in a v2.1 vCard.
 
-## All Property Values May Be URLs
-Section 2.1.8 describes the `VALUE` parameter as describing the location of the property's value:
+## May All Property Values Be Located Externally?
+Section 2.1.8 describes the `VALUE` parameter as declaring the location of the property's value:
 * `INLINE` is the default and means the property value literally is the value.
-* `URL` means the property value is a URL to the actual value; mostly used for multimedia.
-* `Content-ID`, or preferably `CID`, means the property value is a reference to a MIME entity value in the mail that transported the vCard. Outside specialized mail implementations these have no use.
-  * Note: The section 2.1.8 Content-ID value example contains a leading `<`, which appears to be a mistake. Content-IDs are surrounded by `<` and `>` in MIME headers, the clamps are not part of the IDs themselves.
+* `URL` means the property value is a URL to the actual value.
+* `Content-ID`, or preferably `CID`, means the property value is a reference to a MIME entity value in the email that transported the vCard. Outside specialized mail implementations these have no use.
+  * Note: The section 2.1.8 sample Content-ID value contains a leading `<`, which appears to be a mistake. While Content-IDs are surrounded by `<` and `>` in MIME headers, the clamps are not part of the IDs themselves.
 
-Note that while section 2.1.8 allows `URL` values to be set for any property, external references should be reserved to multimedia data, a use suggested by section 2.1.9. In addition to improving compatibility, all important contact information will then be accessible despite network failures.
+The section then goes on to say that `This property parameter may be used on any property`, seemingly allowing all properties to locate their values externally. For compatibility however, **the `VALUE` parameter should only be used on multimedia properties** such as `PHOTO` and `SOUND`; only few if any readers support this parameter on non-multimedia properties. Indeed the specification says:
+> This property parameter may be used on any property. However, **the use of this parameter on some properties may not make sense**; for example the Version, Time Zone, Comment, Unique Identifier, properties .
+
+The only places where the specification _does_ mention or showcases `VALUE` parameters are with multimedia properties, the most direct being in section 2.1.9:
+> The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. **The binary information may either be referenced with a Uniform Reference Locator (URL)** or placed inline in the vCard as the value of a property.
+
+While multimedia _may_ be stored outside a vCard, generally **writers should also store multimedia inline** to ensure its availability.
 
 ## Formatted Value Newline: CRLF
-Inline text-based property values represent formatted newlines as CRLF sequences. Since these clash with the normal vCard line delimiters, property values containing newlines must be encoded as either [quoted-printable or base64](#encoding-selection) (sec. 2.1.3).
+Inline text-based **property values represent formatted newlines as CRLF** sequences. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#encoding-selection)** (sec. 2.1.3).
 
 ## Nested vCards
 A property may have an entire vCard embedded as its value (sec. 2.1.4.1):
@@ -351,7 +357,7 @@ In that case, here are your options:
 When a writer has the option to insert whitespace to fold, **space should be chosen over horizontal tab**: Spaces are rendered consistently across viewers and take up less visual space, which combined improves human readability of the raw vCard data.
 
 ---------------
-# TODO
+# Work in Progress
 
 ## Encoding Selection
 v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are restricted to. The encoding of property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding on a transport level e.g. through MIME headers. In case of the latter, individual properties may further be reversed to 7-bit.
@@ -369,7 +375,7 @@ TODO
 
 ## Charset
 
-### Compound Values
+## Compound Values
 Section 2.1.3:
 * Values may consist of multiple fields (component) delimited by `;`. Such multi-field values are called compound values.
   * A `;` inside a field _must_ be escaped with a `\`

@@ -226,20 +226,30 @@ Differing from later specifications, which specify no default language, a v2.1 v
 
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification ([RFC 5646][rfc5646], [RFC 4646][rfc4646], [RFC 3066][rfc3066]) and need simplification before use in a v2.1 vCard.
 
-## May All Property Values Be Located Externally?
+## All Property Values May Be Stored Externally?
 Section 2.1.8 describes the `VALUE` parameter as declaring the location of the property's value:
 * `INLINE` is the default and means the property value literally is the value.
 * `URL` means the property value is a URL to the actual value.
 * `Content-ID`, or preferably `CID`, means the property value is a reference to a MIME entity value in the email that transported the vCard. Outside specialized mail implementations these have no use.
   * Note: The section 2.1.8 sample Content-ID value contains a leading `<`, which appears to be a mistake. While Content-IDs are surrounded by `<` and `>` in MIME headers, the clamps are not part of the IDs themselves.
 
-The section then goes on to say that `This property parameter may be used on any property`, seemingly allowing all properties to locate their values externally. For compatibility however, **the `VALUE` parameter should only be used on multimedia properties** such as `PHOTO` and `SOUND`; only few if any readers support this parameter on non-multimedia properties. Indeed the specification says:
-> This property parameter may be used on any property. However, **the use of this parameter on some properties may not make sense**; for example the Version, Time Zone, Comment, Unique Identifier, properties .
+The section then goes on to say that `This property parameter may be used on any property`, seemingly allowing all properties to locate their values externally. But then it says:
+> However, **the use of this parameter on some properties may not make sense**; for example the Version, Time Zone, Comment, Unique Identifier, properties .
 
-The only places where the specification _does_ mention or showcases `VALUE` parameters are with multimedia properties, the most direct being in section 2.1.9:
+The only places where the specification _does_ mention or showcases `VALUE` parameters are with multimedia properties, the most direct being about binary values in section 2.1.9:
 > The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. **The binary information may either be referenced with a Uniform Reference Locator (URL)** or placed inline in the vCard as the value of a property.
 
-While multimedia _may_ be stored outside a vCard, generally **writers should also store multimedia property values inline** to ensure their availability.
+Looking at the formal grammar (sec. 2.9), the compound and `AGENT` property definitions leave no way to declare URL values, meaning those properties seemingly always have their values stored inline:
+```
+item = [groups “.”] name    [params] “:” value CRLF
+     / [groups “.”] “ADR”   [params] “:” addressparts CRLF
+     / [groups “.”] “ORG”   [params] “:” orgparts CRLF
+     / [groups “.”] “N”     [params] “:” nameparts CRLF
+     / [groups “.”] “AGENT” [params] “:” vcard CRLF
+```
+
+In the end it is not clear exactly which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) that `VALUE` may be used with; **a lenient reader should be able to handle `VALUE` on any property** although not necessarily automatically act upon it.
+For compatibility a writer should **only use the `VALUE` parameter on multimedia properties**, although those also may be inlined such as to ensure availability despite network failures. 
 
 ## Formatted Value Newline: CRLF
 Inline text-based **property values represent formatted newlines as CRLF** sequences. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#encoding-selection)** (sec. 2.1.3).

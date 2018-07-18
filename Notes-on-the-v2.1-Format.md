@@ -226,6 +226,8 @@ Differing from later specifications, which specify no default language, a v2.1 v
 
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification ([RFC 5646][rfc5646], [RFC 4646][rfc4646], [RFC 3066][rfc3066]) and need simplification before use in a v2.1 vCard.
 
+Note also that the `LANGUAGE` parameter `may be used on any property` although `the use of this parameter on some properties may not make sense` (sec. 2.1.7). In other words the parameter may appear where it makes no sense but remains valid.
+
 ## All Property Values May Be Stored Externally?
 Section 2.1.8 describes the `VALUE` parameter as declaring the location of the property's value:
 * `INLINE` is the default and means the property value literally is the value.
@@ -414,7 +416,7 @@ But which fields are missing if fewer than six are written? Seems like the latte
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
-* The `VALUE`, `ENCODING`, `CHARSET`, `LANGUAGE` parameters may be used on any property (sec. 2.1.5, 2.1.6, 2.1.7, 2.1.8); some combinations might not make sense though, such as declaring the charset of an image.
+* The `ENCODING` and `CHARSET` parameters may be used on any property (sec. 2.1.5, 2.1.6); some combinations might not make sense though, such as declaring the charset of an image.
 
 [spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [versit]:        https://en.wikipedia.org/wiki/Versit_Consortium

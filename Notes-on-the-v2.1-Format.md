@@ -226,7 +226,7 @@ Differing from later specifications, which specify no default language, a v2.1 v
 
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification ([RFC 5646][rfc5646], [RFC 4646][rfc4646], [RFC 3066][rfc3066]) and need simplification before use in a v2.1 vCard.
 
-Note also that the `LANGUAGE` parameter `may be used on any property` although `the use of this parameter on some properties may not make sense` (sec. 2.1.7). In other words the parameter may appear where it makes no sense but remains valid.
+Note also that the `LANGUAGE` parameter `may be used on any property` although `the use of this parameter on some properties may not make sense` (sec. 2.1.7). In other words, a lenient reader should be able to handle `LANGUAGE` on any property although not necessarily assign any special meaning to it.
 
 ## All Property Values May Be Stored Externally?
 Section 2.1.8 describes the `VALUE` parameter as declaring the location of the property's value:

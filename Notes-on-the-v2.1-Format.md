@@ -2,11 +2,41 @@ v2.1 is the oldest of the published vCard formats, dating back to September, 199
 
 The specification itself has several weak points, incl. inconsistencies and what appears to be contractions, especially between its textual description and formal grammar. The below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. Unless otherwise stated, all section references will be to the v2.1 specification mentioned above, while emphasis in block quotes will be added to point out passages of interest.
 
-## File Extension and Media Type
+### Contents
+1. [Format Structure](#format-structure)
+   1. [File extension and media type](#file-extension-and-media-type)
+   2. [Number of vCards in a stream](#number-of-vcards-in-a-stream)
+   3. [Special treatment of delimiters](#special-treatment-of-delimiters)
+   4. [Final END:VCARD is optional](#final-endvcard-is-optional)
+2. [Identifiers](#identifiers)
+   1. [Case sensitivity](#case-sensitivity)
+   2. [Custom identifiers & values](#custom-identifiers--values)
+3. [Groups](#groups)
+   1. [Number of groups](#number-of-groups)
+   2. [Group semantics](#group-semantics)
+4. [Parameters](#parameters)
+   1. [Extra parameter whitespace](#extra-parameter-whitespace)
+   2. [Semicolons in parameter values](#semicolons-in-parameter-values)
+   3. [Key-less parameters](#key-less-parameters)
+5. [Values](#values)
+   1. [Default language: American English](#default-language-american-english)
+   2. [All property values may be stored externally?](#all-property-values-may-be-stored-externally)
+   3. [Formatted value newline: CRLF](#formatted-value-newline-crlf)
+   4. [Nested vCards](#nested-vcards)
+6. [Folding](#folding)
+   1. [Lines are delimited, not terminated](#lines-are-delimited-not-terminated)
+   2. [Can delimiters be folded?](#can-delimiters-be-folded)
+   3. [How do you actually fold/unfold?](#how-do-you-actually-foldunfold)
+   4. [Can property names be folded?](#can-property-names-be-folded)
+   5. [When should a property be folded?](#when-should-a-property-be-folded)
+   6. [I want to fold, but there is no whitespace...](#i-want-to-fold-but-there-is-no-whitespace)
+
+## Format Structure
+### File extension and media type
 * Suggested file extension: `.vcf` (sec. 4.1)
 * The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are now [deprecated][mimeRef]; **`text/vcard` should be used instead**.
 
-## Number of vCards in a Stream
+### Number of vCards in a stream
 According to the formal grammar (sec. 2.9) a vCard file may only contain a single vCard:
 ```
 wsls       = 1*(SPACE / HTAB / CRLF)
@@ -28,7 +58,7 @@ vcard_file = [wsls] vcard *([wsls] CRLF [wsls] vcard) [wsls]
 ```
 Note that vCards and their properties are delimited — not terminated — by CRLF (sec. 2.1.3), although a writer _is_ allowed to include a terminating CRLF.
 
-## Special Treatment of Delimiters
+### Special treatment of delimiters
 Section 2.1.1 leads the reader to expect v2.1 vCards and streams of these to always begin with the string `BEGIN:VCARD`:
 > A vCard data stream may include one or more vCard objects. An individual vCard object is identified within a data stream by the appearance of the Begin vCard Delimiter:
 >
@@ -46,7 +76,7 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
 vcard_file = [wsls] vcard [wsls]
 ```
 
-It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#are-delimiters-folded) (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
+It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
 
 The recommended formal grammar for _writing_ vCards is:
 ```
@@ -57,7 +87,7 @@ vcard_file = vcard *(CRLF vcard) [CRLF]
 ```
 Note that each `item` of `items` itself ends with a CRLF.
 
-## Final END:VCARD is Optional
+### Final END:VCARD is optional
 **vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):
 > **The vCard object is terminated with either the logical end of the data stream** or the appearance of the End vCard Delimiter as the first character on a line:
 >
@@ -65,7 +95,8 @@ Note that each `item` of `items` itself ends with a CRLF.
 
 Although technically optional, a vCard writer should always write the `END:VCARD` delimiter for the sake of compatibility.
 
-## Case Sensitivity
+## Identifiers
+### Case sensitivity
 The specification only mentions case sensitivity two places:
 * `The specification of property names and property parameters is case insensitive` (sec. 2.1.2)
 * `All literal property names are valid as upper, lower, or mixed case` (sec. 2.9)
@@ -85,28 +116,7 @@ The best interpretation seems to be that **parameter keys are case insensitive**
 
 For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification. Additionally **different casings of the same group name should not be used**, neither for the same nor different groups. A lenient reader should be able to handle these identifiers independent of their casing.
 
-## Number of Groups
-Section 2.1.2 says:
-> The property name, along with **an optional grouping label**, must appear as the first characters on a line.
-
-This clearly indicates that a property can be prefixed with a _single_ group name, something which section 2.1.4.2 supports:
-> The Property Grouping is identified by a character string prefix to the property name; separated by the Period character (ASCII decimal 46).
-
-Yet again, the formal grammar (sec 2.9) differs with its `groups` definition, which indicates that multiple groups may be assigned to a single property:
-```
-groups = groups “.” word
-       / word
-```
-A lenient reader could decide to support the formal grammar definition but in practice no implementation in use seems to generate multi-group properties. It should therefore be safe for both readers and writers to **only support one group identifier per property**; this also simplifies the data model.
-
-## Group Semantics
-**Group names carry no meaning in themselves** and implementations are free to rename group names as they wish, as long as the member properties stay the same (sec. 2.1.4.2):
-> _A Property Grouping_ is the definition of a method for specifying a collection of related properties within a vCard object. **There is no requirement on a vCard reader that it preserve the property group name. However, the vCard reader is required to preserve the grouping of the properties.**
-
-Unlike later specifications, grouping a `NOTE` property with other properties carry the semantic meaning of that note/comment pertaining to those properties (sec. 2.6.1). The introduction of section 2 even gives an example:
-> For example, the properties for a telephone number and comment can be grouped in order to preserve the coupling of the annotation with the telephone number.
-
-## Custom Identifiers & Values
+### Custom identifiers & values
 The specification specifies a number of predefined names for properties and parameters that one may use. It also allows custom groups, properties, and parameters to be declared, loosely defining their names as "strings" (sec. 2.1.4.2, 2.8.1). So which characters may these "strings" contain?
 
 Here is an overview based on the formal grammar in section 2.9:
@@ -133,7 +143,30 @@ While `[]= .,` and the non-printable US-ASCII characters are not allowed by `wor
 Also note that section 2.8.1 explicitly specifies the extension prefix `X-` as capitalized, which is another reason to always [encode property names in uppercase](#case-sensitivity). **The specification also recommends extensions to include a vendor prefix** in order to "facilitate readability of the extensions and minimize possible collision of names between different vendors" (sec. 2.8.1). Section 5 exemplifies these prefixes:
 > It is requested that any vendor-specific extensions include the vendor identification sub-string in the extension name. **For example, the extension name _X-ABC-_ for an extension created by the ABC organization.**
 
-## Extra Parameter Whitespace
+## Groups
+### Number of groups
+Section 2.1.2 says:
+> The property name, along with **an optional grouping label**, must appear as the first characters on a line.
+
+This clearly indicates that a property can be prefixed with a _single_ group name, something which section 2.1.4.2 supports:
+> The Property Grouping is identified by a character string prefix to the property name; separated by the Period character (ASCII decimal 46).
+
+Yet again, the formal grammar (sec 2.9) differs with its `groups` definition, which indicates that multiple groups may be assigned to a single property:
+```
+groups = groups “.” word
+       / word
+```
+A lenient reader could decide to support the formal grammar definition but in practice no implementation in use seems to generate multi-group properties. It should therefore be safe for both readers and writers to **only support one group identifier per property**; this also simplifies the data model.
+
+### Group semantics
+**Group names carry no meaning in themselves** and implementations are free to rename group names as they wish, as long as the member properties stay the same (sec. 2.1.4.2):
+> _A Property Grouping_ is the definition of a method for specifying a collection of related properties within a vCard object. **There is no requirement on a vCard reader that it preserve the property group name. However, the vCard reader is required to preserve the grouping of the properties.**
+
+Unlike later specifications, grouping a `NOTE` property with other properties carry the semantic meaning of that note/comment pertaining to those properties (sec. 2.6.1). The introduction of section 2 even gives an example:
+> For example, the properties for a telephone number and comment can be grouped in order to preserve the coupling of the annotation with the telephone number.
+
+## Parameters
+### Extra parameter whitespace
 According to the formal grammar (sec. 2.9) **extra whitespace may surround each individual parameter key and value**, except after the final parameter value:
 ```
 ws        = 1*(SPACE / HTAB)
@@ -150,7 +183,7 @@ param     = “TYPE”     [ws] “=“ [ws] ptypeval
 ```
 A reader should be able to handle these, while a writer generally should abstain from outputting these. Note however that they have their [corner-case](#semicolons-in-parameter-values) [encoding uses](#i-want-to-fold-but-there-is-no-whitespace).
 
-## Semicolons in Parameter Values
+### Semicolons in parameter values
 Section 2.1.2 states that `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)`. This differs from later specifications, which only allow semicolons in quoted parameter values.
 Notably the specification does not specify any escaping mechanism of backslashes, meaning **a naturally occurring `\` at the end of a parameter value can cause ambiguity and break readers**.
 
@@ -158,7 +191,7 @@ There are two ways to handle this situation for a writer:
 1. If only one parameter value ends with `\`, position that parameter as the last parameter of the property, just before the value. This is the preferred solution as it will work with readers unaware of inter-parameter whitespace. Note that `:` is not allowed in parameter values and thus has no escape sequence.
 2. If the parameter is _not_ the last parameter, instead insert a space (or horizontal tab) after the value, thus breaking the escape sequence that otherwise would form. [This is allowed](#extra-parameter-whitespace) by the formal grammar (sec. 2.9) for all parameters but the last.
 
-## Key-less Parameters
+### Key-less parameters
 **Parameters which unambiguously can be identified from their value may leave out the parameter key and `=`** (sec. 2.1.2):
 > The property parameter expressions are specified as either a name=value or a value string. The value string can be specified alone in those cases where the value is unambiguous.
 
@@ -221,14 +254,15 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
 ```
 When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also consider mixed value casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
 
-## Default Language: American English
+## Values
+### Default language: American English
 Differing from later specifications, which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however, as vCard producers generally have little knowledge about the language of data they encode, meaning the language might be left unspecified even when not American English. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important. If the language in question is en-US, the default language should not be relied upon for the sake of compatibility.
 
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification ([RFC 5646][rfc5646], [RFC 4646][rfc4646], [RFC 3066][rfc3066]) and need simplification before use in a v2.1 vCard.
 
 Note also that the `LANGUAGE` parameter `may be used on any property` although `the use of this parameter on some properties may not make sense` (sec. 2.1.7). In other words, a lenient reader should be able to handle a `LANGUAGE` parameter on any property although not necessarily assign any special meaning to it.
 
-## All Property Values May Be Stored Externally?
+### All property values may be stored externally?
 Section 2.1.8 describes the `VALUE` parameter as declaring the location of the property's value:
 * `INLINE` is the default and means the property value literally is the value.
 * `URL` means the property value is a URL to the actual value.
@@ -253,12 +287,12 @@ item = [groups “.”] name    [params] “:” value CRLF
 In the end it is not clear exactly which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) that `VALUE` may be used with; **a lenient reader should be able to handle a `VALUE` parameter on any property** although not necessarily automatically act upon it.
 For compatibility a writer should **only use the `VALUE` parameter on multimedia properties**, although those also may be inlined such as to ensure availability despite network failures. 
 
-## Formatted Value Newline: CRLF
+### Formatted value newline: CRLF
 Inline text-based **property values represent formatted newlines as CRLF** sequences. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#encoding-selection)** (sec. 2.1.3).
 
 A lenient reader may also opt to treat [other character sequences as formatted newlines][newlines], for example the *nix-style standalone LF character commonly represented by `\n` in programming languages. As other reader implementations may do similar conversions for text, literal CR and LF characters are at risk of being interpreted as or converted to CRLF newlines. If possible, **CR and LF should be avoided in text**.
 
-## Nested vCards
+### Nested vCards
 A property may have an entire vCard embedded as its value (sec. 2.1.4.1):
 > The vCard data stream can consist of multiple vCard objects. The vCard data stream can, sequentially, contain one or more vCard objects., In addition, **the vCard data stream can contain a property whose value is a nested vCard. In both of these cases, each vCard object will be delimited by the vCard Delimiters.** The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.
 
@@ -306,7 +340,7 @@ The folding procedure described by the specification (sec. 2.1.3) is cryptic and
 ### Lines are delimited, not terminated
 [As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).
 
-### Are delimiters folded?
+### Can delimiters be folded?
 Section 2.1.3 says `Long lines of text can be split into a multiple-line representation` but afterwards only mentions unfolding to the single-line representation of a _property definition_. If [delimiters merely are (complicated) sentinel strings and not properties](#special-treatment-of-delimiters), then this makes it uncertain whether those can be folded. **Writers should therefore not fold the delimiters** (and really, there is no need), but a lenient reader may want to handle those.
 
 ### How do you actually fold/unfold?

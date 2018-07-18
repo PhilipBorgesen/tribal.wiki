@@ -344,7 +344,7 @@ The folding procedure described by the specification (sec. 2.1.3) is cryptic and
 Section 2.1.3 says `Long lines of text can be split into a multiple-line representation` but afterwards only mentions unfolding to the single-line representation of a _property definition_. If [delimiters merely are (complicated) sentinel strings and not properties](#special-treatment-of-delimiters), then this makes it uncertain whether those can be folded. **Writers should therefore not fold the delimiters** (and really, there is no need), but a lenient reader may want to handle those.
 
 ### How do you actually fold/unfold?
-The folding technique description is almost directly copied from RFC 822, which provide insights to understand how folding is meant to work. Here is the v2.1 specification wording stripped from its example:
+The folding technique description is almost directly copied from RFC 822, which provides insights to understand how folding is meant to work. Here is the v2.1 specification wording stripped from its example:
 > wherever there may be linear white space (NOT simply LWSP-chars), a CRLF immediately followed by at least one LWSP-char may instead be inserted.
 >
 > The process of moving from this folded multiple-line representation of a _property definition_ to its single line representation is called “unfolding”.

@@ -347,7 +347,7 @@ Section 2.1.3 says `Long lines of text can be split into a multiple-line represe
 The folding technique description is almost directly copied from RFC 822, which provides insights to understand how folding is meant to work. Here is the v2.1 specification wording stripped from its example:
 > wherever there may be linear white space (NOT simply LWSP-chars), a CRLF immediately followed by at least one LWSP-char may instead be inserted.
 >
-> The process of moving from this folded multiple-line representation of a _property definition_ to its single line representation is called “unfolding”.
+> The process of moving from this folded multiple-line representation of a property definition to its single line representation is called “unfolding”.
 > Unfolding is accomplished by regarding CRLF immediately followed by a LWSP-char as equivalent to the LWSP-char.
 >
 > It is recommended that folding be limited to higher-level syntactic breaks in structured components of the property definition.
@@ -355,7 +355,7 @@ The folding technique description is almost directly copied from RFC 822, which 
 And here is a nearly identical, shortened exempt from [RFC 822, sec. 3.1.1][rfcFolding], it too stripped from examples:
 > wherever there may be linear-white-space (NOT simply LWSP-chars), a CRLF immediately followed by AT LEAST one LWSP-char may instead be inserted.
 >
-> The process of moving from this folded multiple-line representation of a _header field_ to its single line representation is called "unfolding".
+> The process of moving from this folded multiple-line representation of a header field to its single line representation is called "unfolding".
 > Unfolding is accomplished by regarding CRLF immediately followed by a LWSP-char as equivalent to the LWSP-char.
 >
 > [...] it is recommended that structured fields, such as those containing addresses, limit folding to higher-level syntactic breaks.

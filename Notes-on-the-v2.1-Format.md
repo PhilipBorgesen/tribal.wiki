@@ -408,8 +408,9 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 # Work in Progress
 
 ## Encoding Selection
-v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are restricted to (sec. 2.1.5, 2.9). The encoding of property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding on a transport level e.g. through MIME headers. In case of the latter, individual properties may further be reversed to 7-bit (sec. 2.1.5).
-Since the default encoding cannot be recorded inside vCards, **writers should stick to the default 7-bit encoding** and override on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards** without explicit transport-level overrides. RFC 1521 contains the [encoding definitions][encodings] as stated by the formal grammar (sec. 2.9).
+v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9). The encoding of property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding on a transport level e.g. through MIME headers. In case of the latter, individual properties may further be reversed to 7-bit (sec. 2.1.5).
+
+Since the default encoding cannot be recorded inside vCards, **writers should stick to the default 7-bit encoding** and override on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards** without explicit transport-level overrides.
 
 
 

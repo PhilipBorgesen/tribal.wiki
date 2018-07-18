@@ -388,7 +388,11 @@ TODO
 
 ### Base64
 TODO
-
+```
+base64 = <MIME RFC 1521 base64 text>
+       ; the end of the text is marked with two CRLF sequences
+       ; this results in one blank line before the start of the next property
+```
 ## Charset
 
 ## Compound Values
@@ -404,7 +408,7 @@ strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
           ; with a “\” character.
 nonsemi   = <any non-control ASCII except “;”>
 ```
-What the heck does `“\” CRLF` mean?
+What the heck does `“\” CRLF` mean? Furthermore: Compound values cannot contain control characters, but the formal grammar does not exclude these for normal values.
 
 The compound values allow some of the components to be missing, e.g.:
 ```

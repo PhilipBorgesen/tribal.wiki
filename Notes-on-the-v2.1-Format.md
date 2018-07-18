@@ -3,7 +3,7 @@ v2.1 is the oldest of the published vCard formats, dating back to September, 199
 The specification itself has several weak points, incl. inconsistencies and what appears to be contractions, especially between its textual description and formal grammar. The below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. Unless otherwise stated, all section references will be to the v2.1 specification mentioned above, while emphasis in block quotes will be added to point out passages of interest.
 
 ### Contents
-1. [vCard Identification](#vcard-identification)
+1. [Identification](#identification)
    1. [File extension and media type](#file-extension-and-media-type)
    2. [Number of vCards in a stream](#number-of-vcards-in-a-stream)
    3. [Special treatment of delimiters](#special-treatment-of-delimiters)
@@ -31,7 +31,7 @@ The specification itself has several weak points, incl. inconsistencies and what
    5. [When should a property be folded?](#when-should-a-property-be-folded)
    6. [I want to fold, but there is no whitespace...](#i-want-to-fold-but-there-is-no-whitespace)
 
-## vCard Identification
+## Identification
 ### File extension and media type
 * Suggested file extension: `.vcf` (sec. 4.1)
 * The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are now [deprecated][mimeRef]; **`text/vcard` should be used instead**.

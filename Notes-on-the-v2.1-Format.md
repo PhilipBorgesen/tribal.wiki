@@ -239,7 +239,7 @@ The section then goes on to say that `This property parameter may be used on any
 The only places where the specification _does_ mention or showcases `VALUE` parameters are with multimedia properties, the most direct being in section 2.1.9:
 > The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. **The binary information may either be referenced with a Uniform Reference Locator (URL)** or placed inline in the vCard as the value of a property.
 
-While multimedia _may_ be stored outside a vCard, generally **writers should also store multimedia inline** to ensure its availability.
+While multimedia _may_ be stored outside a vCard, generally **writers should also store multimedia property values inline** to ensure their availability.
 
 ## Formatted Value Newline: CRLF
 Inline text-based **property values represent formatted newlines as CRLF** sequences. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#encoding-selection)** (sec. 2.1.3).

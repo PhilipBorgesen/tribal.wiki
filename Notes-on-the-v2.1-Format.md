@@ -254,6 +254,8 @@ For compatibility a writer should **only use the `VALUE` parameter on multimedia
 ## Formatted Value Newline: CRLF
 Inline text-based **property values represent formatted newlines as CRLF** sequences. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#encoding-selection)** (sec. 2.1.3).
 
+A lenient reader may also opt to treat [other character sequences as formatted newlines][newlines], for example the *nix-style standalone LF character commonly represented by `\n` in programming languages. As other reader implementations may do similar conversions for text, literal CR and LF characters are at risk of being interpreted as or converted to CRLF newlines. If possible, **CR and LF should be avoided in text**.
+
 ## Nested vCards
 A property may have an entire vCard embedded as its value (sec. 2.1.4.1):
 > The vCard data stream can consist of multiple vCard objects. The vCard data stream can, sequentially, contain one or more vCard objects., In addition, **the vCard data stream can contain a property whose value is a nested vCard. In both of these cases, each vCard object will be delimited by the vCard Delimiters.** The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.
@@ -377,6 +379,8 @@ Since the default encoding cannot be recorded inside vCards, **writers should st
 
 Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred.
 
+Formal grammar: `value = 7bit / quoted-printable / base64`. What about `8bit`?
+
 ### Quoted-printable
 TODO
 
@@ -419,13 +423,14 @@ But which fields are missing if fewer than six are written? Seems like the latte
 [langTagCasing]: https://tools.ietf.org/html/rfc1766#section-2
 [charsetCasing]: https://tools.ietf.org/html/rfc1521#section-7.1.1
 [rfc2425]:       https://tools.ietf.org/html/rfc2425#section-5.8.2
-[foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards
-[rfcFolding]:    https://tools.ietf.org/html/rfc822#section-3.1.1
-[qp]:            https://tools.ietf.org/html/rfc1521#section-5.1
-[base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
-[encodings]:     https://tools.ietf.org/html/rfc1521#section-5
-[mailLimits]:    https://tools.ietf.org/html/rfc5321#section-4.5.3.1.6
 [rfc1766]:       https://tools.ietf.org/html/rfc1766#section-2
 [rfc5646]:       https://tools.ietf.org/html/rfc5646#section-2
 [rfc4646]:       https://tools.ietf.org/html/rfc4646#section-2
 [rfc3066]:       https://tools.ietf.org/html/rfc3066#section-2
+[newlines]:      https://en.wikipedia.org/wiki/Newline#Representation
+[encodings]:     https://tools.ietf.org/html/rfc1521#section-5
+[foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards
+[rfcFolding]:    https://tools.ietf.org/html/rfc822#section-3.1.1
+[qp]:            https://tools.ietf.org/html/rfc1521#section-5.1
+[base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
+[mailLimits]:    https://tools.ietf.org/html/rfc5321#section-4.5.3.1.6

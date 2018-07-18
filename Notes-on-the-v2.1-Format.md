@@ -226,6 +226,18 @@ Differing from later specifications, which specify no default language, a v2.1 v
 
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification ([RFC 5646][rfc5646], [RFC 4646][rfc4646], [RFC 3066][rfc3066]) and need simplification before use in a v2.1 vCard.
 
+## All Property Values May Be URLs
+Section 2.1.8 describes the `VALUE` parameter as describing the location of the property's value:
+* `INLINE` is the default and means the property value literally is the value.
+* `URL` means the property value is a URL to the actual value; mostly used for multimedia.
+* `Content-ID`, or preferably `CID`, means the property value is a reference to a MIME entity value in the mail that transported the vCard. Outside specialized mail implementations these have no use.
+  * Note: The section 2.1.8 Content-ID value example contains a leading `<`, which appears to be a mistake. Content-IDs are surrounded by `<` and `>` in MIME headers, the clamps are not part of the IDs themselves.
+
+Note that while section 2.1.8 allows `URL` values to be set for any property, external references should be reserved to multimedia data, a use suggested by section 2.1.9. In addition to improving compatibility, all important contact information will then be accessible despite network failures.
+
+## Formatted Value Newline: CRLF
+Inline text-based property values represent formatted newlines as CRLF sequences. Since these clash with the normal vCard line delimiters, property values containing newlines must be encoded as either [quoted-printable or base64](#encoding-selection) (sec. 2.1.3).
+
 ## Nested vCards
 A property may have an entire vCard embedded as its value (sec. 2.1.4.1):
 > The vCard data stream can consist of multiple vCard objects. The vCard data stream can, sequentially, contain one or more vCard objects., In addition, **the vCard data stream can contain a property whose value is a nested vCard. In both of these cases, each vCard object will be delimited by the vCard Delimiters.** The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.
@@ -341,16 +353,24 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 ---------------
 # TODO
 
-## Encoding
+## Encoding Selection
+v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are restricted to. The encoding of property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding on a transport level e.g. through MIME headers. In case of the latter, individual properties may further be reversed to 7-bit.
+Since the default encoding cannot be recorded inside vCards, **writers should stick to the default 7-bit encoding** and override on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards** without explicit transport-level overrides. RFC 1521 contains the [encoding definitions][encodings] as stated by the formal grammar (sec. 2.9).
+
+
+
 Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred.
+
+### Quoted-printable
+TODO
+
+### Base64
+TODO
 
 ## Charset
 
-## Value
+### Compound Values
 Section 2.1.3:
-* Newlines are encoded as CRLF.
-* Values containing CRLF must be encoded as quoted-printable or base64.
-  * Add references and comments on these encoding formats.
 * Values may consist of multiple fields (component) delimited by `;`. Such multi-field values are called compound values.
   * A `;` inside a field _must_ be escaped with a `\`
   * `;`s in normal values are not escaped with `\`
@@ -372,14 +392,6 @@ addressparts = 0*6(strnosemi “;”) strnosemi
 ```
 But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data. It is probably be better to always write all fields and then leave some of them empty.
 
-Section 2.1.8 describes the `VALUE` parameter as describing the location of the value:
-* `INLINE` is the default and means the value literally is the value.
-* `URL` means the value is a URL to the actual value; mostly used for multimedia.
-* `Content-ID`, or preferably `CID`, means the value is a reference to a MIME entity in the mail that transported the vCard. Outside specialized mail implementations, these have no use.
-  * Note: The section 2.1.8 Content-ID value example contains a leading `<`, which appears to be a mistake. Content-IDs are surrounded by `<` and `>` in MIME headers, the clamps are not part of the IDs themselves.
-
-Note that while section 2.1.8 allows `URL` values to be set for any property, external references should be reserved to multimedia data. In addition to improving compatibility, all important contact information will be accessible despite network failures.
-
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
 * The `VALUE`, `ENCODING`, `CHARSET`, `LANGUAGE` parameters may be used on any property (sec. 2.1.5, 2.1.6, 2.1.7, 2.1.8); some combinations might not make sense though, such as declaring the charset of an image.
@@ -395,6 +407,7 @@ Note that while section 2.1.8 allows `URL` values to be set for any property, ex
 [rfcFolding]:    https://tools.ietf.org/html/rfc822#section-3.1.1
 [qp]:            https://tools.ietf.org/html/rfc1521#section-5.1
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
+[encodings]:     https://tools.ietf.org/html/rfc1521#section-5
 [mailLimits]:    https://tools.ietf.org/html/rfc5321#section-4.5.3.1.6
 [rfc1766]:       https://tools.ietf.org/html/rfc1766#section-2
 [rfc5646]:       https://tools.ietf.org/html/rfc5646#section-2

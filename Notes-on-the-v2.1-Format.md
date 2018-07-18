@@ -226,7 +226,7 @@ Differing from later specifications, which specify no default language, a v2.1 v
 
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification ([RFC 5646][rfc5646], [RFC 4646][rfc4646], [RFC 3066][rfc3066]) and need simplification before use in a v2.1 vCard.
 
-Note also that the `LANGUAGE` parameter `may be used on any property` although `the use of this parameter on some properties may not make sense` (sec. 2.1.7). In other words, a lenient reader should be able to handle `LANGUAGE` on any property although not necessarily assign any special meaning to it.
+Note also that the `LANGUAGE` parameter `may be used on any property` although `the use of this parameter on some properties may not make sense` (sec. 2.1.7). In other words, a lenient reader should be able to handle a `LANGUAGE` parameter on any property although not necessarily assign any special meaning to it.
 
 ## All Property Values May Be Stored Externally?
 Section 2.1.8 describes the `VALUE` parameter as declaring the location of the property's value:
@@ -250,7 +250,7 @@ item = [groups “.”] name    [params] “:” value CRLF
      / [groups “.”] “AGENT” [params] “:” vcard CRLF
 ```
 
-In the end it is not clear exactly which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) that `VALUE` may be used with; **a lenient reader should be able to handle `VALUE` on any property** although not necessarily automatically act upon it.
+In the end it is not clear exactly which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) that `VALUE` may be used with; **a lenient reader should be able to handle a `VALUE` parameter on any property** although not necessarily automatically act upon it.
 For compatibility a writer should **only use the `VALUE` parameter on multimedia properties**, although those also may be inlined such as to ensure availability despite network failures. 
 
 ## Formatted Value Newline: CRLF

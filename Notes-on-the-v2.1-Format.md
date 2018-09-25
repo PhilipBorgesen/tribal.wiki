@@ -425,6 +425,8 @@ Furthermore: `7bit = <7bit us-ascii printable chars, excluding CR LF>`. Text val
 
 And then there is: `8bit = <MIME RFC 1521 8-bit text>`. So 8-bit text is allowed to include non-printable characters such as the ASCII control characters?
 
+Revisit section on formatted newlines: Should readers interpret lone CR and LF characters as newlines? Also consider adding when other non-printable characters require a shift to base64 or quoted-printable.
+
 ### Quoted-printable
 TODO
 

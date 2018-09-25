@@ -411,9 +411,9 @@ If you are to embed the vCard into other protocols, [notably mail][mailLimits], 
 In that case, here are your options:
 * You can [insert whitespace after any of the `;` parameter delimiters](#extra-parameter-whitespace) and then fold there.
 * You can encode a value as base64 and insert whitespace to be folded as you please.
-* You can **fold before or after an unfoldable word**, instead creating lines of uniform length. This is the recommended and most cross-compatible solution.
+* You can **fold before or after an unfoldable word**, instead creating lines of non-uniform length. This is the recommended and most cross-compatible solution.
 
-When a writer has the option to insert whitespace to fold, **space should be chosen over horizontal tab**: Spaces are rendered consistently across viewers and take up less visual space, which combined improves human readability of the raw vCard data.
+When a writer has the option to insert whitespace to fold, **space should be chosen over horizontal tab**: Spaces are rendered consistently across viewers and take up less visual space, which combined improves human readability of the raw vCard data. Coincidentally this is also what Outlook does. 
 
 ---------------
 # Work in Progress

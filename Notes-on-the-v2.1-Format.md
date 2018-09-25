@@ -79,7 +79,7 @@ vcard_file = [wsls] vcard [wsls]
 
 It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extraneous whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
 
-The recommended formal grammar for _writing_ vCards leaves out superfluous whitespace:
+The recommended formal grammar for writing vCards leaves out superfluous whitespace:
 ```
 vcard      = “BEGIN:VCARD” CRLF
              items
@@ -259,9 +259,9 @@ When parsing vCard parameters and determining the parameter key from a standalon
 
 ## Values
 ### Default language: American English
-Differing from later specifications, which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however, as vCard producers generally have little knowledge about the language of data they encode, meaning the language might be left unspecified even when not American English. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important. If the language in question is en-US, the default language should not be relied upon for the sake of compatibility.
+Differing from later specifications, which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however, as vCard producers generally have little knowledge about the language of data they encode, meaning the language might be left unspecified even when not American English. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important, even if the language is American English and appears to be covered by the specified default.
 
-Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification ([RFC 5646][rfc5646], [RFC 4646][rfc4646], [RFC 3066][rfc3066]) and need simplification before use in a v2.1 vCard.
+Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification (e.g. [RFC 5646][rfc5646], [RFC 4646][rfc4646], or [RFC 3066][rfc3066]) and require simplification before use in a v2.1 vCard.
 
 Note also that the `LANGUAGE` parameter `may be used on any property` although `the use of this parameter on some properties may not make sense` (sec. 2.1.7). In other words, a lenient reader should be able to handle a `LANGUAGE` parameter on any property although not necessarily assign any special meaning to it.
 
@@ -288,12 +288,12 @@ item = [groups “.”] name    [params] “:” value CRLF
 ```
 
 In the end it is not clear exactly which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) that `VALUE` may be used with; **a lenient reader should be able to handle a `VALUE` parameter on any property** although not necessarily automatically act upon it.
-For compatibility a writer should **only use the `VALUE` parameter on multimedia properties**, although those also may be inlined such as to ensure availability despite network failures. 
+For compatibility a writer should **only use the `VALUE` parameter on multimedia properties**, although inlining these may be a more robust solution, ensuring they are available when a network connection is not. 
 
 ### Formatted value newline: CRLF
 Inline text-based **property values represent formatted newlines as CRLF** sequences. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#encoding-selection)** (sec. 2.1.3).
 
-A lenient reader may also opt to treat [other character sequences as formatted newlines][newlines], for example the *nix-style standalone LF character commonly represented by `\n` in programming languages. As other reader implementations may do similar conversions for text, literal CR and LF characters are at risk of being interpreted as or converted to CRLF newlines. If possible, **CR and LF should be avoided in text**.
+A lenient reader may also opt to treat [other character sequences as formatted newlines][newlines], for example the *nix-style standalone LF character commonly represented by `\n` in programming languages. As other reader implementations may do similar conversions for text, literal CR and LF characters are at risk of being interpreted as or converted to CRLF newlines. If possible, **lone CR and LF characters should be avoided in text**.
 
 ### Nested vCards
 A property may have an entire vCard embedded as its value (sec. 2.1.4.1):

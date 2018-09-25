@@ -55,6 +55,8 @@ And here is an explicit requirement of a reader being able to handle multi-vCard
 In conclusion, a vCard writer aiming for maximum compatibility should as per the formal grammar **only write a single vCard to individual data streams**, while a vCard reader should **expect multiple vCards to have been concatenated into a single vCard stream** as per this modified grammar:
 ```
 vcard_file = [wsls] vcard *([wsls] CRLF [wsls] vcard) [wsls]
+           ; CRLF-separated instances of vcard and/or vcard_file.
+           ; CRLF is the property delimiter (sec. 2.1.3).
 ```
 
 ### Special treatment of delimiters
@@ -84,7 +86,7 @@ vcard      = “BEGIN:VCARD” CRLF
              “END:VCARD”
 vcard_file = vcard *(CRLF vcard) [CRLF]
 ```
-Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited — not terminated — by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility, cause while inclusion reduces the difference to later vCard versions, allowing simple v2.1 vCards to potentially be read by more implementations, it also causes problems with v2.1 implementations that strictly adheres to section 2.1.3. A safe bet may be to mimic Outlook and **include an extraneous, terminating CRLF**.
+Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited — not terminated — by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility; while inclusion reduces the difference to later vCard versions, allowing simple v2.1 vCards to potentially be read by more implementations, it also causes problems with v2.1 implementations that strictly adheres to section 2.1.3. A safe bet may be to mimic Outlook and **include an extraneous, terminating CRLF**.
 
 ### Final END:VCARD is optional
 **vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):
@@ -100,9 +102,9 @@ The specification only mentions case sensitivity two places:
 * `The specification of property names and property parameters is case insensitive` (sec. 2.1.2)
 * `All literal property names are valid as upper, lower, or mixed case` (sec. 2.9)
 
-The immediate take-aways are that **property names are case insensitive** and that **values and groups by default are case sensitive** since nothing are stated about these — noteworthy, as later versions explicitly specifies groups as case insensitive.
+The immediate take-aways are that **property names are case insensitive** and that **the default case sensitivity of groups and values is unknown** — noteworthy, as later versions explicitly specifies groups as case insensitive. It is a non-issue that parameter values have no default case sensitivity specified as a reader generally has no reason to compare them, and when it has, the casing rules will be given by the parameter type. The lack of casing rules for groups means that **only groups with identical names can be considered equal** and **only groups with different names, casing aside, can be considered unequal** — anything in-between is unknown.
 
-The casing rules for parameters are not clear though: What parts of a parameter is case insensitive? The key, value, or both? There are no examples or formal grammar comments to clarify this and there are no other standalone mentions of "parameters", only parameter values and references to whole parameters such as "parameter substrings" (sec. 2.1.3), "parameter expression" (sec. 2.1.2), and phrases such `by using the “CHARSET” property parameter` (sec. 2.1.6).
+The casing rules for parameters are less clear though: What parts of a parameter is case insensitive? The key, value, or both? There are no examples or formal grammar comments to clarify this and there are no other standalone mentions of "parameters", only parameter values and references to whole parameters such as "parameter substrings" (sec. 2.1.3), "parameter expression" (sec. 2.1.2), and phrases such `by using the “CHARSET” property parameter` (sec. 2.1.6).
 
 The best interpretation seems to be that **parameter keys are case insensitive** and that **the standard parameter values _may_ be treated as case insensitive**:
 1) If only parameter values were case insensitive, the section 2.1.2 passage would have used the consistent term "parameter values" rather than "parameters". Parameter keys at least are hence included in "parameters" and thus case insensitive.
@@ -113,7 +115,7 @@ The best interpretation seems to be that **parameter keys are case insensitive**
 4) The interpretation aligns with the later vCard specifications e.g. [RFC 2425, sec. 5.8.2][rfc2425], which states that:
 > Type names and **parameter names are case insensitive** (e.g., the type name "fn" is the same as "FN" and "Fn"). **Parameter values MAY be case sensitive or case insensitive**, depending on their definition.
 
-For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification. Additionally **different casings of the same group name should not be used**, neither for the same nor different groups. A lenient reader should be able to handle these identifiers independent of their casing.
+For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification. Additionally **different casings of the same group name should not be used**, neither for the same nor a different group. A lenient reader should recognize and handle property and parameter identifiers no matter their casing, as presented above. If comparison of group identifiers becomes a necessity for a reader, case-insensitive comparison will yield consistent results no matter what version the vCard is converted to.
 
 ### Custom identifiers & values
 The specification specifies a number of predefined names for properties and parameters that one may use. It also allows custom groups, properties, and parameters to be declared, loosely defining their names as "strings" (sec. 2.1.4.2, 2.8.1). So which characters may these "strings" contain?
@@ -135,7 +137,7 @@ The expanded definition of `word`, which any reader must be able to handle, thus
 * Property and parameter names cannot include `;` as that would be ambiguous with the parameter delimiter; they _may_ however contain and end with `\` as the parameter delimiter cannot be escaped outside parameter values.
 * Although not ambiguous, group names _should not_ contain `;` as simple readers could parse that as the separator between the property name and parameters. A sophisticated reader can handle this case correctly by detecting the presence of `.` at a later, otherwise illegal position.
 
-For best compatibility it is recommended for vCard producers to **limit group, property, and parameter names to the US-ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425]. This avoids most of the complications listed above.
+For best compatibility it is recommended for vCard producers to **limit group, property, and parameter names to the US-ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425]. This avoids most of the complications listed above and allows round-trip conversions with other vCard versions.
 
 While `[]= .,` and the non-printable US-ASCII characters are not allowed by `word`, lenient readers should handle those gracefully anyway. No complications arise from accepting non-printable characters or `[] ,`, `=` can unambiguously be handled outside parameter names given `;` does not occur before it, and `.` can unambiguously be handled in group names and `word`s occurring after the first `=` in a parameter.
 
@@ -150,16 +152,18 @@ Section 2.1.2 says:
 This clearly indicates that a property can be prefixed with a _single_ group name, something which section 2.1.4.2 supports:
 > The Property Grouping is identified by a character string prefix to the property name; separated by the Period character (ASCII decimal 46).
 
-Yet again, the formal grammar (sec 2.9) differs with its `groups` definition, which indicates that multiple groups may be assigned to a single property:
+Yet again the formal grammar (sec 2.9) differs with its `groups` definition, which indicates that multiple groups may be assigned to a single property:
 ```
 groups = groups “.” word
        / word
 ```
-A lenient reader could decide to support the formal grammar definition but in practice no implementation in use seems to generate multi-group properties. It should therefore be safe for both readers and writers to **only support one group identifier per property**; this also simplifies the data model.
+A lenient reader could decide to support the formal grammar definition but in practice it appears no implementation in use generates multi-group properties. It should therefore be safe for both readers and writers to **only support one group identifier per property**, which simplifies the data model and improves interoperability with later vCard versions.
 
 ### Group semantics
 **Group names carry no meaning in themselves** and implementations are free to rename group names as they wish, as long as the member properties stay the same (sec. 2.1.4.2):
 > _A Property Grouping_ is the definition of a method for specifying a collection of related properties within a vCard object. **There is no requirement on a vCard reader that it preserve the property group name. However, the vCard reader is required to preserve the grouping of the properties.**
+
+Since [the case sensitivity of groups is unknown](#case-sensitivity), care must be taken when renaming groups: **Identical group identifiers must be renamed the same and each unique casing variation must remain a unique casing variation of the renamed name**. Given the groups `XX` and `xx`, if `XX` is renamed to `YY` then `xx` must be renamed to one of `yy`, `Yy`, or `yY`. Changing `xx` to `YY` will change the meaning for case-sensitive readers, while changing `xx` to anything else will change the meaning for case-insensitive readers.
 
 Unlike later specifications, grouping a `NOTE` property with other properties carry the semantic meaning of that note/comment pertaining to those properties (sec. 2.6.1). The introduction of section 2 even gives an example:
 > For example, the properties for a telephone number and comment can be grouped in order to preserve the coupling of the annotation with the telephone number.
@@ -180,7 +184,7 @@ param     = “TYPE”     [ws] “=“ [ws] ptypeval
           / “X-” word  [ws] “=“ [ws] word
           / knowntype
 ```
-A reader should be able to handle these, while a writer generally should abstain from outputting these. Note however that they have their [corner-case](#semicolons-in-parameter-values) [encoding uses](#i-want-to-fold-but-there-is-no-whitespace).
+A reader should be able to handle these, while a writer should abstain from outputting these unless to handle certain [edge](#semicolons-in-parameter-values) [cases](#i-want-to-fold-but-there-is-no-whitespace).
 
 ### Semicolons in parameter values
 Section 2.1.2 states that `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)`. This differs from later specifications, which only allow semicolons in quoted parameter values.

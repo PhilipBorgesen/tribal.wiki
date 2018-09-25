@@ -1,6 +1,6 @@
 v2.1 is the oldest of the published vCard formats, dating back to September, 1996 where the [vCard: The Electronic Business Card][spec] specification was published by the [versit Consortium][versit]. Old cellphones are likely to communicate contact information in this format, and so is Microsoft-based products such as Outlook.
 
-The specification itself has several weak points, incl. inconsistencies and what appears to be contractions, especially between its textual description and formal grammar. The below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. Unless otherwise stated, all section references will be to the v2.1 specification mentioned above, while emphasis in block quotes will be added to point out passages of interest.
+The specification itself has several weak points, incl. inconsistencies and what appears to be contradictions, especially between its textual description and formal grammar. The below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. Unless otherwise stated, all section references will be to the v2.1 specification mentioned above, while emphasis in block quotes will be added to point out passages of interest.
 
 ### Contents
 1. [Identification](#identification)
@@ -42,21 +42,20 @@ According to the formal grammar (sec. 2.9) a vCard file may only contain a singl
 wsls       = 1*(SPACE / HTAB / CRLF)
 vcard_file = [wsls] vcard [wsls]
 ```
-This conflict with the rest of the specification which numerous times declare that **a data stream may contain multiple vCards**. Here is the definition of a data stream from section 1.1:
-> **A vCard is a data stream consisting of one or more vCard objects.** The individual vCard definitions can be identified and parsed within the datastream. **The vCard data stream may exist as a persistent form in a file system**, document management system, network connection between two network endpoints, or in any other digital transport that has an abstraction of a stream of bytes.
+This conflict with the rest of the specification which numerous times declare that **a data stream may contain multiple vCards**. Here is the definition of a data stream from section 1.1 which implies that multiple vCards may be stored in the same file:
+> **A vCard is a data stream consisting of one or more vCard objects.** The individual vCard definitions can be identified and parsed within the datastream. **The vCard data stream may exist as a persistent form in a file system**, document management system, network connection between two network endpoints, **or in any other digital transport that has an abstraction of a stream of bytes**.
 
-And here is an explicit requirement of a reader being able to handle multi-vCard data streams:
+And here is an explicit requirement of a reader being able to handle multi-vCard data streams (sec. 2.1.4.1):
 > The vCard data stream can consist of multiple vCard objects.
 > **The vCard data stream can, sequentially, contain one or more vCard objects.**,
 > In addition, the vCard data stream can contain a property whose value is a nested vCard.
 > In both of these cases, each vCard object will be delimited by the vCard Delimiters.
 > **The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.**
 
-In conclusion, a vCard writer aiming for maximum compatibility should **only write a single vCard to individual data streams**, as per the defined formal grammar, but excluding additional whitespace (`[wsls]`); see the grammar at the end of [next section](#special-treatment-of-delimiters). A vCard reader should **expect multiple vCards to have been concatenated into a single vCard stream**, as per this modified grammar:
+In conclusion, a vCard writer aiming for maximum compatibility should as per the formal grammar **only write a single vCard to individual data streams**, while a vCard reader should **expect multiple vCards to have been concatenated into a single vCard stream** as per this modified grammar:
 ```
 vcard_file = [wsls] vcard *([wsls] CRLF [wsls] vcard) [wsls]
 ```
-Note that vCards and their properties are delimited — not terminated — by CRLF (sec. 2.1.3), although a writer _is_ allowed to include a terminating CRLF.
 
 ### Special treatment of delimiters
 Section 2.1.1 leads the reader to expect v2.1 vCards and streams of these to always begin with the string `BEGIN:VCARD`:
@@ -76,16 +75,16 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
 vcard_file = [wsls] vcard [wsls]
 ```
 
-It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extra whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
+It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extraneous whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
 
-The recommended formal grammar for _writing_ vCards is:
+The recommended formal grammar for _writing_ vCards leaves out superfluous whitespace:
 ```
 vcard      = “BEGIN:VCARD” CRLF
              items
              “END:VCARD”
 vcard_file = vcard *(CRLF vcard) [CRLF]
 ```
-Note that each `item` of `items` itself ends with a CRLF.
+Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited — not terminated — by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility, cause while inclusion reduces the difference to later vCard versions, allowing simple v2.1 vCards to potentially be read by more implementations, it also causes problems with v2.1 implementations that strictly adheres to section 2.1.3. A safe bet may be to mimic Outlook and **include an extraneous, terminating CRLF**.
 
 ### Final END:VCARD is optional
 **vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):

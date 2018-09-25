@@ -299,7 +299,7 @@ A lenient reader may also opt to treat [other character sequences as formatted n
 A property may have an entire vCard embedded as its value (sec. 2.1.4.1):
 > The vCard data stream can consist of multiple vCard objects. The vCard data stream can, sequentially, contain one or more vCard objects., In addition, **the vCard data stream can contain a property whose value is a nested vCard. In both of these cases, each vCard object will be delimited by the vCard Delimiters.** The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.
 
-This is done by inserting the entire vCard after the property that should have its value set, as exemplified by the relatively uncommon `AGENT` property (sec. 2.5.4):
+This is done by inserting the entire vCard after the property that should have its value set, as exemplified by the `AGENT` property (sec. 2.5.4):
 > This property is identified by the property name `AGENT`. The value of this property is a string containing another vCard object. An example of this property follows:
 > ```
 > AGENT:
@@ -311,7 +311,9 @@ This is done by inserting the entire vCard after the property that should have i
 > END:VCARD
 > ```
 
-Interestingly the formal grammar for the `AGENT` property does not declare the CRLF that makes the embedded vCard start on a new line (sec. 2.9), and the embedded vCard is hardly _just_ a string value as the example performs no folding, thus reinforcing that a full set of delimited vCard properties indeed have been inserted. The two are likely errors as the example in section 2.8.1 shows multiple nested vCards assigned to a single compound-value extension property:
+Interestingly the formal grammar for the `AGENT` property is `[groups “.”] “AGENT” [params] “:” vcard CRLF`, which leaves us with a description, an example, and a formal grammar out of sync:
+1) The description describes the embedded vCard as a `string value`, but none of the properties of the embedded vCard are indented, clearly showing that the embedded vCard has not been folded. This means a full set of delimited vCard properties instead must have been inserted, as per the formal grammar.
+2) The example clearly shows that the embedded vCard starts on a new line, but the formal grammar does not declare the CRLF that makes this happen. The formal grammar seems to be wrong here, considering that the only other embedded vCard example in the specification (sec 2.8.1) in this regard mimics the prior example:
 > the following example might be an extension for grouping vCard objects into a distribution list for the Design Work Group.
 > ```
 > BEGIN:VCARD
@@ -334,8 +336,14 @@ Interestingly the formal grammar for the `AGENT` property does not declare the C
 > END:VCARD
 > END:VCARD
 > ```
+Ignoring that the showcased `X-DL` property sports an illegal parameter (`Design Work Group` — [spaces are not allowed](#custom-identifiers--values), and where is the parameter key?) and that the `N` properties incorrectly are used as `FN` properties, this example also shows that multiple embedded vCards may be assigned to a property _in addition_ to a normal value, potentially a compound one.
 
-Ignoring that the example `X-DL` property sports an illegal parameter (`Design Work Group` — [spaces are not allowed](#custom-identifiers--values), and where is the parameter key?), this reinforces the interpretation that **embedded vCards belong to the property that they follow**, which furthermore may be assigned a normal value.
+In summary we can thus conclude:
+* The `AGENT` property example is correct.
+* A property can — if specified — be assigned up to multiple embedded vCards in addition to a normal value.
+* A sequence of vCards are embedded by inserting them directly after the property they belong to, separating them from each other, the belonging property, and the following property by means of CRLF sequences.
+
+In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction, not being supported by most implementations. As of v3.0 `AGENT` property values have become [actual string values][v3Agent], and as of v4.0 the feature has been [removed altogether][v4Removed].
 
 ## Folding
 The folding procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:
@@ -460,7 +468,7 @@ addressparts = 0*6(strnosemi “;”) strnosemi
              ; PO Box, Extended Address, Street, Locality, Region, Postal
              ; Code, Country Name
 ```
-But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data. It is probably be better to always write all fields and then leave some of them empty.
+But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data. It is probably be better to always write all fields and then leave some of them empty. The `AGENT` property actually exemplifies only two fields being set!
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
@@ -480,6 +488,8 @@ But which fields are missing if fewer than six are written? Seems like the latte
 [rfc3066]:       https://tools.ietf.org/html/rfc3066#section-2
 [newlines]:      https://en.wikipedia.org/wiki/Newline#Representation
 [encodings]:     https://tools.ietf.org/html/rfc1521#section-5
+[v3Agent]:       https://tools.ietf.org/html/rfc2426#section-3.5.4
+[v4Removed]:     https://tools.ietf.org/html/rfc6350#appendix-A.2
 [foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards
 [rfcFolding]:    https://tools.ietf.org/html/rfc822#section-3.1.1
 [qp]:            https://tools.ietf.org/html/rfc1521#section-5.1

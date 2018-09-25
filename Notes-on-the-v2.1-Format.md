@@ -459,6 +459,7 @@ But which fields are missing if fewer than six are written? Seems like the latte
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
 * The `ENCODING` and `CHARSET` parameters may be used on any property (sec. 2.1.5, 2.1.6); some combinations might not make sense though, such as declaring the charset of an image.
+* Interoperability with implementation that use non-CRLF line delimiters.
 
 [spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [versit]:        https://en.wikipedia.org/wiki/Versit_Consortium

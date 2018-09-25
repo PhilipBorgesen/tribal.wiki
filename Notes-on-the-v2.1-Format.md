@@ -420,7 +420,10 @@ Since the default encoding cannot be recorded inside vCards, **writers should st
 Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred.
 
 Formal grammar: `value = 7bit / quoted-printable / base64`. What about `8bit`?
+
 Furthermore: `7bit = <7bit us-ascii printable chars, excluding CR LF>`. Text values also need to be escaped if they include horizontal tab? Why `printable chars, excluding CR LF`? CR and LF are not printable characters, so how can they be excluded? Is it just extraneous wording to ensure the point gets across?
+
+And then there is: `8bit = <MIME RFC 1521 8-bit text>`. So 8-bit text is allowed to include non-printable characters such as the ASCII control characters?
 
 ### Quoted-printable
 TODO

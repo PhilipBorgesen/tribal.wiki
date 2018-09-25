@@ -411,7 +411,7 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 # Work in Progress
 
 ## Encoding Selection
-v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9). The encoding of property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding on a transport level e.g. through MIME headers. In case of the latter, individual properties may further be reversed to 7-bit (sec. 2.1.5).
+v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9). The encoding of property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding on a transport level e.g. through MIME headers. In case of the latter, individual properties may further be reversed to 7-bit (sec. 2.1.5). (TODO: Revise)
 
 Since the default encoding cannot be recorded inside vCards, **writers should stick to the default 7-bit encoding** and override on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards** without explicit transport-level overrides.
 
@@ -420,6 +420,7 @@ Since the default encoding cannot be recorded inside vCards, **writers should st
 Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred.
 
 Formal grammar: `value = 7bit / quoted-printable / base64`. What about `8bit`?
+Furthermore: `7bit = <7bit us-ascii printable chars, excluding CR LF>`. Text values also need to be escaped if they include horizontal tab? Why `printable chars, excluding CR LF`? CR and LF are not printable characters, so how can they be excluded? Is it just extraneous wording to ensure the point gets across?
 
 ### Quoted-printable
 TODO
@@ -459,7 +460,7 @@ But which fields are missing if fewer than six are written? Seems like the latte
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
 * The `ENCODING` and `CHARSET` parameters may be used on any property (sec. 2.1.5, 2.1.6); some combinations might not make sense though, such as declaring the charset of an image.
-* Interoperability with implementation that use non-CRLF line delimiters.
+* Interoperability with implementations that use non-CRLF line delimiters.
 
 [spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [versit]:        https://en.wikipedia.org/wiki/Versit_Consortium

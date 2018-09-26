@@ -293,7 +293,30 @@ For compatibility a writer should **only use the `VALUE` parameter on multimedia
 ### Formatted value newline: CRLF
 Inline text-based **property values represent formatted newlines as CRLF** sequences. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#encoding-selection)** (sec. 2.1.3).
 
-A lenient reader may also opt to treat [other character sequences as formatted newlines][newlines], for example the *nix-style standalone LF character commonly represented by `\n` in programming languages. As other reader implementations may do similar conversions for text, literal CR and LF characters are at risk of being interpreted as or converted to CRLF newlines. If possible, **lone CR and LF characters should be avoided in text**.
+Unfortunately the specification stops here, leaving out any guidance on how vCard producers and consumers are to convert input to and from this CRLF representation, the main issue being [the existence of other newline conventions][newlines], notably LF but also CR.
+
+#### Consumer challenges
+From a vCard consumer's perspective, a text containing character sequences perceived newlines under a non-CRLF convention cannot be converted to that convention without compromise of integrity. If one went ahead and did so anyway, both the intended, CRLF formatted newlines and the non-intended, target convention newlines would become indistinguishable in the result. A consumer thus only has two options:
+
+1) Hope never to receive a text containing character sequences of the target newline convention.
+2) Use another representation than the problematic convention, e.g. the already established CRLF convention.
+
+Of these #1 is obviously not a robust solution as it relies on the producers of received texts, yet it might work for some closed systems. #2 on the other hand is impossible if the consumer is forced to work in the problematic convention, e.g. because it is an intermediary to another application with that requirement.
+
+#### Producer challenges
+A vCard producer on the other hand is faced with the task of correctly encoding newlines as CRLF. Unless it produces vCards from data with clearly marked newlines, may it be through annotations or by knowing the newline convention, it will be forced to do some sort of guess:
+
+1) It can assume that the input contains no newlines, essentially ignoring the problem and letting consumers or its callers deal with the trouble.
+2) It can assume that the input is using a specific convention, encoding the wrong or no newlines when guessing wrong. The guessed convention may be that of the host operating system, failing when fed data from a different system, or some heuristic on the input such as the first or most used character sequence of a newline convention, failing when fed input with certain distributions of character sequences.
+3) It can greedily encode all character sequences recognized as newlines under any of certain conventions, assuming that character sequences matching several conventions is due to the input being concatenated from multiple sources using different newline conventions. This will of course fail when a perceived newline character sequence means something different.
+4) It can combine #2 and #3, greedily encoding all character sequences that occur frequently or clustered enough.
+
+No matter which of these are taken, CRLF sequences that naturally occur in the input will be problematic if they do not represent newlines: The consumer will interpret a formatted newline where none occur, and the producer really cannot do anything about this except failing if the condition is detected. Only if the producer has access to reliable annotations is such detection possible.
+
+#### Recommendations
+First and foremost, applications producing vCards should, if possible, **avoid creation of property values containing isolated LF or CR characters**. This will allow compatibility with the vast majority of consumers in existence.
+
+TODO
 
 ### Nested vCards
 A property may have an entire vCard embedded as its value (sec. 2.1.4.1):

@@ -306,17 +306,20 @@ Of these #1 is obviously not a robust solution as it relies on the producers of 
 #### Producer challenges
 A vCard producer on the other hand is faced with the task of correctly encoding newlines as CRLF. Unless it produces vCards from data with clearly marked newlines, may it be through annotations or by knowing the newline convention, it will be forced to do some sort of guess:
 
-1) It can assume that the input contains no newlines, essentially ignoring the problem and letting consumers or its callers deal with the trouble.
-2) It can assume that the input is using a specific convention, encoding the wrong or no newlines when guessing wrong. The guessed convention may be that of the host operating system, failing when fed data from a different system, or some heuristic on the input such as the first or most used character sequence of a newline convention, failing when fed input with certain distributions of character sequences.
-3) It can greedily encode all character sequences recognized as newlines under any of certain conventions, assuming that character sequences matching several conventions is due to the input being concatenated from multiple sources using different newline conventions. This will of course fail when a perceived newline character sequence means something different.
+1) It can assume that the input contains no newlines, essentially ignoring the problem and letting consumers or its data supplier deal with the trouble.
+2) It can assume that the input is using a specific convention, encoding the wrong or no newlines when guessing wrong. The guessed convention may be that of the host operating system, failing when fed data from a different system, or some heuristic on the input such as the first or most used character sequence of a newline convention, failing when fed input with certain uncommon distributions of character sequences.
+3) It can greedily encode all character sequences recognized as newlines under any of certain conventions, assuming that character sequences matching several conventions is due to the input being concatenated from multiple sources using different newline conventions. This will of course fail when a perceived newline character sequence encodes something different.
 4) It can combine #2 and #3, greedily encoding all character sequences that occur frequently or clustered enough.
 
-No matter which of these are taken, CRLF sequences that naturally occur in the input will be problematic if they do not represent newlines: The consumer will interpret a formatted newline where none occur, and the producer really cannot do anything about this except failing if the condition is detected. Only if the producer has access to reliable annotations is such detection possible.
+No matter which of these are taken, CRLF sequences that naturally occur in the input will be problematic if they do not represent newlines: The consumer will interpret a formatted newline where none occur, and the producer really cannot do anything about this except failing if the condition is detected. Only if the producer has access to reliable annotations is such detection possible; an input-based heuristic approach would likely interpret CRLFs as newline sequences.
 
 #### Recommendations
-First and foremost, applications producing vCards should, if possible, **avoid creation of property values containing isolated LF or CR characters**. This will allow compatibility with the vast majority of consumers in existence.
-
-TODO
+* First and foremost, applications producing vCards should, if possible, **avoid creation of property values containing isolated LF or CR characters**. This will allow compatibility with the vast majority of consumers in existence.
+* **Consumers should trust that all formatted newlines have been encoded** as CRLF and _not_ run their own heuristic-based conversions; this is the only way to reliably send text containing isolated LF or CR characters. For the same reasons producers must do their best to correctly encode formatted newlines and not simply pass on the trouble to consumers.
+* Conversion of received text to a certain newline convention may be unavoidable on the consumer side. The best a standalone consumer component can offer its callers is to
+  * **warn when lossy conversions occur**, allowing conversion errors to propagate.
+  * **provide access to the received, unconverted CRLF-encoded text**, allowing dependents to work with the text as already encoded, identify the "false" newlines produced by the conversion, or run their own specialized conversions, taking into account factors and information unavailable to the lower-level consumer component.
+* TODO: On the producer side: input-driven heuristic conversion + option to bypass
 
 ### Nested vCards
 A property may have an entire vCard embedded as its value (sec. 2.1.4.1):

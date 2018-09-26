@@ -313,7 +313,7 @@ This is done by inserting the entire vCard after the property that should have i
 
 Interestingly the formal grammar for the `AGENT` property is `[groups “.”] “AGENT” [params] “:” vcard CRLF`, which leaves us with a description, an example, and a formal grammar out of sync:
 1) The description describes the embedded vCard as a `string value`, but none of the properties of the embedded vCard are indented, clearly showing that the embedded vCard has not been folded. This means a full set of delimited vCard properties instead must have been inserted, as per the formal grammar.
-2) The example clearly shows that the embedded vCard starts on a new line, but the formal grammar does not declare the CRLF that makes this happen. The formal grammar seems to be wrong here, considering that the only other embedded vCard example in the specification (sec 2.8.1) in this regard mimics the prior example:
+2) The example clearly shows that the embedded vCard starts on a new line, but the formal grammar does not declare the CRLF that makes this happen. The formal grammar seems to be wrong here, considering that the only other embedded vCard example in the specification (sec 2.8.1) in this regard mimics the first example:
 > the following example might be an extension for grouping vCard objects into a distribution list for the Design Work Group.
 > ```
 > BEGIN:VCARD
@@ -336,14 +336,16 @@ Interestingly the formal grammar for the `AGENT` property is `[groups “.”] �
 > END:VCARD
 > END:VCARD
 > ```
-Ignoring that the showcased `X-DL` property sports an illegal parameter (`Design Work Group` — [spaces are not allowed](#custom-identifiers--values), and where is the parameter key?) and that the `N` properties incorrectly are used as `FN` properties, this example also shows that multiple embedded vCards may be assigned to a property _in addition_ to a normal value, potentially a compound one.
+Ignoring that the showcased `X-DL` property sports an illegal parameter (`Design Work Group` — [spaces are not allowed](#custom-identifiers--values), and where is the parameter key?) and that the `N` properties incorrectly are used as `FN` properties, this example also seems to indicate that in reality _multiple_ embedded vCards may be assigned to a property _in addition_ to a normal value, potentially a compound one.
 
-In summary we can thus conclude:
+In summary, the interpretation that yields the most fault-tolerant reader appears to be:
 * The `AGENT` property example is correct.
 * A property can — if specified — be assigned up to multiple embedded vCards in addition to a normal value.
-* A sequence of vCards are embedded by inserting them directly after the property they belong to, separating them from each other, the belonging property, and the following property by means of CRLF sequences.
+* **A series of embedded vCards belong to the property that they directly follow**. They are separated from each other, the belonging property, and the following property/`END`-delimiter by means of CRLF.
 
-In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction, not being supported by most implementations. As of v3.0 `AGENT` property values have become [actual string values][v3Agent], and as of v4.0 the feature has been [removed altogether][v4Removed].
+In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction, not being supported by most implementations. As of v3.0 `AGENT` property values have become [actual string values][v3Agent], and as of v4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.
+
+Implementations should also hesitate to produce vCards with non-`AGENT` properties sporting embedded vCards, especially multiple ones, as the feature barely can be said to be documented, interpretation being based on a single theoretical extension property example that contains numerous errors. Notably the formal grammar does not describe how embedded vCards are to be used outside the `AGENT` property, meaning implementations are unlikely to handle a single embedded vCard for anything but the `AGENT` property.
 
 ## Folding
 The folding procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:

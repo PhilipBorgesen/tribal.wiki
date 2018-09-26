@@ -462,7 +462,7 @@ strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
           ; with a “\” character.
 nonsemi   = <any non-control ASCII except “;”>
 ```
-What the heck does `“\” CRLF` mean? Furthermore: Compound values cannot contain control characters, but the formal grammar does not exclude these for normal values.
+What the heck does `“\” CRLF` mean? Furthermore: The formal grammar does not allow the encoding (or location) to be changed for compound fields, meaning they are limited to the printable ASCII characters?
 
 The compound values allow some of the components to be missing, e.g.:
 ```
@@ -470,7 +470,7 @@ addressparts = 0*6(strnosemi “;”) strnosemi
              ; PO Box, Extended Address, Street, Locality, Region, Postal
              ; Code, Country Name
 ```
-But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data. It is probably be better to always write all fields and then leave some of them empty. The `AGENT` property actually exemplifies only two fields being set!
+But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data, which it appears the `AGENT` property exemplifies (only two fields are set). It is probably better to always write all fields and then leave some of them empty.
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)

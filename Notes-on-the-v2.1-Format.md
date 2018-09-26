@@ -314,7 +314,7 @@ A vCard producer on the other hand is faced with the task of correctly encoding 
 No matter which of these are taken, CRLF sequences that naturally occur in the input will be problematic if they do not represent newlines: The consumer will interpret a formatted newline where none occur, and the producer really cannot do anything about this except failing if the condition is detected. Only if the producer has access to reliable annotations is such detection possible; an input-based heuristic approach would likely interpret CRLFs as newline sequences.
 
 #### Recommendations
-* First and foremost, applications producing vCards should, if possible, **avoid creation of property values containing isolated LF or CR characters**. This will allow compatibility with the vast majority of consumers in existence.
+* First and foremost, applications producing vCards should, if possible, **avoid creation of property values containing isolated LF or CR characters**. This will allow compatibility with the vast majority of consumers in existence and allow round-trip conversions to later vCard versions, which forbid non-printable ASCII characters in text.
 * **Consumers should trust that all formatted newlines have been encoded** as CRLF and _not_ run their own heuristic-based conversions; this is the only way to reliably send text containing isolated LF or CR characters. For the same reasons producers must do their best to correctly encode formatted newlines and not simply pass on the trouble to consumers.
 * Conversion of received text to a certain newline convention may be unavoidable on the consumer side. The best a standalone consumer component can offer its callers is to
   * **warn when lossy conversions occur**, allowing conversion errors to propagate.

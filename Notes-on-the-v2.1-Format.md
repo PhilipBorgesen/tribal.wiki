@@ -296,12 +296,15 @@ Inline text-based **property values represent formatted newlines as CRLF** seque
 Unfortunately the specification stops here, leaving out any guidance on how vCard producers and consumers are to convert input to and from this CRLF representation, the main issue being [the existence of competing newline conventions][newlines], notably LF and CR.
 
 #### Consumer challenges
-From a vCard consumer's perspective, a text containing character sequences perceived newlines under a non-CRLF convention cannot be converted to that convention without altering the text meaning. If one went ahead and did so anyway, both the intended, CRLF-formatted newlines and the non-intended, target convention newlines would become indistinguishable in the result. A consumer thus only has two options:
+TODO: Revise
+
+From a vCard consumer's perspective, a text containing character sequences perceived newlines under a non-CRLF convention cannot be converted to that convention without altering the text meaning. If one went ahead and did so anyway, both the intended, CRLF-formatted newlines and the non-intended, target convention newlines would become indistinguishable in the result. A consumer thus only have a few options:
 
 1) Hope never to receive a text containing character sequences of the target newline convention.
-2) Use another representation than the problematic convention, e.g. the already established CRLF convention.
+2) Assume that any sequences of the target newline convention in reality _are_ newlines which the producer failed to detect and encode and knowingly go ahead with the conversions, potentially also converting newline sequences of other conventions which the producer may have skipped.
+3) Use another representation than the problematic convention, e.g. the already established CRLF convention.
 
-Of these #1 is obviously not a robust solution as it relies on the producers of received texts, yet it might work for some closed systems. #2 on the other hand is impossible if the consumer is forced to work in the problematic convention, e.g. because it must export data using it.
+Of these #1 and #2 are obviously not robust solutions as they rely on the producers of received texts, yet they might work for some closed systems. #3 on the other hand will be impossible if the consumer is forced to work in the problematic convention, e.g. because it must export data using it.
 
 #### Producer challenges
 A vCard producer on the other hand is faced with the task of correctly encoding newlines as CRLF. Unless it produces vCards from data with clearly marked newlines, may it be through annotations or by knowing the newline convention, it will be forced to do some sort of guess:

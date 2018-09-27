@@ -314,7 +314,7 @@ A vCard producer on the other hand is faced with the task of correctly encoding 
 No matter which of these are taken, CRLF sequences that naturally occur in the input will be problematic if they do not represent newlines: The consumer will interpret a formatted newline where none occur, and the producer really cannot do anything about this except failing if the condition is detected. Only if the producer has access to reliable annotations is such detection possible; an input-based heuristic approach would likely interpret CRLFs as newline sequences.
 
 #### Recommendations
-How to transform data with mixed newline sequences heavily depends on how the data is to be used, and as such there cannot be a single best approach; it will always depend on the individual application in question. The only general recommendation to be made is thus to **avoid creating text property values with isolated LF or CR characters**. As a bonus this will also allow lossless round-trips to vCards of later versions, which forbid non-printable ASCII characters in text.
+How to transform data with mixed newline sequences heavily depends on how the data is to be used, and as such there cannot be a single best approach; it will always depend on the individual application in question. The only general recommendation to be made is thus to **avoid creating text property values with isolated LF or CR characters**. As a bonus this will allow lossless round-trips to vCards of later versions, which forbid non-printable ASCII characters in text.
 
 For components that read or write vCards on behalf of others, without knowledge of the data or how it will be used, the following remarks may be helpful:
 

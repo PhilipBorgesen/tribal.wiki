@@ -295,7 +295,18 @@ Inline text-based **property values represent formatted newlines as CRLF** seque
 
 Unfortunately the specification stops here, leaving out any guidance on how vCard producers and consumers are to convert input to and from this CRLF representation, the main issue being [the existence of competing newline conventions][newlines], notably LF and CR.
 
+#### Producer challenges
+A vCard producer is faced with the task of correctly encoding newlines as CRLF. Unless it produces vCards from data with clearly marked newlines, may it be through annotations or by knowing the newline convention, it will be forced to do some sort of guess:
+
+1) It can assume that the input contains no newlines, essentially ignoring the problem and letting consumers or its data supplier deal with the trouble.
+2) It can assume that the input is using a specific convention, encoding the wrong or no newlines when guessing wrong. The guessed convention may be that of the host operating system, thus failing when fed data from a different system, or some heuristic on the input such as the first or most used newline character sequence, failing when fed input with certain uncommon distributions of character sequences.
+3) It can greedily encode all character sequences recognized as newlines under any of a number of conventions, assuming that text pieces with different newline conventions originate from different systems. This will of course fail when a perceived newline character sequence encodes something different than a newline.
+4) It can combine #2 and #3, greedily encoding all character sequences that occur frequently or clustered enough.
+
+No matter which of these are taken, CRLF sequences that naturally occur in the input will be problematic if they do not represent newlines: The consumer will interpret a formatted newline where none occur, and the producer really cannot do anything about this except failing if the condition is detected. Only if the producer has access to reliable annotations is such detection possible; an input-based heuristic approach would likely interpret CRLFs as newline sequences.
+
 #### Consumer challenges
+
 TODO: Revise
 
 From a vCard consumer's perspective, a text containing character sequences perceived newlines under a non-CRLF convention cannot be converted to that convention without altering the text meaning. If one went ahead and did so anyway, both the intended, CRLF-formatted newlines and the non-intended, target convention newlines would become indistinguishable in the result. A consumer thus only have a few options:
@@ -305,16 +316,6 @@ From a vCard consumer's perspective, a text containing character sequences perce
 3) Use another representation than the problematic convention, e.g. the already established CRLF convention.
 
 Of these #1 and #2 are obviously not robust solutions as they rely on the producers of received texts, yet they might work for some closed systems. #3 on the other hand will be impossible if the consumer is forced to work in the problematic convention, e.g. because it must export data using it.
-
-#### Producer challenges
-A vCard producer on the other hand is faced with the task of correctly encoding newlines as CRLF. Unless it produces vCards from data with clearly marked newlines, may it be through annotations or by knowing the newline convention, it will be forced to do some sort of guess:
-
-1) It can assume that the input contains no newlines, essentially ignoring the problem and letting consumers or its data supplier deal with the trouble.
-2) It can assume that the input is using a specific convention, encoding the wrong or no newlines when guessing wrong. The guessed convention may be that of the host operating system, failing when fed data from a different system, or some heuristic on the input such as the first or most used newline character sequence, failing when fed input with certain uncommon distributions of character sequences.
-3) It can greedily encode all character sequences recognized as newlines under any of a number of conventions, assuming that text pieces with a different newline conventions originate from a different systems. This will of course fail when a perceived newline character sequence encodes something different than a newline.
-4) It can combine #2 and #3, greedily encoding all character sequences that occur frequently or clustered enough.
-
-No matter which of these are taken, CRLF sequences that naturally occur in the input will be problematic if they do not represent newlines: The consumer will interpret a formatted newline where none occur, and the producer really cannot do anything about this except failing if the condition is detected. Only if the producer has access to reliable annotations is such detection possible; an input-based heuristic approach would likely interpret CRLFs as newline sequences.
 
 #### Recommendations
 How to transform data with mixed newline sequences heavily depends on how the data is to be used, and as such there cannot be a single best approach; it will always depend on the individual application in question. The only general recommendation to be made is thus to **avoid creating text property values with isolated LF or CR characters**. As a bonus this will allow lossless round-trips to vCards of later versions, which forbid non-printable ASCII characters in text.

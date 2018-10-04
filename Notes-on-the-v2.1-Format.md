@@ -139,9 +139,15 @@ The expanded definition of `word`, which any reader must be able to handle, thus
 
 For best compatibility it is recommended for vCard producers to **limit group, property, and parameter names to the US-ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425]. This avoids most of the complications listed above and allows round-trip conversions with other vCard versions.
 
-While `[]= .,` and the non-printable US-ASCII characters are not allowed by `word`, lenient readers should handle those gracefully anyway. No complications arise from accepting non-printable characters or `[] ,`, `=` can unambiguously be handled outside parameter names given `;` does not occur before it, and `.` can unambiguously be handled in group names and `word`s occurring after the first `=` in a parameter.
+While `[]= .,` are not allowed by `word`, lenient readers should handle those gracefully anyway:
+* No complications arise from accepting `[`, `]`, or `,`.
+* Space can unambiguously be handled [as long parameter keys and values do not start or end with it](#extra-parameter-whitespace).
+* `=` can unambiguously be handled outside parameter names given `;` does not occur earlier in the identifier. A property name can include `=` even when the intended group contains `;` — to support semicolons in group names **the presence of `.` must be treated as the group delimiter even if occurring in what otherwise (illegally) could be the first parameter name**.
+* `.` can unambiguously be handled in group names and `word`s occurring after the first `=` in a parameter; a `.` anywhere before the first parameter key/value separator marks the continuation of the group name to at least that point; a `.` anywhere beyond that point carries no delimiter significance.
 
-Also note that section 2.8.1 explicitly specifies the extension prefix `X-` as capitalized, which is another reason to always [encode property names in uppercase](#case-sensitivity). **The specification also recommends extensions to include a vendor prefix** in order to "facilitate readability of the extensions and minimize possible collision of names between different vendors" (sec. 2.8.1). Section 5 exemplifies these prefixes:
+While a lenient reader also unambiguously could parse identifiers containing non-printable characters, the security implications of such behavior should carefully be considered; failing parsing of such illegal characters is probably the safer choice with only a slim impact on interoperability, if any.
+
+Finally also do note that section 2.8.1 explicitly specifies the extension prefix `X-` as capitalized, which is another reason to always [encode property names in uppercase](#case-sensitivity). **The specification also recommends extensions to include a vendor prefix** in order to "facilitate readability of the extensions and minimize possible collision of names between different vendors" (sec. 2.8.1). Section 5 exemplifies these prefixes:
 > It is requested that any vendor-specific extensions include the vendor identification sub-string in the extension name. **For example, the extension name _X-ABC-_ for an extension created by the ABC organization.**
 
 ## Groups

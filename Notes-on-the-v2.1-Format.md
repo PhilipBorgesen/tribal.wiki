@@ -135,15 +135,15 @@ The expanded definition of `word`, which any reader must be able to handle, thus
 * [A raw parameter value ending with an `\` requires special encoding care.](#semicolons-in-parameter-values)
 * A raw parameter value cannot contain the sequence `\;` as that would be unescaped to a single semicolon.
 * Property and parameter names cannot include `;` as that would be ambiguous with the parameter delimiter; they _may_ however contain and end with `\` as the parameter delimiter cannot be escaped outside parameter values.
-* Although not ambiguous, group names _should not_ contain `;` as simple readers could parse that as the separator between the property name and parameters. A sophisticated reader can handle this case correctly by detecting the presence of `.` at a later, otherwise illegal position.
+* Although not ambiguous, group names _should not_ contain `;` as simple readers could parse that as the separator between the property name and parameters. A sophisticated reader can handle this case correctly by detecting the presence of `.` at a later, otherwise illegal position; see the comments on `=` and `.` below.
 
 For best compatibility it is recommended for vCard producers to **limit group, property, and parameter names to the US-ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425]. This avoids most of the complications listed above and allows round-trip conversions with other vCard versions.
 
 While `[]= .,` are not allowed by `word`, lenient readers should handle those gracefully anyway:
 * No complications arise from accepting `[`, `]`, or `,`.
 * Space can unambiguously be handled [as long parameter keys and values do not start or end with it](#extra-parameter-whitespace).
-* `=` can unambiguously be handled outside parameter names given `;` does not occur earlier in the identifier. A property name can include `=` even when the intended group contains `;` — to support semicolons in group names **the presence of `.` must be treated as the group delimiter even if occurring in what otherwise (illegally) could be the first parameter name**.
-* `.` can unambiguously be handled in group names and `word`s occurring after the first `=` in a parameter; a `.` anywhere before the first parameter key/value separator marks the continuation of the group name to at least that point; a `.` anywhere beyond that point carries no delimiter significance.
+* `=` can unambiguously be handled outside parameter names given `;` does not occur earlier in the identifier. A property name can include `=` even when the intended group contains `;` — to support semicolons in group names the presence of `.` must be treated as the group delimiter even if occurring in what otherwise (illegally) could be the first parameter name.
+* `.` can unambiguously be handled in group names and `word`s occurring after the first `=` in a parameter; **a `.` anywhere before the first parameter key/value separator marks the continuation of the group name to at least that point**; a `.` anywhere beyond that point carries no delimiter significance.
 
 While a lenient reader also unambiguously could parse identifiers containing non-printable characters, the security implications of such behavior should carefully be considered; failing parsing of such illegal characters is probably the safer choice with only a slim impact on interoperability, if any.
 

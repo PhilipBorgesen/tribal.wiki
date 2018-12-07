@@ -16,7 +16,7 @@ The specification itself has several weak points, incl. inconsistencies and what
    2. [Group semantics](#group-semantics)
 4. [Parameters](#parameters)
    1. [Extra parameter whitespace](#extra-parameter-whitespace)
-   2. [Semicolons in parameter values](#semicolons-in-parameter-values)
+   2. [Semicolon escapes in parameter values](#semicolon-escapes-in-parameter-values)
    3. [Key-less parameters](#key-less-parameters)
 5. [Values](#values)
    1. [Default language: American English](#default-language-american-english)
@@ -132,7 +132,7 @@ extension       = “X-” word
 Looking at the definition of `word`, one may doubt whether space is included in the definition or not. For the syntax to stay unambiguous however, space must be excluded; if not, one cannot differentiate a leading or ending space in a parameter value from [additionally inserted parameter whitespace](#extra-parameter-whitespace). It would also make sense that space is excluded since horizontal tabs are.
 
 The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of ``!"#$%&'()*+-/0123456789;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\^_`abcdefghijklmnopqrstuvwxyz{|}~``. Of course such an inclusion of special symbol characters leads to encoding complications, in this case due to the `\` and `;` characters:
-* [A raw parameter value ending with an `\` requires special encoding care.](#semicolons-in-parameter-values)
+* [A raw parameter value ending with an `\` requires special encoding care.](#semicolon-escapes-in-parameter-values)
 * A raw parameter value cannot contain the sequence `\;` as that would be unescaped to a single semicolon.
 * Property and parameter names cannot include `;` as that would be ambiguous with the parameter delimiter; they _may_ however contain and end with `\` as the parameter delimiter cannot be escaped outside parameter values.
 * Although not ambiguous, group names _should not_ contain `;` as simple readers could parse that as the separator between the property name and parameters. A sophisticated reader can handle this case correctly by detecting the presence of `.` at a later, otherwise illegal position; see the comments on `=` and `.` below.
@@ -190,9 +190,9 @@ param     = “TYPE”     [ws] “=“ [ws] ptypeval
           / “X-” word  [ws] “=“ [ws] word
           / knowntype
 ```
-A reader should be able to handle these, while a writer should abstain from outputting these unless to handle certain [edge](#semicolons-in-parameter-values) [cases](#i-want-to-fold-but-there-is-no-whitespace).
+A reader should be able to handle these, while a writer should abstain from outputting these unless to handle certain [edge](#semicolon-escapes-in-parameter-values) [cases](#i-want-to-fold-but-there-is-no-whitespace).
 
-### Semicolons in parameter values
+### Semicolon escapes in parameter values
 Section 2.1.2 states that `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)`. This differs from later specifications, which only allow semicolons in quoted parameter values.
 Notably the specification does not specify any escaping mechanism of backslashes, meaning **a naturally occurring `\` at the end of a parameter value can cause ambiguity and break readers**.
 

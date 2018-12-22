@@ -441,9 +441,11 @@ Since the default encoding cannot be recorded inside vCards, **writers should st
 
 
 
-Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred.
+Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred for the sake of compatibility.
 
 Formal grammar: `value = 7bit / quoted-printable / base64`. What about `8bit`?
+
+And yet: `pencodingval = “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64” / “X-” word`. Sec. 2.1.5 only says `This parameter value can be either “BASE64”, “QUOTED-PRINT ABLE”, or “8BIT”.`, making it appear `7BIT` either redundantly can be declared or be used to revert and transport-level default encoding overwrite.
 
 Furthermore: `7bit = <7bit us-ascii printable chars, excluding CR LF>`. Text values also need to be escaped if they include horizontal tab? Why `printable chars, excluding CR LF`? CR and LF are not printable characters, so how can they be excluded? Is it just extraneous wording to ensure the point gets across?
 
@@ -455,12 +457,27 @@ Revisit section on formatted newlines: Should readers interpret lone CR and LF c
 TODO
 
 ### Base64
-TODO
 ```
 base64 = <MIME RFC 1521 base64 text>
        ; the end of the text is marked with two CRLF sequences
        ; this results in one blank line before the start of the next property
 ```
+* Two CRLF (or more) are both accepted as property delimiters by the sec. 2.9 formal grammar and as ignored characters in base64 data according to RFC 1521. Treating them as property delimiters is probably more useful.
+* `MIME RFC 1521 base64 text` is normal base64 encoding also specified by RFC 4648 (and its predecessor RFC 3548), which can be used as a better reference for implementation. A few differences exist and should be noted however:
+  * Lines are limited to 76 characters, delimited by CRLF.
+  * Illegal characters, i.e. all except A-Z, a-z, 0-9, `+`, `/`, and `=`, are to be ignored.
+  * `=`s that occur illegally are to be ignored.
+
+Recommendations for vCard consumers:
+* Accept base64 data no matter the length of each individual line.
+* Accept base64 data containing illegal character sequences by stripping those out.
+
+Recommendations for vCard producers:
+* Adhere to the base64 encoding in its strictest form:
+  * Do not include characters beyond A-Z, a-z, 0-9, `+`, `/`, and `=` in the output.
+  * Only use `=` to produce correct paddings.
+* [Limit the line length of vCards to 75 characters](#when-should-a-property-be-folded) to stay within the base64 limit of 76 characters.
+
 ## Charset
 
 ## Compound Values

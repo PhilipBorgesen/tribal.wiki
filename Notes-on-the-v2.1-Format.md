@@ -459,11 +459,17 @@ Revisit section on formatted newlines: Should readers interpret lone CR and LF c
   * Sec. 2.1.3 says `in the Quoted-Printable encoding the multiple lines of formatted text are separated with a Quoted-Printable CRLF sequence of “=0D” followed by “=0A” followed by a Quoted-Printable softline break sequence of “=“` and displays a fold following this sequence. According to the quoted-printable specifications `=` is only required to fold long lines, meaning `=` strictly should not be necessary. Introducing folds at these locations do however increase the human readability. It might also improve compatibility with implementations that follow the vCard specification literally and require the soft line break to appear after encoded formatted newlines.
 * Spaces and tabs occurring at the end of a quoted-printable encoded line must be stripped away upon decoding, meaning that unfolding cannot be performed in isolation beforehand. Throughout the examples in the vCard specification a `=` is included before every fold in quoted-printable encoded values, suggesting that folds are to be handled by the quoted-printable decoder or at least be possible to be delegated this way. Since the specification does not specify when unfolding is to be done, it is possible that some implementations perform quoted-printable decoding first or instead of the unfolding procedure when handling values marked as quoted-printable. To remain compatible with such implementations, every vCard fold should be preceded by `=`; otherwise a formatted newline could be decoded for every vCard fold.
   * A lenient reader should thus unfold quoted-printable values specially: When removing the CRLF in folds, any `=` optionally following by tabs and/or spaces that trails a line should be removed as well, including at the end of the final line that is not folded.
-* Quoted-printable text is limited to a maximum of 76 characters per line, soft line break included but not CRLF. [The line length of vCards should thus be limited to 75 characters](#when-should-a-property-be-folded) to stay within this limit. Alternatively quoted-printable values should be folded into shorter lines than the rest of the vCard to stay compliant.
+* Quoted-printable text is limited to a maximum of 76 characters per line, soft line break included but not CRLF. [The line length of vCards should thus be limited to 75 characters](#when-should-a-property-be-folded) to stay within this limit. Alternatively quoted-printable values could be folded into shorter lines than the rest of the vCard to stay compliant.
 
-Reader recommendations for decoding illegal data:
+Reader recommendations for decoding illegal data (see Golang discussions):
 * Accept quoted-printable data no matter the length of each individual line.
-* 
+* Accept `=` escapes even when the hexadecimal value is in (partial) lowercase. `=3d` is invalid but should be decoded as `=3D`.
+* Decode `=` escapes with incomplete or non-hexadecimal values as themselves, i.e. `=1G` as `=1G`, `=1` as `=1`, `="d` as `="d`, `=åå` as `=åå`, and so on.
+* Decode `=` escapes followed by tabs and/or spaces at end of line as a lone `=`.
+* Decode lone `=` at the end of data as a soft line break to be removed (a line terminator may have been removed somewhere in the process).
+* Accept 8-bit values in quoted-printable, encoded or not, according to the inferred charset even though octets larger than 127 are invalid.
+
+TODO: How to handle unencoded control characters (beyond tab, CR, and LF), quoted-printable or not?
 
 ### Base64
 ```
@@ -472,14 +478,14 @@ base64 = <MIME RFC 1521 base64 text>
        ; this results in one blank line before the start of the next property
 ```
 * Two CRLF (or more) are both accepted as property delimiters by the sec. 2.9 formal grammar and as ignored characters in base64 data according to RFC 1521. Treating them as property delimiters is probably more useful.
-* `MIME RFC 1521 base64 text` is normal base64 encoding using A-Z, a-z, 0-9, `+`, and `/` with `=` used for padding. It is also specified by RFC 4648 and its predecessor RFC 3548, which provides a clearer specification of the format. A few differences to those RFCs exist however and should be noted:
+* `MIME RFC 1521 base64 text` is normal base64 encoding using A-Z, a-z, 0-9, `+`, and `/` with `=` used for padding. It is also specified by RFC 4648 and its predecessor RFC 3548, which provides a clearer specification of the format. A few differences to those RFCs exist however:
   * Lines are limited to 76 characters, delimited by CRLF.
   * Illegal characters are to be ignored.
   * `=`s that occur illegally are to be ignored, allowing concatenated base64-encoded data to be decoded.
 
 Recommendations for vCard consumers:
 * Accept base64 data no matter the length of each individual line.
-* Accept base64 data containing illegal character sequences by stripping those out, optionally raise warnings that the received data contained invalid sequences (e.g. for non-whitespace characters).
+* Accept base64 data containing illegal character sequences by stripping those out, optionally raise warnings that the received data contained invalid sequences (e.g. only for illegal non-whitespace characters).
 
 Recommendations for vCard producers:
 * Adhere to the base64 encoding in its strictest form:

@@ -463,7 +463,7 @@ Revisit section on formatted newlines: Should readers interpret lone CR and LF c
 
 Reader recommendations for decoding illegal data:
 * Accept quoted-printable data no matter the length of each individual line.
-* TODO
+* 
 
 ### Base64
 ```
@@ -479,7 +479,7 @@ base64 = <MIME RFC 1521 base64 text>
 
 Recommendations for vCard consumers:
 * Accept base64 data no matter the length of each individual line.
-* Accept base64 data containing illegal character sequences by stripping those out.
+* Accept base64 data containing illegal character sequences by stripping those out, optionally raise warnings that the received data contained invalid sequences (e.g. for non-whitespace characters).
 
 Recommendations for vCard producers:
 * Adhere to the base64 encoding in its strictest form:

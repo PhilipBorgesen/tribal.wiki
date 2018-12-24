@@ -435,23 +435,39 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 # Work in Progress
 
 ## Encoding Selection
-v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9). The encoding of property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding at the transport level e.g. through MIME headers. In case of the latter, individual properties may further be reversed to 7-bit (sec. 2.1.5). (TODO: Revise)
+v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9). The encoding of property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding at the transport level e.g. through MIME headers (sec. 2.1.5).
 
-Since the default encoding cannot be recorded inside vCards, **writers should stick to the default 7-bit encoding** and override on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards** without explicit transport-level overrides.
+Since the default encoding cannot be recorded inside vCards, **writers should stick to the default 7-bit encoding** and override on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards** without explicit transport-level overrides, recognizing implicit overrides from the presence of 8-bit octets and assigning meaning to them according to a specified `CHARSET` parameter or a best guess.
+
+While not mentioned by the textual description, according to the formal grammar (sec. 2.9) the encoding of property values may also explicitly be specified as 7-bit, meaning a transport-level encoding overwrite can be reverted for an individual property value:
+```
+pencodingval = “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64” / “X-” word
+```
+
+While 8-bit encoding clearly is supported as a valid `ENCODING` parameter option by both the textual description and formal grammar, curiously the formal grammar does not list 8-bit data as actual permissible values to be set:
+```
+value = 7bit / quoted-printable / base64
+```
+Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation is that the formal grammar is wrong and instead should be:
+```
+value = 7bit / 8bit / quoted-printable / base64
+```
 
 
+TODO:
 
-Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred for the sake of compatibility.
+Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred for the sake of compatibility. (TODO: Elaborate)
 
-Formal grammar: `value = 7bit / quoted-printable / base64`. What about `8bit`?
+Revisit section on formatted newlines: Should readers interpret lone CR and LF characters as newlines?
+Add when other non-printable characters require a shift to base64 or quoted-printable.
 
-And yet: `pencodingval = “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64” / “X-” word`. Sec. 2.1.5 only says `This parameter value can be either “BASE64”, “QUOTED-PRINT ABLE”, or “8BIT”.`, making it appear `7BIT` either redundantly can be declared or be used to revert and transport-level default encoding overwrite.
-
+### 7-bit
 Furthermore: `7bit = <7bit us-ascii printable chars, excluding CR LF>`. Text values also need to be escaped if they include horizontal tab? Why `printable chars, excluding CR LF`? CR and LF are not printable characters, so how can they be excluded? Is it just extraneous wording to ensure the point gets across?
 
-And then there is: `8bit = <MIME RFC 1521 8-bit text>`. So 8-bit text is allowed to include non-printable characters such as the ASCII control characters?
+How to deal with illegal octets in 7-bit and 8-bit encoded values?
 
-Revisit section on formatted newlines: Should readers interpret lone CR and LF characters as newlines? Also consider adding when other non-printable characters require a shift to base64 or quoted-printable.
+### 8-bit
+And then there is: `8bit = <MIME RFC 1521 8-bit text>`. So 8-bit text is allowed to include non-printable characters such as the ASCII control characters?
 
 ### Quoted-printable
 * RFC 2045 provides a equivalent but clearer specification of the quoted-printable encoding, also providing guidance on how to handle illegal sequences.

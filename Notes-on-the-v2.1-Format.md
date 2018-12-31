@@ -434,12 +434,12 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 ---------------
 # Work in Progress
 
-## Encoding Selection
+## Encoding
 v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9). The encoding of property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding at the transport level e.g. through MIME headers (sec. 2.1.5).
 
-Since the default encoding cannot be recorded inside vCards, **writers should stick to the default 7-bit encoding** and override on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards** without explicit transport-level overrides, recognizing implicit overrides from the presence of 8-bit octets and assigning meaning to them according to a specified `CHARSET` parameter or a best guess.
+Since the default encoding cannot be recorded inside vCards, **writers should stick to the default 7-bit encoding** and override on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards without explicit overrides**, recognizing implicit overrides from the presence of 8-bit octets and assigning meaning to them according to specified `CHARSET` parameters or best guesses.
 
-While not mentioned by the textual description, according to the formal grammar (sec. 2.9) the encoding of property values may also explicitly be specified as 7-bit, meaning a transport-level encoding overwrite can be reverted for an individual property value:
+While not mentioned by the textual description, according to the formal grammar (sec. 2.9) **the encoding of property values may also explicitly be specified as 7-bit**, meaning a transport-level encoding overwrite can be reverted for an individual property value:
 ```
 pencodingval = “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64” / “X-” word
 ```
@@ -448,14 +448,13 @@ While 8-bit encoding clearly is supported as a valid `ENCODING` parameter option
 ```
 value = 7bit / quoted-printable / base64
 ```
-Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation is that the formal grammar is wrong and instead should be:
+Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation is that **the formal grammar for values is wrong** and instead should be:
 ```
 value = 7bit / 8bit / quoted-printable / base64
 ```
+Another argument in favor of this is that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, further noting that the `value` rule also is the sole consumer of the the `7bit`, `quoted-printable`, and `base64` rules. This makes it unlikely that the `8bit` rule instead was intended for consumption by another rule.
 
-
-TODO:
-
+### Encoding Selection  
 Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred for the sake of compatibility. (TODO: Elaborate)
 
 Revisit section on formatted newlines: Should readers interpret lone CR and LF characters as newlines?

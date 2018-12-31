@@ -18,12 +18,15 @@ The specification itself has several weak points, incl. inconsistencies and what
    1. [Extra parameter whitespace](#extra-parameter-whitespace)
    2. [Semicolon escapes in parameter values](#semicolon-escapes-in-parameter-values)
    3. [Key-less parameters](#key-less-parameters)
-5. [Values](#values)
+5. [Encoding](#encoding)
+   1. [Default encoding: ASCII](#default-encoding-ascii)
+   2. [8-bit encoded values are allowed](#8-bit-encoded-values-are-allowed)
+6. [Values](#values)
    1. [Default language: American English](#default-language-american-english)
    2. [All property values may be stored externally?](#all-property-values-may-be-stored-externally)
    3. [Formatted value newline: CRLF](#formatted-value-newline-crlf)
    4. [Nested vCards](#nested-vcards)
-6. [Folding](#folding)
+7. [Folding](#folding)
    1. [Lines are delimited, not terminated](#lines-are-delimited-not-terminated)
    2. [Can delimiters be folded?](#can-delimiters-be-folded)
    3. [How do you actually fold/unfold?](#how-do-you-actually-foldunfold)
@@ -263,6 +266,28 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
 ```
 When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also consider mixed value casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
 
+## Encoding
+### Default encoding: ASCII
+v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9). The encoding of inline property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding at the transport level e.g. through MIME headers (sec. 2.1.5).
+
+Since the default encoding cannot be recorded inside vCards, **writers should stick to 7-bit as the default encoding** and override it explicitly on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards without explicit overrides**, recognizing implicit overrides from the presence of 8-bit octets and assigning meaning to them according to specified `CHARSET` parameters, property type, and best guesses.
+
+While not mentioned by the textual description, according to the formal grammar (sec. 2.9) **the encoding of property values may also explicitly be specified as 7-bit**, meaning a transport-level encoding overwrite can be reverted for an individual property value:
+```
+pencodingval = “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64” / “X-” word
+```
+
+### 8-bit encoded values are allowed
+While 8-bit encoding clearly is supported as a valid `ENCODING` parameter option by both the textual description (sec. 2.1.5) and formal grammar (sec. 2.9), curiously the formal grammar does not list 8-bit data as actual permissible values to be set:
+```
+value = 7bit / quoted-printable / base64
+```
+Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation is that **the formal grammar for values is wrong and should include `8bit`**:
+```
+value = 7bit / 8bit / quoted-printable / base64
+```
+Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, noting that the `value` rule also is the sole consumer of the `7bit`, `quoted-printable`, and `base64` rules. This makes it unlikely that the `8bit` rule instead was intended for consumption by another rule.
+
 ## Values
 ### Default language: American English
 Differing from later specifications, which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however, as vCard producers generally have little knowledge about the language of data they encode, meaning the language might be left unspecified even when not American English. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important, even if the language is American English and appears to be covered by the specified default.
@@ -297,7 +322,7 @@ In the end it is not clear exactly which properties beyond `LOGO`, `PHOTO`, and 
 For compatibility a writer should **only use the `VALUE` parameter on multimedia properties**, although inlining these may be a more robust solution, ensuring they are available when a network connection is not. 
 
 ### Formatted value newline: CRLF
-Inline text-based **property values represent formatted newlines as CRLF** sequences. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#encoding-selection)** (sec. 2.1.3).
+Inline text-based **property values represent formatted newlines as CRLF** sequences. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#selecting-an-encoding)** (sec. 2.1.3).
 
 Unfortunately the specification stops here, leaving out any guidance on how vCard producers and consumers are to convert input to and from this CRLF representation, the main issue being [the existence of competing newline conventions][newlines]. CRLF and LF are both popular line break representations, and so has CR been, meaning that the plain text occurrence of any three of these are unlikely to mean anything else. **The reasonably default for a vCard producer should thus be to treat all of CRLF, LF, and CR as formatted newlines**, converting the latter two and leaving CRLFs as is.
 
@@ -434,41 +459,21 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 ---------------
 # Work in Progress
 
-## Encoding
-v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9). The encoding of property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding at the transport level e.g. through MIME headers (sec. 2.1.5).
+### 7-bit encoding
+TODO
 
-Since the default encoding cannot be recorded inside vCards, **writers should stick to the default 7-bit encoding** and override on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards without explicit overrides**, recognizing implicit overrides from the presence of 8-bit octets and assigning meaning to them according to specified `CHARSET` parameters or best guesses.
-
-While not mentioned by the textual description, according to the formal grammar (sec. 2.9) **the encoding of property values may also explicitly be specified as 7-bit**, meaning a transport-level encoding overwrite can be reverted for an individual property value:
-```
-pencodingval = “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64” / “X-” word
-```
-
-While 8-bit encoding clearly is supported as a valid `ENCODING` parameter option by both the textual description and formal grammar, curiously the formal grammar does not list 8-bit data as actual permissible values to be set:
-```
-value = 7bit / quoted-printable / base64
-```
-Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation is that **the formal grammar for values is wrong** and instead should be:
-```
-value = 7bit / 8bit / quoted-printable / base64
-```
-Another argument in favor of this is that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, further noting that the `value` rule also is the sole consumer of the the `7bit`, `quoted-printable`, and `base64` rules. This makes it unlikely that the `8bit` rule instead was intended for consumption by another rule.
-
-### Encoding Selection  
-Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred for the sake of compatibility. (TODO: Elaborate)
-
-Revisit section on formatted newlines: Should readers interpret lone CR and LF characters as newlines?
-Add when other non-printable characters require a shift to base64 or quoted-printable.
-
-### 7-bit
 Furthermore: `7bit = <7bit us-ascii printable chars, excluding CR LF>`. Text values also need to be escaped if they include horizontal tab? Why `printable chars, excluding CR LF`? CR and LF are not printable characters, so how can they be excluded? Is it just extraneous wording to ensure the point gets across?
 
 How to deal with illegal octets in 7-bit and 8-bit encoded values?
 
-### 8-bit
+### 8-bit encoding
+TODO
+
 And then there is: `8bit = <MIME RFC 1521 8-bit text>`. So 8-bit text is allowed to include non-printable characters such as the ASCII control characters?
 
-### Quoted-printable
+### Quoted-printable encoding
+TODO
+
 * RFC 2045 provides a equivalent but clearer specification of the quoted-printable encoding, also providing guidance on how to handle illegal sequences.
 * Formatted newlines are represented as CRLF in quoted-printable encoding while binary CRLF sequences not representing formatted newlines are encoded as `=0D=0A`. Because CRLF already is used as a vCard delimiter however, all values must be encoded as if they were binary data, meaning formatted newlines are to be encoded as `=0D=0A` as well.
   * Sec. 2.1.3 says `in the Quoted-Printable encoding the multiple lines of formatted text are separated with a Quoted-Printable CRLF sequence of “=0D” followed by “=0A” followed by a Quoted-Printable softline break sequence of “=“` and displays a fold following this sequence. According to the quoted-printable specifications `=` is only required to fold long lines, meaning `=` strictly should not be necessary. Introducing folds at these locations do however increase the human readability. It might also improve compatibility with implementations that follow the vCard specification literally and require the soft line break to appear after encoded formatted newlines.
@@ -486,7 +491,9 @@ Reader recommendations for decoding illegal data (see Golang discussions):
 
 TODO: How to handle unencoded control characters (beyond tab, CR, and LF), quoted-printable or not?
 
-### Base64
+### Base64 encoding
+TODO
+
 ```
 base64 = <MIME RFC 1521 base64 text>
        ; the end of the text is marked with two CRLF sequences
@@ -507,6 +514,15 @@ Recommendations for vCard producers:
   * Do not include characters beyond A-Z, a-z, 0-9, `+`, `/`, and `=` in the output.
   * Only use `=` to produce correct paddings.
 * [Limit the line length of vCards to 75 characters](#when-should-a-property-be-folded) to stay within the base64 limit of 76 characters.
+
+### Selecting an encoding  
+TODO
+
+Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred for the sake of compatibility. (TODO: Elaborate)
+
+Revisit section on formatted newlines: Should readers interpret lone CR and LF characters as newlines?
+Add when other non-printable characters require a shift to base64 or quoted-printable.
+7-bit/8-bit/quoted-printable appears intended for text while base64 appears intended for binary, but as long as all encoding rules are followed, any encoding can be used for any value.
 
 ## Charset
 

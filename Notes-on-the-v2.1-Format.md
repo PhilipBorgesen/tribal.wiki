@@ -278,7 +278,7 @@ pencodingval = “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64” /
 ```
 
 ### 8-bit encoded values are allowed
-While 8-bit encoding clearly is supported as a valid `ENCODING` parameter option by both the textual description (sec. 2.1.5) and formal grammar (sec. 2.9), curiously the formal grammar does not list 8-bit data as actual permissible values to be set:
+While 8-bit encoding clearly is supported as a valid `ENCODING` parameter option by both the textual description (sec. 2.1.5) and formal grammar (sec. 2.9), curiously the formal grammar does not list 8-bit data as actual permissible _values to be set_:
 ```
 value = 7bit / quoted-printable / base64
 ```
@@ -286,7 +286,7 @@ Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation i
 ```
 value = 7bit / 8bit / quoted-printable / base64
 ```
-Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, noting that the `value` rule also is the sole consumer of the `7bit`, `quoted-printable`, and `base64` rules. This makes it unlikely that the `8bit` rule instead was intended for consumption by another rule.
+Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, noting that the `value` rule also is the sole consumer of the `7bit`, `quoted-printable`, and `base64` rules. With the `value`, `7bit`, `8bit`, `quoted-printable`, and `base64` rules appearing in consecutive order, indicating organizational belonging, and no other obvious use for the `8bit` rule, it seems unlikely that it should belong anywhere else. 
 
 ## Values
 ### Default language: American English

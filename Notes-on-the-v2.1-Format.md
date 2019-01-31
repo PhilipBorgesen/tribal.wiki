@@ -21,6 +21,8 @@ The specification itself has several weak points, incl. inconsistencies and what
 5. [Encoding](#encoding)
    1. [Default encoding: ASCII](#default-encoding-ascii)
    2. [8-bit encoded values are allowed](#8-bit-encoded-values-are-allowed)
+   3. [Analysis of the 7-bit encoding](#analysis-of-the-7-bit-encoding)
+   3. [Analysis of the 8-bit encoding](#analysis-of-the-8-bit-encoding)
 6. [Values](#values)
    1. [Default language: American English](#default-language-american-english)
    2. [All property values may be stored externally?](#all-property-values-may-be-stored-externally)
@@ -196,7 +198,7 @@ param     = “TYPE”     [ws] “=“ [ws] ptypeval
 A reader should be able to handle these, while a writer should abstain from outputting these unless to handle certain [edge](#semicolon-escapes-in-parameter-values) [cases](#i-want-to-fold-but-there-is-no-whitespace).
 
 ### Semicolon escapes in parameter values
-Section 2.1.2 states that `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)`. This differs from later specifications, which only allow semicolons in quoted parameter values.
+Section 2.1.2 states that `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)`. This differs from later specifications, which only allow semicolons inside quoted parameter values.
 Notably the specification does not specify any escaping mechanism of backslashes, meaning **a naturally occurring `\` at the end of a parameter value can cause ambiguity and break readers**.
 
 There are two ways to handle this situation for a writer:
@@ -286,7 +288,39 @@ Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation i
 ```
 value = 7bit / 8bit / quoted-printable / base64
 ```
-Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, noting that the `value` rule also is the sole consumer of the `7bit`, `quoted-printable`, and `base64` rules. With the `value`, `7bit`, `8bit`, `quoted-printable`, and `base64` rules appearing in consecutive order, indicating organizational belonging, and no other obvious use for the `8bit` rule, it seems unlikely that it should belong anywhere else. 
+Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, noting that the `value` rule also is the sole consumer of the `7bit`, `quoted-printable`, and `base64` rules. With the `value`, `7bit`, `8bit`, `quoted-printable`, and `base64` rules appearing in consecutive order, indicating organizational belonging, and no other obvious use for the `8bit` rule, it seems unlikely that it should belong anywhere else.
+
+### Analysis of the 7-bit encoding
+The specification defines the 7-bit encoding in the formal grammar (sec. 2.9) as follows:
+```
+7bit = <7bit us-ascii printable chars, excluding CR LF>
+```
+While the specification builds upon RFC 1521 and refers to it for its definitions of the 8-bit, quoted-printable and base64 encodings, curiously it does not do this for the 7-bit encoding, meaning the 1000 characters line limitation of RFC 1521 does not apply. It does however mean that **7-bit values are restricted to contain only octets in the hexadecimal range `20`–`7E`**, bounds included.
+
+There are 2 important points to notice:
+1) While 7-bit values are limited to printable US-ASCII characters, **this does not mean that the character set also will be US-ASCII**. The [ISO/IEC 646][iso646] set of standards for example specify a multitude of 7-bit US-ASCII variants with certain code points representing other characters, while [UTF-7][rfc2152] encodes Unicode text using only ASCII characters.
+2) **Horizontal tabs are not allowed** since those are non-printable control characters, essentially limiting [folding](#how-do-you-actually-foldunfold) of 7-bit values to where space occurs. If horizontal tabs are needed, another `ENCODING` such as `QUOTED-PRINTABLE` must be specified.
+
+Another curious thing to notice about the definition is its redundant `printable chars, excluding CR LF` wording: Being non-printable characters, CR and LF are already excluded by the first part, making `excluding CR LF` irrelevant. With no reasonable alternative apparent, the best interpretation appears to be that of emphasis; a reminder that [formatted newlines must be encoded using quoted-printable or base64](#formatted-value-newline-crlf).
+
+### Analysis of the 8-bit encoding
+The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as follows:
+```
+8bit = <MIME RFC 1521 8-bit text>
+```
+RFC 1521 in turn contains the following [8-bit encoding definition][8bit] (RFC 1521, sec. 5):
+> "8bit" means that the lines are short, but there may be
+>      non-ASCII characters (octets with the high-order
+>      bit set).
+
+Here "short" means a 1000 characters per line limit (RFC 1521, sec. 5, first and second paragraph) while the latter part allows 8-bit values to include all octets.
+
+Sec. 2.1.3 of the vCard specification is however very clear that values containing [formatted CRLF newlines must be encoded as quoted-printable or base64](#formatted-value-newline-crlf), meaning that definition cannot be used directly; CRLF sequences must be excluded from the `8bit` rule, nonetheless to avoid ambiguity in the grammar.
+
+TODO:
+* Are non-printable characters allowed?
+* Does the RFC 1521 line limit apply?
+* How to deal with illegal octets in 7-bit and 8-bit encoded values?
 
 ## Values
 ### Default language: American English
@@ -459,18 +493,6 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 ---------------
 # Work in Progress
 
-### 7-bit encoding
-TODO
-
-Furthermore: `7bit = <7bit us-ascii printable chars, excluding CR LF>`. Text values also need to be escaped if they include horizontal tab? Why `printable chars, excluding CR LF`? CR and LF are not printable characters, so how can they be excluded? Is it just extraneous wording to ensure the point gets across?
-
-How to deal with illegal octets in 7-bit and 8-bit encoded values?
-
-### 8-bit encoding
-TODO
-
-And then there is: `8bit = <MIME RFC 1521 8-bit text>`. So 8-bit text is allowed to include non-printable characters such as the ASCII control characters?
-
 ### Quoted-printable encoding
 TODO
 
@@ -568,6 +590,9 @@ But which fields are missing if fewer than six are written? Seems like the latte
 [newlines]:      https://en.wikipedia.org/wiki/Newline#Representation
 [noV3CTLs]:      https://tools.ietf.org/html/rfc2426#page-37
 [encodings]:     https://tools.ietf.org/html/rfc1521#section-5
+[iso646]:        https://en.wikipedia.org/wiki/ISO/IEC_646
+[rfc2152]:       https://tools.ietf.org/html/rfc2152
+[8bit]:          https://tools.ietf.org/html/rfc1521#page-15
 [v3Agent]:       https://tools.ietf.org/html/rfc2426#section-3.5.4
 [v4Removed]:     https://tools.ietf.org/html/rfc6350#appendix-A.2
 [foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards

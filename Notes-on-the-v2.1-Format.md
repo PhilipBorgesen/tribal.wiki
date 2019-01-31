@@ -326,9 +326,9 @@ Since "the SMTP CRLF semantics" is to terminate lines with CRLF (RFC 2821, sec. 
 
 What is less clear is whether 8-bit values have to adhere to any line limits when used in the context of a vCard. RFC 1521 was designed to address shortcomings in SMTP-based mail communications but is written with only loose couplings thereto. In response to the SMTP short line length restriction, RFC 1521 specifies encoding solutions without defining how long a "short line" is, only exemplifying that "RFC 821 restricts mail messages to 7-bit US-ASCII data with lines no longer than 1000 characters" and describing that lines encoded with its `binary` encoding "are not necessarily short enough for SMTP transport" (RFC 1521, sec. 5).
 
-Meanwhile the vCard specification does not state any general line restrictions beyond that of [75 characters for quoted-printable encoded values](#when-should-a-property-be-folded) (sec. 2.1.3), merely stating its robustness in environments constrained to "short line lengths" (sec. 1.1).
+Meanwhile the vCard specification does not state any general line restrictions beyond that of [75 characters for quoted-printable encoded values](#when-should-a-property-be-folded) (sec. 2.1.3), thus not indicating that 8-bit encoded values should be limited to a specific line length. On the other hand it explicitly states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1), indicating that the folding mechanism were included to deal with these kinds of problems or at minimum testifying the authors' awareness of the issue. Since quoted-printable encoded values are restricted to lines of 75 characters, that line length should be considered safe for use when communicating with short line length constrained consumers.
 
-In conclusion **the maximum length for a valid 8-bit value is _unknown_**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines. It is not recommended to produce vCards with line lengths exceeding 1000 characters.
+In conclusion **the maximum length for a valid 8-bit value is _unknown_**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines.
 
 TODO:
 * Are non-printable characters allowed?
@@ -490,7 +490,7 @@ The comment _could_ be taken to mean that whitespace freely may be inserted into
 ### When should a property be folded?
 The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting as its quoted-printable format is [defined by RFC 1521][qp], which allows quoted-printable lines to be one character longer. Its base64 encodings are also defined [in terms of RFC 1521][base64], which requires each line to be `of no more than 76 characters each`.
 
-Later specifications recommend what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values. It should also be noted that the specification's quoted-printable examples appear to include the group, name, and parameters of the property in the line count of that property's first value line.
+Later specifications recommend what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values and consequently can be considered a safe length for consumption by short line length constrained systems. It should also be noted that the specification's quoted-printable examples appear to include the group, name, and parameters of a property in the line count of that property's first value line.
 
 If you are to embed the vCard into other protocols, [notably mail][mailLimits], there might be other line limitations.
 

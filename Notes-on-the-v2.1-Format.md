@@ -295,13 +295,13 @@ The specification defines the 7-bit encoding in the formal grammar (sec. 2.9) as
 ```
 7bit = <7bit us-ascii printable chars, excluding CR LF>
 ```
-While the specification builds upon RFC 1521 and refers to it for its definitions of the 8-bit, quoted-printable and base64 encodings, curiously it does not do this for the 7-bit encoding, meaning the 1000 characters line limitation of RFC 1521 does not apply. It does however mean that **7-bit values are restricted to contain only octets in the hexadecimal range `20`–`7E`**, bounds included.
+In other words **7-bit values are restricted to contain only octets in the hexadecimal range `20`–`7E`**, bounds included, corresponding to the US-ASCII characters `a–z`, `A–Z`, `0–9`, `!"#$%&'()*+,-./:;<=>?@[\]^_``{|}~`, and space.
 
-There are 2 important points to notice:
+There are two important things to notice:
 1) While 7-bit values are limited to printable US-ASCII characters, **this does not mean that the character set also will be US-ASCII**. The [ISO/IEC 646][iso646] set of standards for example specify a multitude of 7-bit US-ASCII variants with certain code points representing other characters, while [UTF-7][rfc2152] encodes Unicode text using only ASCII characters.
 2) **Horizontal tabs are not allowed** since those are non-printable control characters, essentially limiting [folding](#how-do-you-actually-foldunfold) of 7-bit values to where space occurs. If horizontal tabs are needed, another `ENCODING` such as `QUOTED-PRINTABLE` must be specified.
 
-Another curious thing to notice about the definition is its redundant `printable chars, excluding CR LF` wording: Being non-printable characters, CR and LF are already excluded by the first part, making `excluding CR LF` irrelevant. With no reasonable alternative apparent, the best interpretation appears to be that of emphasis; a reminder that [formatted newlines must be encoded using quoted-printable or base64](#formatted-value-newline-crlf).
+A curious thing to notice about the definition is its redundant `printable chars, excluding CR LF` wording: Being non-printable characters, CR and LF are already excluded by the first condition, making `excluding CR LF` superfluous. With no reasonable alternative apparent, the best interpretation appears to be that of emphasis; a reminder that [formatted newlines must be encoded using quoted-printable or base64](#formatted-value-newline-crlf).
 
 ### Analysis of the 8-bit encoding
 The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as follows:
@@ -309,17 +309,29 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 8bit = <MIME RFC 1521 8-bit text>
 ```
 RFC 1521 in turn contains the following [8-bit encoding definition][8bit] (RFC 1521, sec. 5):
-> "8bit" means that the lines are short, but there may be
+> **"8bit" means that the lines are short, but there may be
 >      non-ASCII characters (octets with the high-order
->      bit set).
+>      bit set).**
+>
+> "Binary" means that not only may non-ASCII characters
+>      be present, but also that the lines are not
+>      necessarily short enough for SMTP transport.
+>
+> **The difference between "8bit" (or any other conceivable bit-width
+> token) and the "binary" token is that "binary" does not require
+> adherence to any limits on line length or to the SMTP CRLF semantics,
+> while the bit-width tokens do require such adherence.**
 
-Here "short" means a 1000 characters per line limit (RFC 1521, sec. 5, first and second paragraph) while the latter part allows 8-bit values to include all octets.
+Since "the SMTP CRLF semantics" is to terminate lines with CRLF (RFC 2821, sec. 2.3.7), it follows that **a 8-bit encoded value is any sequence of octets not containing CRLF**. This aligns with the vCard specification that similarly forbids CRLF to directly be embedded into values, instead referring handling of those cases to the encoding techniques specified in RFC 1521 (sec. 2.1.3).
 
-Sec. 2.1.3 of the vCard specification is however very clear that values containing [formatted CRLF newlines must be encoded as quoted-printable or base64](#formatted-value-newline-crlf), meaning that definition cannot be used directly; CRLF sequences must be excluded from the `8bit` rule, nonetheless to avoid ambiguity in the grammar.
+What is less clear is whether 8-bit values have to adhere to any line limits when used in the context of a vCard. RFC 1521 was designed to address shortcomings in SMTP-based mail communications but is written with only loose couplings thereto. In response to the SMTP short line length restriction, RFC 1521 specifies encoding solutions without defining how long a "short line" is, only exemplifying that "RFC 821 restricts mail messages to 7-bit US-ASCII data with lines no longer than 1000 characters" and describing that lines encoded with its `binary` encoding "are not necessarily short enough for SMTP transport" (RFC 1521, sec. 5).
+
+Meanwhile the vCard specification does not state any general line restrictions beyond that of [75 characters for quoted-printable encoded values](#when-should-a-property-be-folded) (sec. 2.1.3), merely stating its robustness in environments constrained to "short line lengths" (sec. 1.1).
+
+In conclusion **the maximum length for a valid 8-bit value is _unknown_**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines. It is not recommended to produce vCards with line lengths exceeding 1000 characters.
 
 TODO:
 * Are non-printable characters allowed?
-* Does the RFC 1521 line limit apply?
 * How to deal with illegal octets in 7-bit and 8-bit encoded values?
 
 ## Values

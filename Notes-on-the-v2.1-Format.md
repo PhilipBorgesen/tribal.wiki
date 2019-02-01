@@ -142,7 +142,7 @@ The expanded definition of `word`, which any reader must be able to handle, thus
 * Property and parameter names cannot include `;` as that would be ambiguous with the parameter delimiter; they _may_ however contain and end with `\` as the parameter delimiter cannot be escaped outside parameter values.
 * Although not ambiguous, group names _should not_ contain `;` as simple readers could parse that as the separator between the property name and parameters. A sophisticated reader can handle this case correctly by detecting the presence of `.` at a later, otherwise illegal position; see the comments on `=` and `.` below.
 
-For best compatibility it is recommended for vCard producers to **limit group, property, and parameter names to the US-ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425]. This avoids most of the complications listed above and allows round-trip conversions with other vCard versions.
+For best compatibility it is recommended for vCard producers to **limit group, property, and parameter names to the ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425]. This avoids most of the complications listed above and allows round-trip conversions with other vCard versions.
 
 While `[]= .,` are not allowed by `word`, lenient readers should handle those gracefully anyway:
 * No complications arise from accepting `[`, `]`, or `,`.
@@ -295,10 +295,10 @@ The specification defines the 7-bit encoding in the formal grammar (sec. 2.9) as
 ```
 7bit = <7bit us-ascii printable chars, excluding CR LF>
 ```
-In other words **7-bit values are restricted to contain only octets in the hexadecimal range `20`–`7E`**, bounds included, corresponding to the US-ASCII characters `a–z`, `A–Z`, `0–9`, `!"#$%&'()*+,-./:;<=>?@[\]^_``{|}~`, and space.
+In other words **7-bit values are restricted to contain only octets in the hexadecimal range `20`–`7E`**, bounds included, corresponding to the ASCII characters `a–z`, `A–Z`, `0–9`, `!"#$%&'()*+,-./:;<=>?@[\]^_``{|}~`, and space.
 
 There are two important things to notice:
-1) While 7-bit values are limited to printable US-ASCII characters, **this does not mean that the character set also will be US-ASCII**. The [ISO/IEC 646][iso646] set of standards for example specify a multitude of 7-bit US-ASCII variants with certain code points representing other characters, while [UTF-7][rfc2152] encodes Unicode text using only ASCII characters.
+1) While 7-bit values are limited to printable ASCII characters, **this does not mean that the character set also will be ASCII**. The [ISO/IEC 646][iso646] set of standards for example specify a multitude of 7-bit ASCII variants with certain code points representing other characters, while [UTF-7][rfc2152] encodes Unicode text using only ASCII characters.
 2) **Horizontal tabs are not allowed** since those are non-printable control characters, essentially limiting [folding](#how-do-you-actually-foldunfold) of 7-bit values to where space occurs. If horizontal tabs are needed, another `ENCODING` such as `QUOTED-PRINTABLE` must be specified.
 
 A curious thing to notice about the definition is its redundant `printable chars, excluding CR LF` wording: Being non-printable characters, CR and LF are already excluded by the first condition, making `excluding CR LF` superfluous. With no reasonable alternative apparent, the best interpretation appears to be that of emphasis; a reminder that [formatted newlines must be encoded using quoted-printable or base64](#formatted-value-newline-crlf).

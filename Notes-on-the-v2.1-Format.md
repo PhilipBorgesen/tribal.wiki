@@ -322,9 +322,9 @@ RFC 1521 in turn contains the following [8-bit encoding definition][8bit] (RFC 1
 > adherence to any limits on line length or to the SMTP CRLF semantics,
 > while the bit-width tokens do require such adherence.**
 
-Since "the SMTP CRLF semantics" is to terminate lines with CRLF (RFC 2821, sec. 2.3.7), it follows that **a 8-bit encoded value is any sequence of octets not containing CRLF**. This aligns with the vCard specification that similarly forbids CRLF to directly be embedded into values, instead referring handling of those to the encoding techniques specified in RFC 1521 (sec. 2.1.3).
+Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF (RFC 2821, sec. 2.3.7), it follows that **a 8-bit encoded value is any sequence of octets not containing CRLF**. This aligns with the vCard specification that similarly forbids CRLF to directly be embedded into values, instead referring handling of those to the encoding techniques specified in RFC 1521 (sec. 2.1.3).
 
-What is less clear is whether 8-bit values have to adhere to any line limits when used in the context of a vCard. RFC 1521 was designed to address shortcomings in SMTP-based mail communications but is written with only loose couplings thereto. In response to the SMTP short line length restriction, RFC 1521 specifies encoding solutions without defining how long a "short line" is, only exemplifying that "RFC 821 restricts mail messages to 7-bit US-ASCII data with lines no longer than 1000 characters" and describing that lines encoded with its `binary` encoding "are not necessarily short enough for SMTP transport" (RFC 1521, sec. 5).
+What is less clear is whether 8-bit values have to adhere to any line limits when used in the context of a vCard. RFC 1521 was designed to address shortcomings in SMTP-based mail communications but is written with loose couplings thereto. In response to the SMTP short line length restriction, RFC 1521 specifies encoding solutions without defining how long a "short line" is, only exemplifying that "RFC 821 restricts mail messages to 7-bit US-ASCII data with lines no longer than 1000 characters" and describing that lines encoded with its `binary` encoding "are not necessarily short enough for SMTP transport" (RFC 1521, sec. 5).
 
 Meanwhile the vCard specification does not state any general line restrictions beyond that of [75 characters for quoted-printable encoded values](#when-should-a-property-be-folded) (sec. 2.1.3), thus not indicating that 8-bit encoded values should be limited to a specific line length. On the other hand it explicitly states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1), indicating that the folding mechanism were included to deal with these kinds of problems or at minimum testifying the authors' awareness of the issue. Since quoted-printable encoded values are restricted to lines of 75 characters, that line length should be considered safe for use when communicating with short line length constrained consumers.
 
@@ -333,6 +333,7 @@ In conclusion **the maximum length for a valid 8-bit value is _unknown_**, meani
 TODO:
 * Are non-printable characters allowed?
 * How to deal with illegal octets in 7-bit and 8-bit encoded values?
+* Reconsider length restrictions: 1000, 75, or none?
 
 ## Values
 ### Default language: American English

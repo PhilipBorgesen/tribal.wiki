@@ -308,7 +308,7 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 ```
 8bit = <MIME RFC 1521 8-bit text>
 ```
-RFC 1521 in turn contains the following [8-bit encoding definition][8bit] (RFC 1521, sec. 5):
+[RFC 1521][8bit] in turn contains the following 8-bit encoding definition (RFC 1521, sec. 5):
 > **"8bit" means that the lines are short, but there may be
 >      non-ASCII characters (octets with the high-order
 >      bit set).**
@@ -322,18 +322,18 @@ RFC 1521 in turn contains the following [8-bit encoding definition][8bit] (RFC 1
 > adherence to any limits on line length or to the SMTP CRLF semantics,
 > while the bit-width tokens do require such adherence.**
 
-Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF (RFC 2821, sec. 2.3.7), it follows that **a 8-bit encoded value is any sequence of octets not containing CRLF**. This aligns with the vCard specification that similarly forbids CRLF to directly be embedded into values, instead referring handling of those to the encoding techniques specified in RFC 1521 (sec. 2.1.3).
+Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF ([RFC 2821, sec. 2.3.7][smtpLines]), it follows that **a 8-bit encoded value is any sequence of octets not containing CRLF**. This aligns with the vCard specification that similarly forbids CRLFs from being embedded directly into values (sec. 2.1.3).
 
-What is less clear is whether 8-bit values have to adhere to any line limits when used in the context of a vCard. RFC 1521 was designed to address shortcomings in SMTP-based mail communications but is written with loose couplings thereto. In response to the SMTP short line length restriction, RFC 1521 specifies encoding solutions without defining how long a "short line" is, only exemplifying that "RFC 821 restricts mail messages to 7-bit US-ASCII data with lines no longer than 1000 characters" and describing that lines encoded with its `binary` encoding "are not necessarily short enough for SMTP transport" (RFC 1521, sec. 5).
+As for how short a "short line" is, RFC 1521 is written to address the limitations of RFC 821/822-based mail systems (RFC 1521, sec. 1) of which one is a short line length restriction of 1000 characters (RFC 1521, sec. 5). When 8-bit encoded values are used in mail transport this length limit still applies as can be seen by the reference to [RFC 1426][rfc1426] (RFC 1521, sec. 5), which clearly states (RFC 1426, sec. 4):
+> Finally, although the
+> content body contains arbitrary octet-aligned material, **the length of
+> each line (number of octets between two CR-LF pairs), is still
+> subject to SMTP server line length restrictions (which may allow as
+> few as 1000 octets on a single line).**
 
-Meanwhile the vCard specification does not state any general line restrictions beyond that of [75 characters for quoted-printable encoded values](#when-should-a-property-be-folded) (sec. 2.1.3), thus not indicating that 8-bit encoded values should be limited to a specific line length. On the other hand it explicitly states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1), indicating that the folding mechanism were included to deal with these kinds of problems or at minimum testifying the authors' awareness of the issue. Since quoted-printable encoded values are restricted to lines of 75 characters, that line length should be considered safe for use when communicating with short line length constrained consumers.
+What is less clear is whether 8-bit values have to adhere to any line limits when used in the context of a vCard transmitted outside of email. The vCard specification states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) but only explicitly specify a 75 characters limit for quoted-printable encoded values (sec. 2.1.3). As a result the only guideline we can derive is that a line length of no more than 75 characters should allow data to be consumed by even the most direly line length constrained implementations.
 
-In conclusion **the maximum length for a valid 8-bit value is _unknown_**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines.
-
-TODO:
-* Are non-printable characters allowed?
-* How to deal with illegal octets in 7-bit and 8-bit encoded values?
-* Reconsider length restrictions: 1000, 75, or none?
+In conclusion **the maximum length for a valid 8-bit value is unknown**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines.
 
 ## Values
 ### Default language: American English
@@ -489,7 +489,7 @@ The formal grammar (sec. 2.9) has a comment at the declaration of the property `
 The comment _could_ be taken to mean that whitespace freely may be inserted into property names to fold them, as whitespace legally cannot exist inside a property name and thus unambiguously can be ignored, preserving semantics. The most simple and cross-compliant interpretation however is that _the comment is a mistake_, meaning that **property names cannot be folded**.
 
 ### When should a property be folded?
-The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting as its quoted-printable format is [defined by RFC 1521][qp], which allows quoted-printable lines to be one character longer. Its base64 encodings are also defined [in terms of RFC 1521][base64], which requires each line to be `of no more than 76 characters each`.
+The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting as its quoted-printable format is [defined by RFC 1521][qp], which allows quoted-printable lines to be one character longer. Its base64 encodings are also defined [in terms of RFC 1521][base64], which requires each line to be "of no more than 76 characters each".
 
 Later specifications recommend what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values and consequently can be considered a safe length for consumption by short line length constrained systems. It should also be noted that the specification's quoted-printable examples appear to include the group, name, and parameters of a property in the line count of that property's first value line.
 
@@ -550,10 +550,26 @@ Recommendations for vCard producers:
   * Only use `=` to produce correct paddings.
 * [Limit the line length of vCards to 75 characters](#when-should-a-property-be-folded) to stay within the base64 limit of 76 characters.
 
+### Encoding uncertainties and inconsistencies
+
+* Why is `7bit` not defined in terms of RFC 1521 when the other encodings are?
+* Why is control characters forbidden in `7bit` values?
+  * Why are they not forbidden in `8bit` values?
+* How do you handle forbidden control characters during consumption and production of vCards?
+  * How do you consume control characters in text encoded as base64 or quoted-printable?
+
 ### Selecting an encoding  
 TODO
 
-Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred for the sake of compatibility. (TODO: Elaborate)
+Binary data may be clear-text encoded in either base64, which is the default, _or_ as quoted-printable (sec. 2.1.9). Base64 will generally yield a more compact representation and should be preferred for the sake of compatibility.
+
+Elaboration of compatibility, from RFC 1521:
+> Because quoted-printable data is generally assumed to be line-
+   oriented, it is to be expected that the representation of the breaks
+   between the lines of quoted printable data may be altered in
+   transport, in the same manner that plain text mail has always been
+   altered in Internet mail when passing between systems with differing
+   newline conventions.
 
 Revisit section on formatted newlines: Should readers interpret lone CR and LF characters as newlines?
 Add when other non-printable characters require a shift to base64 or quoted-printable.
@@ -606,6 +622,8 @@ But which fields are missing if fewer than six are written? Seems like the latte
 [iso646]:        https://en.wikipedia.org/wiki/ISO/IEC_646
 [rfc2152]:       https://tools.ietf.org/html/rfc2152
 [8bit]:          https://tools.ietf.org/html/rfc1521#page-15
+[smtpLines]:     https://tools.ietf.org/html/rfc2821#section-2.3.7
+[rfc1426]:       https://tools.ietf.org/html/rfc1426
 [v3Agent]:       https://tools.ietf.org/html/rfc2426#section-3.5.4
 [v4Removed]:     https://tools.ietf.org/html/rfc6350#appendix-A.2
 [foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards

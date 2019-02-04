@@ -585,7 +585,9 @@ strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
           ; with a “\” character.
 nonsemi   = <any non-control ASCII except “;”>
 ```
-What the heck does `“\” CRLF` mean? Furthermore: The formal grammar does not allow the encoding (or location) to be changed for compound fields, meaning they are limited to the printable ASCII characters?
+What the heck does `“\” CRLF` mean? (HINT: RFC 822 defines "quoted CRLF". When a quoted CRLF is unfolded, the following whitespace character and quote backslash are removed instead of the CRLF.)
+
+Furthermore: The formal grammar does not allow the encoding (or location) to be changed for compound fields, meaning they are limited to the printable ASCII characters?
 
 The compound values allow some of the components to be missing, e.g.:
 ```

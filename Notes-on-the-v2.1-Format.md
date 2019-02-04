@@ -324,16 +324,11 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 
 Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF ([RFC 2821, sec. 2.3.7][smtpLines]), it follows that **a 8-bit encoded value is any sequence of octets not containing CRLF**. This aligns with the vCard specification that similarly forbids CRLFs from being embedded directly into values (sec. 2.1.3).
 
-As for how short a "short line" is, RFC 1521 is written to address the limitations of RFC 821/822-based mail systems (RFC 1521, sec. 1) of which one is a short line length restriction of 1000 characters (RFC 1521, sec. 5). When 8-bit encoded values are used in mail transport this length limit still applies as can be seen by the reference to [RFC 1426][rfc1426] (RFC 1521, sec. 5), which clearly states (RFC 1426, sec. 4):
-> Finally, although the
-> content body contains arbitrary octet-aligned material, **the length of
-> each line (number of octets between two CR-LF pairs), is still
-> subject to SMTP server line length restrictions (which may allow as
-> few as 1000 octets on a single line).**
+As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded values in the context of mail transport (specifically SMTP) where the maximum line length of a short 8-bit line is 1000 octets (RFC 1521, sec. 5, clarified by RFC 1426, sec. 4). In the context of a vCard transmitted outside of email it is unclear whether 8-bit values have to adhere to any line limits, although the lack of a `7bit` line limit speaks in favor of none.
 
-What is less clear is whether 8-bit values have to adhere to any line limits when used in the context of a vCard transmitted outside of email. The vCard specification states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) but only explicitly specify a 75 characters limit for quoted-printable encoded values (sec. 2.1.3). As a result the only guideline we can derive is that a line length of no more than 75 characters should allow data to be consumed by even the most direly line length constrained implementations.
+The vCard specification itself states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) but only explicitly specify a 75 characters limit for quoted-printable encoded values (sec. 2.1.3). As a result the only guideline we can derive is that a line length of no more than 75 characters should allow data to be consumed by even the most line length constrained implementations.
 
-In conclusion **the maximum length for a valid 8-bit value is unknown**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines.
+In conclusion **the maximum length for a valid 8-bit value is uncertain**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines.
 
 ## Values
 ### Default language: American English
@@ -552,11 +547,15 @@ Recommendations for vCard producers:
 
 ### Encoding uncertainties and inconsistencies
 
+The vCard specification appears to impose arbitrary limitations on each of its encodings, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility one should stick to their definitions and comply with those.
+
 * Why is `7bit` not defined in terms of RFC 1521 when the other encodings are?
 * Why is control characters forbidden in `7bit` values?
   * Why are they not forbidden in `8bit` values?
 * How do you handle forbidden control characters during consumption and production of vCards?
   * How do you consume control characters in text encoded as base64 or quoted-printable?
+
+Writers should select an encoding that allows encoding of the text/charset combination or binary data given while staying within the formal grammar of the specification. Readers should decode whatever values it receive to binary data, and then further decode the values of textual properties to UTF-8 taking the declared charset into account.
 
 ### Selecting an encoding  
 TODO

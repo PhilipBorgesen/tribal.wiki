@@ -22,7 +22,8 @@ The specification itself has several weak points, incl. inconsistencies and what
    1. [Default encoding: ASCII](#default-encoding-ascii)
    2. [8-bit encoded values are allowed](#8-bit-encoded-values-are-allowed)
    3. [Analysis of the 7-bit encoding](#analysis-of-the-7-bit-encoding)
-   3. [Analysis of the 8-bit encoding](#analysis-of-the-8-bit-encoding)
+   4. [Analysis of the 8-bit encoding](#analysis-of-the-8-bit-encoding)
+   5. [Dealing with inconsistent encoding restrictions](#dealing-with-inconsistent-encoding-restrictions)
 6. [Values](#values)
    1. [Default language: American English](#default-language-american-english)
    2. [All property values may be stored externally?](#all-property-values-may-be-stored-externally)
@@ -315,7 +316,7 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 >
 > "Binary" means that not only may non-ASCII characters
 >      be present, but also that the lines are not
->      necessarily short enough for SMTP transport.
+>      necessarily **short enough for SMTP transport.**
 >
 > **The difference between "8bit" (or any other conceivable bit-width
 > token) and the "binary" token is that "binary" does not require
@@ -324,11 +325,16 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 
 Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF ([RFC 2821, sec. 2.3.7][smtpLines]), it follows that **a 8-bit encoded value is any sequence of octets not containing CRLF**. This aligns with the vCard specification that similarly forbids CRLFs from being embedded directly into values (sec. 2.1.3).
 
-As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded values in the context of mail transport (specifically SMTP) where the maximum line length of a short 8-bit line is 1000 octets (RFC 1521, sec. 5, clarified by RFC 1426, sec. 4). In the context of a vCard transmitted outside of email it is unclear whether 8-bit values have to adhere to any line limits, although the lack of a `7bit` line limit speaks in favor of none.
+As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded values in the context of mail transport (specifically SMTP) where the maximum line length is 1000 octets (RFC 1521, sec. 5, clarified by RFC 1426, sec. 4). In the context of a vCard transmitted outside of email it is unclear whether 8-bit values have to adhere to any line limits, although the lack of a `7bit` line limit speaks in favor of none.
 
 The vCard specification itself states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) but only explicitly specify a 75 characters limit for quoted-printable encoded values (sec. 2.1.3). As a result the only guideline we can derive is that a line length of no more than 75 characters should allow data to be consumed by even the most line length constrained implementations.
 
 In conclusion **the maximum length for a valid 8-bit value is uncertain**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines.
+
+### Dealing with inconsistent encoding restrictions
+The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [select an encoding](#selecting-an-encoding).
+
+Lenient readers on the other hand should overall ignore the restrictions of the encodings, decoding values first into binary on a best-effort basis, then decoding text values further into a local character set (probably Unicode) using any declared `CHARSET`s. Taking this decoding approach enables handling of text values encoded as `base64`, images encoded as `quoted-printable`, or even arbitrary CRLF-free binary data included as `8bit`, none of which are in-compliant with the specification as-is, although uncommon; it also leniently handles 8-bit data mislabeled as 7-bit, which is a bonus.
 
 ## Values
 ### Default language: American English
@@ -545,18 +551,6 @@ Recommendations for vCard producers:
   * Only use `=` to produce correct paddings.
 * [Limit the line length of vCards to 75 characters](#when-should-a-property-be-folded) to stay within the base64 limit of 76 characters.
 
-### Encoding uncertainties and inconsistencies
-
-The vCard specification appears to impose arbitrary limitations on each of its encodings, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility one should stick to their definitions and comply with those.
-
-* Why is `7bit` not defined in terms of RFC 1521 when the other encodings are?
-* Why is control characters forbidden in `7bit` values?
-  * Why are they not forbidden in `8bit` values?
-* How do you handle forbidden control characters during consumption and production of vCards?
-  * How do you consume control characters in text encoded as base64 or quoted-printable?
-
-Writers should select an encoding that allows encoding of the text/charset combination or binary data given while staying within the formal grammar of the specification. Readers should decode whatever values it receive to binary data, and then further decode the values of textual properties to UTF-8 taking the declared charset into account.
-
 ### Selecting an encoding  
 TODO
 
@@ -575,6 +569,8 @@ Add when other non-printable characters require a shift to base64 or quoted-prin
 7-bit/8-bit/quoted-printable appears intended for text while base64 appears intended for binary, but as long as all encoding rules are followed, any encoding can be used for any value.
 
 ## Charset
+
+NOTE: ISO/IEC 2022 cannot be encoded as 7-bit.
 
 ## Compound Values
 Section 2.1.3:
@@ -602,6 +598,7 @@ But which fields are missing if fewer than six are written? Seems like the latte
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
 * The `ENCODING` and `CHARSET` parameters may be used on any property (sec. 2.1.5, 2.1.6); some combinations might not make sense though, such as declaring the charset of an image.
+* How do you handle control characters during encoding and decoding of textual values, permitted or not?
 * Interoperability with implementations that use non-CRLF line delimiters.
 
 [spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf

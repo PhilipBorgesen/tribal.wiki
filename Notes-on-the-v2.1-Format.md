@@ -585,8 +585,14 @@ strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
           ; with a “\” character.
 nonsemi   = <any non-control ASCII except “;”>
 ```
-What the heck does `“\” CRLF` mean? (HINT: RFC 822 defines "quoted CRLF"; when such is unfolded, the following whitespace character and quote backslash are removed instead of the CRLF.)
-Furthermore: The formal grammar does not allow the encoding (or location) to be changed for compound fields, meaning they are limited to the printable ASCII characters? This could mean `“\” CRLF` is the way to include formatted newlines in compound values, which could make sense since subsequent vCard versions escape newlines as "\n".
+* What the heck does `“\” CRLF` mean?
+  * Is is an escaped newline, to allow newlines in compound values? For this to be the case, quoted-printable must be determined to be disallowed for compound values, which there seems to be no evidence for.
+  * RFC 822 defines a quoted CRLF, which when unfolded is replaced with just the CRLF, removing the `\` and LWSP-char.
+  * Later vCard versions specify `\n` as the way to include newlines in values, could this be the inspiration?
+* The formal grammar does not allow the encoding to be 8-bit since only ASCII characters are allowed.
+* Quoted-printable _may possibly_ be used since its encoded values only consist of permitted ASCII characters. Quoted-printable compound fields will also decode the same no matter whether the entire compound value is decoded together or each field is decoded in isolation.
+* Facing a single base64 value it is uncertain whether it is a single field or the entire compound value that has been encoded. Also base64 encoded values are described to be suffixed with an extra CRLF, something the formal grammar cannot support without `"\" CRLF` escapes. Base64 are also generally described and exemplified to be used for binary data.
+* It is uncertain at least whether the `VALUE` parameter works with compound values. The formal grammar does not allow a single URL to specify an external location for the compound value, and it probably does not make sense to have each field located in at its own location. `VALUE` parameters are thus realistically unsupported for compound values.
 
 The compound values allow some of the components to be missing, e.g.:
 ```

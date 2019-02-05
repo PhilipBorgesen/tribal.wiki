@@ -23,7 +23,8 @@ The specification itself has several weak points, incl. inconsistencies and what
    2. [8-bit encoded values are allowed](#8-bit-encoded-values-are-allowed)
    3. [Analysis of the 7-bit encoding](#analysis-of-the-7-bit-encoding)
    4. [Analysis of the 8-bit encoding](#analysis-of-the-8-bit-encoding)
-   5. [Dealing with inconsistent encoding restrictions](#dealing-with-inconsistent-encoding-restrictions)
+   5. [Analysis of the quoted-printable encoding](#analysis-of-the-quoted-printable-encoding) 
+   6. [Dealing with inconsistent encoding restrictions](#dealing-with-inconsistent-encoding-restrictions)
 6. [Values](#values)
    1. [Default language: American English](#default-language-american-english)
    2. [All property values may be stored externally?](#all-property-values-may-be-stored-externally)
@@ -331,6 +332,55 @@ The vCard specification itself states that it "can be used in environments which
 
 In conclusion **the maximum length for a valid 8-bit value is uncertain**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines.
 
+### Analysis of the quoted-printable encoding
+The specification defines the quoted-printable encoding in the formal grammar (sec. 2.9) as follows:
+```
+quoted-printable = <MIME RFC 1521 quoted-printable text>
+```
+Consulting [RFC 1521, section 5.1](qp) one finds a reasonable, clear specification of quoted-printable, which readers are referred to. Readers may also wish to **consult [RFC 2045, section 6.7][updatedQp] which provides an equivalent but slightly clearer specification of the quoted-printable encoding** in addition to guidance on how to handle illegal sequences.
+
+Sadly compliance is not as simple as following the quoted-printable specification; the [unfolding mechanism](#how-do-you-actually-foldunfold) causes complications, and the vCard specification provides additional, partially conflicting requirements in section 2.1.3:
+> For example, in the Quoted-Printable encoding the **multiple lines of formatted text are separated with a
+> Quoted-Printable CRLF sequence of “=0D” followed by “=0A” followed by a Quoted-Printable softline break
+> sequence of “=“**. Quoted-Printable lines of text must also be limited to **less than 76 characters**. The 76
+> characters does not include the CRLF (RFC 822) linebreak sequence. For example a multiple line LABEL
+> property value of:
+>
+>     123 Winding Way
+>     Any Town, CA 12345
+>     USA
+>
+> Would be represented in a Quoted-Printable encoding as:
+>
+>     LABEL;ENCODING=QUOTED-PRINTABLE:123 Winding Way=0D=0A=
+>       Any Town, CA 12345=0D=0A=
+>       USA
+
+The first thing to notice is how the above conflicts with rule #1 and #4 of the quoted-printable specification, which explicitly states that formatted newlines must be expressed as unencoded CRLFs. The detour of encoding CRLFs binarily as `=0D=0A` is critical for vCards to avoid ambiguity but it means that **encoding text values using a third-party quoted-printable implementation likely will produce incorrect results.**
+
+The second thing to notice is how **the vCard specification forces a soft line break (`=`) after each encoded line break**, something that the quoted-printable specification does not. In addition to this the example also shows that **the continued line is to be folded after the soft line break**. While soft line breaks normally only are used to stay within the quoted-printable line length limit, on the bright side this requirement enhances the readability to the benefit of humans. On the downside this deviation is yet another that makes use of a third-party implementation more difficult.
+
+The third thing to notice is how the vCard specification tightens the quoted-printable line length limit of "no more than 76 characters" to be "less than 76 characters", one character shorter. There does not seem to be any advantages of going this route, only complications, but at least it is in compliance with the quoted-printable specification.
+
+The last issue to notice is the problematic interactions between the newline-discarding vCard [unfolding technique](#how-do-you-actually-foldunfold) and the newline-sensitive rule #3 and #5 of the quoted-printable specification, which respectively say that "when decoding a Quoted-Printable body, any trailing white space on a line must be deleted" and that during decoding "an equal sign as the last character on a encoded line" indicates "a non-significant ('soft') line break" to be removed. With this in mind it is interesting to see that every example throughout the vCard specification includes `=` before folds in quoted-printable encoded values, suggesting that a quoted-printable decoder could be run directly on quoted-printable values without any unfolding done prior. That [base64 decoding similarly can be done without any prior unfolding](#analysis-of-the-base64-encoding) and the specification nowhere specifies the order in which decoding and unfolding is done further makes this viable.
+
+To remain compatible with vCard consumers that go this implementation route it is important that **writers precede every fold in quoted-printable encoded values with `=`** in order for the folded value to remain quoted-printable compliant. If this is not done, one also risks that primitive consumers read a formatted newline for every fold or are unable to decode the encoded value altogether, potentially failing reading of the entire vCard.
+
+TODOs:
+
+How can you add soft line breaks when encoding line breaks, inventing a fold when no whitespace is available to support one?
+
+Update the folding notes to reflect the new-found knowledge on interactions with quoted-printable.
+
+Reader recommendations for decoding (illegal) data (see Golang discussions):
+* Handle folds not preceeded by `=` as soft line breaks, even though they strictly are hard; this allows the elegant solution outlined above to work even with folded, non-soft line broken values.
+* Accept quoted-printable data no matter the length of each individual line.
+* Accept `=` escapes even when the hexadecimal value is in (partial) lowercase. `=3d` is invalid but should be decoded as `=3D`.
+* Decode `=` escapes with incomplete or non-hexadecimal values as themselves, i.e. `=1G` as `=1G`, `=1` as `=1`, `="d` as `="d`, `=åå` as `=åå`, and so on.
+* Decode `=` escapes followed by tabs and/or spaces at end of line as a lone `=` would (remove them).
+* Decode lone `=` at the end of data as a soft line break to be removed (a line terminator may have been removed somewhere in the process).
+* Accept 8-bit values in quoted-printable, encoded or not, according to the inferred charset even though octets larger than 127 are invalid.
+
 ### Dealing with inconsistent encoding restrictions
 The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [select an encoding](#selecting-an-encoding).
 
@@ -473,7 +523,7 @@ Inside structured fields, individual lexical tokens may be separated by any amou
 When the RFC recommends limiting folding to "higher-level syntactic breaks" it means that folds preferably should be inserted between lexical tokens, rather than inside them, such as is possible with `quoted-string` tokens.
 Any folding done inside tokens that are whitespace sensitive should also be done in such a way that the unfolding procedure will regenerate the original, non-folded token; inserting CRLF followed by a different or multiple `LWSP-char`s compared to the original is one sure way to mess this up.
 
-As for which cases there may be `LWSP-char`s but not `linear-white-space` as per the cryptic `wherever there may be linear-white-space (NOT simply LWSP-chars)` the answer is "none". The "NOT simply LWSP-chars" condition instead appears to be a leftover from RFC 733, which allowed each symbol (fnatom) of a field name to be separated by `LWSP-char`s but _not_ CRLFs and thus not `linear-white-space`. RFC 822 updates RFC 733 and simplifies its rules, among others removing the support for `LWSP-char`s inside field names, and thus removing the only case where the "NOT simply LWSP-chars" condition mattered.
+As for which cases there may be `LWSP-char`s but not `linear-white-space` as per the cryptic `wherever there may be linear-white-space (NOT simply LWSP-chars)` the answer is "none". The "NOT simply LWSP-chars" condition instead appears to be a leftover from RFC 733, which allowed each symbol (fnatom) of a field name to be separated by `LWSP-char`s but _not_ CRLFs and thus not `linear-white-space`. RFC 822 updated RFC 733 and simplified its rules, among others removing the support for `LWSP-char`s inside field names, and thus removing the only case where the "NOT simply LWSP-chars" condition mattered.
 
 So transferring our findings to v2.1 vCards, these seem to be the folding rules:
 * **You fold by inserting a CRLF before a horizontal tab or space.**
@@ -506,26 +556,6 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 
 ---------------
 # Work in Progress
-
-### Quoted-printable encoding
-TODO
-
-* RFC 2045 provides a equivalent but clearer specification of the quoted-printable encoding, also providing guidance on how to handle illegal sequences.
-* Formatted newlines are represented as CRLF in quoted-printable encoding while binary CRLF sequences not representing formatted newlines are encoded as `=0D=0A`. Because CRLF already is used as a vCard delimiter however, all values must be encoded as if they were binary data, meaning formatted newlines are to be encoded as `=0D=0A` as well.
-  * Sec. 2.1.3 says `in the Quoted-Printable encoding the multiple lines of formatted text are separated with a Quoted-Printable CRLF sequence of “=0D” followed by “=0A” followed by a Quoted-Printable softline break sequence of “=“` and displays a fold following this sequence. According to the quoted-printable specifications `=` is only required to fold long lines, meaning `=` strictly should not be necessary. Introducing folds at these locations do however increase the human readability. It might also improve compatibility with implementations that follow the vCard specification literally and require the soft line break to appear after encoded formatted newlines.
-* Spaces and tabs occurring at the end of a quoted-printable encoded line must be stripped away upon decoding, meaning that unfolding cannot be performed in isolation beforehand. Throughout the examples in the vCard specification a `=` is included before every fold in quoted-printable encoded values, suggesting that folds are to be handled by the quoted-printable decoder or at least be possible to be delegated this way. Since the specification does not specify when unfolding is to be done, it is possible that some implementations perform quoted-printable decoding first or instead of the unfolding procedure when handling values marked as quoted-printable. To remain compatible with such implementations, every vCard fold should be preceded by `=`; otherwise a formatted newline could be decoded for every vCard fold.
-  * A lenient reader should thus unfold quoted-printable values specially: When removing the CRLF in folds, any `=` optionally following by tabs and/or spaces that trails a line should be removed as well, including at the end of the final line that is not folded.
-* Quoted-printable text is limited to a maximum of 76 characters per line, soft line break included but not CRLF. [The line length of vCards should thus be limited to 75 characters](#when-should-a-property-be-folded) to stay within this limit. Alternatively quoted-printable values could be folded into shorter lines than the rest of the vCard to stay compliant.
-
-Reader recommendations for decoding illegal data (see Golang discussions):
-* Accept quoted-printable data no matter the length of each individual line.
-* Accept `=` escapes even when the hexadecimal value is in (partial) lowercase. `=3d` is invalid but should be decoded as `=3D`.
-* Decode `=` escapes with incomplete or non-hexadecimal values as themselves, i.e. `=1G` as `=1G`, `=1` as `=1`, `="d` as `="d`, `=åå` as `=åå`, and so on.
-* Decode `=` escapes followed by tabs and/or spaces at end of line as a lone `=`.
-* Decode lone `=` at the end of data as a soft line break to be removed (a line terminator may have been removed somewhere in the process).
-* Accept 8-bit values in quoted-printable, encoded or not, according to the inferred charset even though octets larger than 127 are invalid.
-
-TODO: How to handle unencoded control characters (beyond tab, CR, and LF), quoted-printable or not?
 
 ### Base64 encoding
 TODO
@@ -611,7 +641,6 @@ But which fields are missing if fewer than six are written? Seems like the latte
 [spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [versit]:        https://en.wikipedia.org/wiki/Versit_Consortium
 [mimeRef]:       https://tools.ietf.org/html/rfc6350#section-10.1
-[bnf]:           https://tools.ietf.org/html/rfc822#section-2
 [langTagCasing]: https://tools.ietf.org/html/rfc1766#section-2
 [charsetCasing]: https://tools.ietf.org/html/rfc1521#section-7.1.1
 [rfc2425]:       https://tools.ietf.org/html/rfc2425#section-5.8.2
@@ -627,10 +656,11 @@ But which fields are missing if fewer than six are written? Seems like the latte
 [8bit]:          https://tools.ietf.org/html/rfc1521#page-15
 [smtpLines]:     https://tools.ietf.org/html/rfc2821#section-2.3.7
 [rfc1426]:       https://tools.ietf.org/html/rfc1426
+[qp]:            https://tools.ietf.org/html/rfc1521#section-5.1
+[updatedQp]:     https://tools.ietf.org/html/rfc2045#section-6.7
 [v3Agent]:       https://tools.ietf.org/html/rfc2426#section-3.5.4
 [v4Removed]:     https://tools.ietf.org/html/rfc6350#appendix-A.2
 [foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards
 [rfcFolding]:    https://tools.ietf.org/html/rfc822#section-3.1.1
-[qp]:            https://tools.ietf.org/html/rfc1521#section-5.1
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
 [mailLimits]:    https://tools.ietf.org/html/rfc5321#section-4.5.3.1.6

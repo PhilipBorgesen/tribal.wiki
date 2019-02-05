@@ -368,9 +368,9 @@ To remain compatible with vCard consumers that go this implementation route it i
 
 TODOs:
 
-How can the 2.1.3 example add soft line breaks when encoding line breaks, inventing a fold when no whitespace is available to support one?
+How can the 2.1.3 example add soft line breaks when encoding line breaks, inventing a fold when no whitespace is available to support one? Conclusion: It can't, it is an error. The other examples using quoted-printable encoded line breaks throughout the specification invents no new whitespace.
 
-Rescan all folding examples throughout the specification: Does it appear the quoted-printable values aren't folded but instead use soft line breaks to break long lines into short ones? If yes, revisit the folding notes.
+Rescan all folding examples throughout the specification: Does it appear the quoted-printable values aren't folded but instead use soft line breaks to break long lines into short ones? If yes, revisit the folding notes. Conclusion: Rescanning all examples with divided lines, all quoted-printable examples use soft line breaks, base64 examples insert 4 insignificant spaces or a tab displayed as such, and folding examples work as described.
 
 Update the folding notes to reflect the new-found knowledge on interactions with quoted-printable.
 

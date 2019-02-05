@@ -358,7 +358,7 @@ Sadly compliance is not as simple as following the quoted-printable specificatio
 
 The first thing to notice is how the above conflicts with rule #1 and #4 of the quoted-printable specification, which explicitly states that formatted newlines must be expressed as unencoded CRLFs. The detour of encoding CRLFs binarily as `=0D=0A` is critical for vCards to avoid ambiguity but it means that **encoding text values using a third-party quoted-printable implementation likely will produce incorrect results.**
 
-The second thing to notice is how **the vCard specification forces a soft line break (`=`) after each encoded line break**, something that the quoted-printable specification does not. In addition to this the example also shows that **the continued line is to be folded after the soft line break**. While soft line breaks normally only are used to stay within the quoted-printable line length limit, on the bright side this requirement enhances the readability to the benefit of humans. On the downside this deviation is yet another that makes use of a third-party implementation more difficult.
+The second thing to notice is how **the vCard specification forces a soft line break (`=`) after each encoded line break**, something that the quoted-printable specification does not. While soft line breaks normally only are used to stay within the quoted-printable line length limit, on the bright side this requirement enhances the readability to the benefit of humans. On the downside this deviation is yet another that makes use of a third-party implementation more difficult.
 
 The third thing to notice is how the vCard specification tightens the quoted-printable line length limit of "no more than 76 characters" to be "less than 76 characters", one character shorter. There does not seem to be any advantages of going this route, only complications, but at least it is in compliance with the quoted-printable specification.
 
@@ -368,7 +368,9 @@ To remain compatible with vCard consumers that go this implementation route it i
 
 TODOs:
 
-How can you add soft line breaks when encoding line breaks, inventing a fold when no whitespace is available to support one?
+How can the 2.1.3 example add soft line breaks when encoding line breaks, inventing a fold when no whitespace is available to support one?
+
+Rescan all folding examples throughout the specification: Does it appear the quoted-printable values aren't folded but instead use soft line breaks to break long lines into short ones? If yes, revisit the folding notes.
 
 Update the folding notes to reflect the new-found knowledge on interactions with quoted-printable.
 

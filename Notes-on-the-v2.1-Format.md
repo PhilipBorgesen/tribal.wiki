@@ -379,7 +379,11 @@ TODOs:
 
 The consequence of quoted-printable soft line breaks means more complicated parsing when determining the end of each property.
 
-Update the folding notes to reflect the new-found knowledge on interactions with quoted-printable and edit the enumeration of bad folding examples. (all quoted-printable examples use soft line breaks, base64 examples insert 4 insignificant spaces or a tab displayed as such)
+It should also be noted that the specification's quoted-printable example in section 2.6.1 seemingly shows that the group, name, and parameters of a property are included in the line count of that property's first value line. (The first line is 70 characters long)
+
+Add a note on the benefits of quoted-printable encoding allowing a line to be broken _anywhere_, much more flexible than the folding technique. If possible soft line breaks should be made before a space or tab though, as that is less likely to cause the entire vCard to fail decoding by faulty implementations that cannot handle soft line break. (The short line breaks will look like folds, resulting in readable text with unintended `=`s mixed in)
+
+Update the "When should a property be folded?" section. Add a note that quoted-printable encoded values _must not_ be folded, but their parameter lists _may_.
 
 Reader recommendations for decoding (non-compliant) quoted-printable (see Golang discussions):
 * Handle folds not preceeded by `=` as soft line breaks, even though they strictly are hard; this allows the quoted-printable decoding to work even for folded, non-soft line break divided values.
@@ -391,17 +395,17 @@ Reader recommendations for decoding (non-compliant) quoted-printable (see Golang
 * Accept 8-bit values in quoted-printable, encoded or not, according to the inferred charset even though octets larger than 127 are invalid.
 
 ### Dealing with inconsistent encoding restrictions
-The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [select an encoding](#selecting-an-encoding).
+The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).
 
-Lenient readers on the other hand should overall ignore the restrictions of the encodings, decoding values first into binary on a best-effort basis, then decoding text values further into a local character set (probably Unicode) using any declared `CHARSET`s. Taking this decoding approach enables handling of text values encoded as `base64`, images encoded as `quoted-printable`, or even arbitrary CRLF-free binary data included as `8bit`, none of which are in-compliant with the specification as-is, although uncommon; it also leniently handles 8-bit data mislabeled as 7-bit, which is a bonus.
+Lenient readers on the other hand should overall ignore the restrictions of the encodings, decoding values first into binary on a best-effort basis, then decoding text values further into a local character set (probably Unicode) using any declared `CHARSET`s. Taking this decoding approach enables handling of text values encoded as `base64`, images encoded as `quoted-printable`, or even arbitrary CRLF-free binary data included as `8bit`, none of which are incompliant with the specification as-is, although uncommon; it also leniently handles 8-bit data mislabeled as 7-bit, which is a bonus.
 
 ## Values
 ### Default language: American English
-Differing from later specifications, which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however, as vCard producers generally have little knowledge about the language of data they encode, meaning the language might be left unspecified even when not American English. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important, even if the language is American English and appears to be covered by the specified default.
+Differing from later specifications, which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however as vCard producers generally have little knowledge about the language of data they encode, meaning the language might be left unspecified even when not American English. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important, even if the language is American English and appears to be covered by the specified default.
 
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification (e.g. [RFC 5646][rfc5646], [RFC 4646][rfc4646], or [RFC 3066][rfc3066]) and require simplification before use in a v2.1 vCard.
 
-Note also that the `LANGUAGE` parameter `may be used on any property` although `the use of this parameter on some properties may not make sense` (sec. 2.1.7). In other words, a lenient reader should be able to handle a `LANGUAGE` parameter on any property although not necessarily assign any special meaning to it.
+Note also that the `LANGUAGE` parameter "may be used on any property" although "the use of this parameter on some properties may not make sense" (sec. 2.1.7). In other words, a lenient reader should be able to handle a `LANGUAGE` parameter on any property although not necessarily assign any special meaning to it.
 
 ### All property values may be stored externally?
 Section 2.1.8 describes the `VALUE` parameter as declaring the location of the property's value:
@@ -532,16 +536,27 @@ Inside structured fields, individual lexical tokens may be separated by any amou
 When the RFC recommends limiting folding to "higher-level syntactic breaks" it means that folds preferably should be inserted between lexical tokens, rather than inside them, such as is possible with `quoted-string` tokens.
 Any folding done inside tokens that are whitespace sensitive should also be done in such a way that the unfolding procedure will regenerate the original, non-folded token; inserting CRLF followed by a different or multiple `LWSP-char`s compared to the original is one sure way to mess this up.
 
-As for which cases there may be `LWSP-char`s but not `linear-white-space` as per the cryptic `wherever there may be linear-white-space (NOT simply LWSP-chars)` the answer is "none". The "NOT simply LWSP-chars" condition instead appears to be a leftover from RFC 733, which allowed each symbol (fnatom) of a field name to be separated by `LWSP-char`s but _not_ CRLFs and thus not `linear-white-space`. RFC 822 updated RFC 733 and simplified its rules, among others removing the support for `LWSP-char`s inside field names, and thus removing the only case where the "NOT simply LWSP-chars" condition mattered.
+As for which cases there may be `LWSP-char`s but not `linear-white-space` as per the cryptic `wherever there may be linear-white-space (NOT simply LWSP-chars)` the answer is "none". The "NOT simply LWSP-chars" condition instead appears to be a leftover from RFC 733, which allowed each symbol (`fnatom`) of a field name to be separated by `LWSP-char`s but _not_ CRLFs and thus not `linear-white-space`. RFC 822 updated RFC 733 and simplified its rules, among others removing the support for `LWSP-char`s inside field names, the only construction where the "NOT simply LWSP-chars" condition mattered; the outdated folding description was overlooked though and slipped into RFC 822, later making its way into the vCard specification.
 
-So transferring our findings to v2.1 vCards, these seem to be the folding rules:
+Transferring our findings to v2.1 vCards, all in all these seem to be the folding rules:
 * **You fold by inserting a CRLF before a horizontal tab or space.**
   * You should prefer to fold properties after the occurrence of a delimiter.
-  * **You should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces**; otherwise you risk data loss when the property is unfolded by an implementation that greedily collapses multiple whitespaces.
   * Although you have no good reason, and for compatibility reasons should not, you are allowed to insert extra horizontal tabs or spaces at the fold, given that the semantic meaning will be preserved upon unfolding the line.
 * **You unfold a fold by removing the CRLF.**
 
-While these folding rules are what makes sense, many of the examples throughout the specification fails to unfold cleanly, as the folded lines appear to be indented with 2–4 spaces (sec. 2.1.3) or a tab rendered with a width of that many spaces (sec. 2.2.3), or even no whitespace at all (sec. 2.3.2, 2.6.1), which is illegal. Noteworthy however is that the four-space-indented base64 encoding examples actually _are_ valid, as the base64 encoding is specified [in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
+While these folding rules are what makes sense, the _only_ folding example of unencoded text in the entire specification erroneously fails to unfold cleanly (sec. 2.1.3):
+> For example the line:
+>
+>     NOTE:This is a very long description that exists on a long line.
+>
+> Can be represented as:
+>
+>     NOTE:This is a very long description
+>       that exists on a long line.
+
+Because the only way for the above to unfold cleanly is by removing both of the two spaces that begin the continued line, some misled implementations will greedily collapse all tabs and spaces that follow a CRLF. To avoid such decoding corruptions in recipients, **writers should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces.**
+
+As a final highlight it should be noted that the four-space (or single tab) folds of base64-encoded values in sections 2.2.3, 2.5.3, and 2.6.3 _are_ valid: The `base64` encoding is specified [in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
 
 ### Can property names be folded?
 The formal grammar (sec. 2.9) has a comment at the declaration of the property `name` saying that `these may be “folded”`. This does not makes sense however as [individual names cannot contain whitespace](#custom-identifiers--values); thus the earliest possible location for foldable whitespace is [just after the parameter delimiter](#extra-parameter-whitespace).
@@ -551,7 +566,7 @@ The comment _could_ be taken to mean that whitespace freely may be inserted into
 ### When should a property be folded?
 The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting as its quoted-printable format is [defined by RFC 1521][qp], which allows quoted-printable lines to be one character longer. Its base64 encodings are also defined [in terms of RFC 1521][base64], which requires each line to be "of no more than 76 characters each".
 
-Later specifications recommend what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values and consequently can be considered a safe length for consumption by short line length constrained systems. It should also be noted that the specification's quoted-printable examples seemingly show that **the group, name, and parameters of a property are included in the line count of that property's first value line.**
+Later specifications recommend what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values and consequently can be considered a safe length for consumption by short line length constrained systems. It should also be noted that the specification's quoted-printable example in section 2.6.1 seemingly shows that **the group, name, and parameters of a property are included in the line count of that property's first value line.**
 
 If you are to embed the vCard into other protocols, [notably mail][mailLimits], there might be other line limitations.
 
@@ -559,6 +574,7 @@ If you are to embed the vCard into other protocols, [notably mail][mailLimits], 
 In that case, here are your options:
 * You can [insert whitespace after any of the `;` parameter delimiters](#extra-parameter-whitespace) and then fold there.
 * You can encode a value as base64 and insert whitespace to be folded as you please.
+* You can [encode a value as quoted-printable instead of folding](#analysis-of-the-quoted-printable-encoding) and delimit lines with soft line breaks as you please.
 * You can **fold before or after an unfoldable word**, instead creating lines of non-uniform length. This is the recommended and most cross-compatible solution.
 
 When a writer has the option to insert whitespace to fold, **space should be chosen over horizontal tab**: Spaces are rendered consistently across viewers and take up less visual space, which combined improves human readability of the raw vCard data. Coincidentally this is also what Outlook does. 

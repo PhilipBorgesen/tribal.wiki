@@ -339,7 +339,7 @@ quoted-printable = <MIME RFC 1521 quoted-printable text>
 ```
 Consulting [RFC 1521, section 5.1](qp) one finds a reasonable, clear specification of quoted-printable, which readers are referred to. Readers may also wish to **consult [RFC 2045, section 6.7][updatedQp] which provides an equivalent but slightly clearer specification of the quoted-printable encoding** in addition to guidance on how to handle illegal sequences.
 
-Sadly compliance is not as simple as following the quoted-printable specification; the [unfolding mechanism](#how-do-you-actually-foldunfold) causes complications, and the vCard specification provides additional, partially conflicting requirements in section 2.1.3:
+Sadly compliance is not as simple as following the quoted-printable specification; the unfolding mechanism causes complications, and the vCard specification provides additional, partially conflicting requirements in section 2.1.3:
 > For example, in the Quoted-Printable encoding the **multiple lines of formatted text are separated with a
 > Quoted-Printable CRLF sequence of “=0D” followed by “=0A” followed by a Quoted-Printable softline break
 > sequence of “=“**. Quoted-Printable lines of text must also be limited to **less than 76 characters**. The 76
@@ -356,26 +356,33 @@ Sadly compliance is not as simple as following the quoted-printable specificatio
 >       Any Town, CA 12345=0D=0A=
 >       USA
 
-The first thing to notice is how the above conflicts with rule #1 and #4 of the quoted-printable specification, which explicitly states that formatted newlines must be expressed as unencoded CRLFs. The detour of encoding CRLFs binarily as `=0D=0A` is critical for vCards to avoid ambiguity but it means that **encoding text values using a third-party quoted-printable implementation likely will produce incorrect results.**
+The first thing to notice is how the above conflicts with rule #1 and #4 of the quoted-printable specification, which explicitly states that formatted newlines must be expressed as unencoded CRLFs. The detour of encoding CRLFs binarily as `=0D=0A` is critical for vCards to avoid ambiguity but it means that **encoding text values using a third-party quoted-printable implementation likely will produce incompliant results.**
 
-The second thing to notice is how **the vCard specification forces a soft line break (`=`) after each encoded line break**, something that the quoted-printable specification does not. While soft line breaks normally only are used to stay within the quoted-printable line length limit, on the bright side this requirement enhances the readability to the benefit of humans. On the downside this deviation is yet another that makes use of a third-party implementation more difficult.
+The second thing to notice is how **the vCard specification forces a soft line break (`=` followed by CRLF) after each encoded line break**, something that the quoted-printable specification does not. While this requirement enhances the readability to the benefit of humans, on the downside it yet again reduces the likelihood that a third-party encoder successfully can be used.
 
 The third thing to notice is how the vCard specification tightens the quoted-printable line length limit of "no more than 76 characters" to be "less than 76 characters", one character shorter. There does not seem to be any advantages of going this route, only complications, but at least it is in compliance with the quoted-printable specification.
 
-The last issue to notice is the problematic interactions between the newline-discarding vCard [unfolding technique](#how-do-you-actually-foldunfold) and the newline-sensitive rule #3 and #5 of the quoted-printable specification, which respectively say that "when decoding a Quoted-Printable body, any trailing white space on a line must be deleted" and that during decoding "an equal sign as the last character on a encoded line" indicates "a non-significant ('soft') line break" to be removed. With this in mind it is interesting to see that every example throughout the vCard specification includes `=` before folds in quoted-printable encoded values, suggesting that a quoted-printable decoder could be run directly on quoted-printable values without any unfolding done prior. That [base64 decoding similarly can be done without any prior unfolding](#analysis-of-the-base64-encoding) and the specification nowhere specifies the order in which decoding and unfolding is done further makes this viable.
+The fourth thing to notice is that the example is wrong: No matter how you encode or fold the value, one cannot freely insert whitespace after encoded line breaks as those will end showing up in the decoded value. This leads us to the controversial topic of whether quoted-printable values are folded or divided into shorter lines using only the quoted-printable soft line break technique. While the vCard specification does not state either directly there are strong indications that **quoted-printable values are not folded but split over multiple lines using soft line breaks**:
 
-To remain compatible with vCard consumers that go this implementation route it is important that **writers precede every fold in quoted-printable encoded values with `=`** in order for the folded value to remain quoted-printable compliant. If this is not done, one also risks that primitive consumers read a formatted newline for every fold or are unable to decode the encoded value altogether, potentially failing reading of the entire vCard.
+* Formatted newlines in text rarely occur before a horizontal tab or space, which are required to fold. Since we cannot insert additional whitespace to make a fold possible, in the general case soft line breaks associated with encoded line breaks cannot be coordinated with a subsequent fold. Unfolding alone would thus not be enough to produce a single line of quoted-printable encoded text.
+
+* Rule #3 and #5 of the quoted-printable specification instructs that "when decoding a Quoted-Printable body, any trailing white space on a line must be deleted" and during decoding "an equal sign as the last character on a encoded line" indicates "a non-significant ('soft') line break" to be removed. If quoted-printable encoded values are attempted unfolded before they are decoded, line delimiters may be discarded, disrupting the capability of a quoted-printable decoder to identify and remove insignificant whitespace and soft line break equal signs. Worse, if unfolding eliminates non-fold CRLFs or removes the entirety of what could be a fold, new character escapes may appear and corrupt the text.
+
+* The majority of the quoted-printable examples in the specification use soft line breaks alone to divide their values across multiple lines. As for the non-complying examples, the `LABEL` example deemed erroneous in section 2.1.3 is heavily outweighed by the three `LABEL` examples in section 2.3.2 and 2.3.2.1.
+As for the second-only non-complying example at the end of section 2.1.2 it speaks neither for or against. While the two spaces that appear after a soft line break given their textual context seems out of place, without knowledge of the unencoded value little can be concluded, especially considering the lean quoted-printable `NOTE` example that contrasts the abnomaly in section 2.6.1.
+
+* There are no indications that unfolding and quoted-printable decoding were intended to work in tandem: The folding technique is borrowed from RFC 822 where it is used to split email header fields across multiple lines, whereas quoted-printable from RFC 1521 is used to split email body data across multiple lines; the vCard specification is based on these two RFCs and neither it nor they mention _any_ interactions between folding and quoted-printable encoded text.
+
+
 
 TODOs:
 
-How can the 2.1.3 example add soft line breaks when encoding line breaks, inventing a fold when no whitespace is available to support one? Conclusion: It can't, it is an error. The other examples using quoted-printable encoded line breaks throughout the specification invents no new whitespace.
+The consequence of quoted-printable soft line breaks means more complicated parsing when determining the end of each property.
 
-Rescan all folding examples throughout the specification: Does it appear the quoted-printable values aren't folded but instead use soft line breaks to break long lines into short ones? If yes, revisit the folding notes. Conclusion: Rescanning all examples with divided lines, all quoted-printable examples use soft line breaks, base64 examples insert 4 insignificant spaces or a tab displayed as such, and folding examples work as described.
+Update the folding notes to reflect the new-found knowledge on interactions with quoted-printable and edit the enumeration of bad folding examples. (all quoted-printable examples use soft line breaks, base64 examples insert 4 insignificant spaces or a tab displayed as such)
 
-Update the folding notes to reflect the new-found knowledge on interactions with quoted-printable.
-
-Reader recommendations for decoding (illegal) data (see Golang discussions):
-* Handle folds not preceeded by `=` as soft line breaks, even though they strictly are hard; this allows the elegant solution outlined above to work even with folded, non-soft line broken values.
+Reader recommendations for decoding (non-compliant) quoted-printable (see Golang discussions):
+* Handle folds not preceeded by `=` as soft line breaks, even though they strictly are hard; this allows the quoted-printable decoding to work even for folded, non-soft line break divided values.
 * Accept quoted-printable data no matter the length of each individual line.
 * Accept `=` escapes even when the hexadecimal value is in (partial) lowercase. `=3d` is invalid but should be decoded as `=3D`.
 * Decode `=` escapes with incomplete or non-hexadecimal values as themselves, i.e. `=1G` as `=1G`, `=1` as `=1`, `="d` as `="d`, `=åå` as `=åå`, and so on.

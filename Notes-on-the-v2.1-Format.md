@@ -373,9 +373,13 @@ As for the second-only non-complying example at the end of section 2.1.2, the co
 
 * There are no indications that unfolding and quoted-printable decoding were intended to work in tandem: The folding technique is borrowed from RFC 822 where it is used to split email header fields across multiple lines, whereas the quoted-printable encoding from RFC 1521 is used to split email body data across multiple lines; the vCard specification is based on these two RFCs and neither it nor they mention _any_ interactions between folding and quoted-printable encoded text.
 
-
-
 TODOs:
+
+While splitting quoted-printable encoded data over multiple lines appear more flexible, due to
+
+As using soft line breaks to split encoded data over multiple lines requires no coordination with existing characters in the data. .... continue with discussion on coordination with folds being more compatible.
+
+That quoted-printable encoded values use soft line breaks rather than folding to span multiple lines means that the line distribution can be much more uniform and simple: When reaching the max line length and more of the value remains to be included, one simply backtracks one octet worth of characters (remember, multiple characters may encode a single octet), adds a `=`, CR and LF, and begins the next line.
 
 The consequence of quoted-printable soft line breaks means more complicated parsing when determining the end of each property.
 

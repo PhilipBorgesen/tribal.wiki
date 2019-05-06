@@ -49,7 +49,7 @@ According to the formal grammar (sec. 2.9) a vCard file may only contain a singl
 wsls       = 1*(SPACE / HTAB / CRLF)
 vcard_file = [wsls] vcard [wsls]
 ```
-This conflict with the rest of the specification which numerous times declare that **a data stream may contain multiple vCards**. Here is the definition of a data stream from section 1.1 which implies that multiple vCards may be stored in the same file:
+This conflict with the rest of the specification which numerous times declares that **a data stream may contain multiple vCards**. Here is the definition of a data stream from section 1.1 which implies that multiple vCards may be stored in the same file:
 > **A vCard is a data stream consisting of one or more vCard objects.** The individual vCard definitions can be identified and parsed within the datastream. **The vCard data stream may exist as a persistent form in a file system**, document management system, network connection between two network endpoints, **or in any other digital transport that has an abstraction of a stream of bytes**.
 
 And here is an explicit requirement of a reader being able to handle multi-vCard data streams (sec. 2.1.4.1):
@@ -84,7 +84,7 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
 vcard_file = [wsls] vcard [wsls]
 ```
 
-It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: `these (items, red.) may be “folded”`), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extraneous whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
+It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: "these (items, red.) may be “folded”"), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extraneous whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
 
 The recommended formal grammar for writing vCards leaves out superfluous whitespace:
 ```
@@ -93,7 +93,7 @@ vcard      = “BEGIN:VCARD” CRLF
              “END:VCARD”
 vcard_file = vcard *(CRLF vcard) [CRLF]
 ```
-Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited — not terminated — by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility; while inclusion reduces the difference to later vCard versions, allowing simple v2.1 vCards to potentially be read by more implementations, it also causes problems with v2.1 implementations that strictly adheres to section 2.1.3. A safe bet may be to mimic Outlook and **include an extraneous, terminating CRLF**.
+Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited — not terminated — by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility; while inclusion reduces the difference to later vCard versions, allowing simple v2.1 vCards to potentially be read by more implementations, it also causes problems with v2.1 implementations that strictly adheres to section 2.1.3. The safest bet may be to mimic Outlook and **include an extraneous, terminating CRLF**.
 
 ### Final END:VCARD is optional
 **vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):
@@ -105,13 +105,14 @@ Although technically optional, a vCard writer should always write the `END:VCARD
 
 ## Identifiers
 ### Case sensitivity
-The specification only mentions case sensitivity two places:
-* `The specification of property names and property parameters is case insensitive` (sec. 2.1.2)
-* `All literal property names are valid as upper, lower, or mixed case` (sec. 2.9)
+The specification only mentions case sensitivity twice (sec. 2.1.2, 2.9):
+> The specification of property names and property parameters is case insensitive.
 
-The immediate take-aways are that **property names are case insensitive** and that **the default case sensitivity of groups and values is unknown** — noteworthy, as later versions explicitly specifies groups as case insensitive. It is a non-issue that parameter values have no default case sensitivity specified as a reader generally has no reason to compare them, and when it has, the casing rules will be given by the parameter type. The lack of casing rules for groups means that **only groups with identical names can be considered equal** and **only groups with different names, casing aside, can be considered unequal** — anything in-between is unknown.
+> All literal property names are valid as upper, lower, or mixed case.
 
-The casing rules for parameters are less clear though: What parts of a parameter is case insensitive? The key, value, or both? There are no examples or formal grammar comments to clarify this and there are no other standalone mentions of "parameters", only parameter values and references to whole parameters such as "parameter substrings" (sec. 2.1.3), "parameter expression" (sec. 2.1.2), and phrases such as "by using the “CHARSET” property parameter" (sec. 2.1.6).
+The immediate take-aways are that **property names are case insensitive** and that **the default case sensitivity of groups and values is unknown** — noteworthy, as later versions explicitly specifies groups as case insensitive. It is a non-issue that property values have no default case sensitivity specified as a reader generally has no reason to compare them, and when it has, the casing rules will be given by the property type. The lack of casing rules for groups means that **only groups with identical names can be considered equal** and **only groups with different names, casing aside, can be considered unequal** — anything in-between is unknown.
+
+The casing rules for parameters are less clear though: What parts of a parameter are case insensitive? The key, value, or both? There are no examples or formal grammar comments to clarify this and there are no other standalone mentions of "parameters", only parameter values and references to whole parameters such as "parameter substrings" (sec. 2.1.3), "parameter expression" (sec. 2.1.2), and phrases such as "by using the “CHARSET” property parameter" (sec. 2.1.6).
 
 The best interpretation seems to be that **parameter keys are case insensitive** and that **the standard parameter values _may_ be treated as case insensitive**:
 1) If only parameter values were case insensitive, the section 2.1.2 passage would have used the consistent term "parameter values" rather than "parameters". Parameter keys at least are hence included in "parameters" and thus case insensitive.
@@ -138,23 +139,23 @@ extension       = “X-” word
 ```
 Looking at the definition of `word`, one may doubt whether space is included in the definition or not. For the syntax to stay unambiguous however, space must be excluded; if not, one cannot differentiate a leading or ending space in a parameter value from [additionally inserted parameter whitespace](#extra-parameter-whitespace). It would also make sense that space is excluded since horizontal tabs are.
 
-The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of ``!"#$%&'()*+-/0123456789;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\^_`abcdefghijklmnopqrstuvwxyz{|}~``. Of course such an inclusion of special symbol characters leads to encoding complications, in this case due to the `\` and `;` characters:
-* [A raw parameter value ending with an `\` requires special encoding care.](#semicolon-escapes-in-parameter-values)
+The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of ``!"#$%&'()*+-/0123456789;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\^_`abcdefghijklmnopqrstuvwxyz{|}~``. Unfortunately such an inclusion of special symbol characters leads to encoding complications, in this case due to the `\` and `;` characters:
+* [A raw parameter value ending with an `\` requires special encoding care](#semicolon-escapes-in-parameter-values) in order not to create an unintended escape sequence.
 * A raw parameter value cannot contain the sequence `\;` as that would be unescaped to a single semicolon.
 * Property and parameter names cannot include `;` as that would be ambiguous with the parameter delimiter; they _may_ however contain and end with `\` as the parameter delimiter cannot be escaped outside parameter values.
-* Although not ambiguous, group names _should not_ contain `;` as simple readers could parse that as the separator between the property name and parameters. A sophisticated reader can handle this case correctly by detecting the presence of `.` at a later, otherwise illegal position; see the comments on `=` and `.` below.
+* Although not ambiguous, group names _should not_ contain `;` as simple readers could parse that as the separator between the property name and parameters. A sophisticated reader can handle this case correctly by detecting the presence of `.` at a later, otherwise illegal position; see the comment on handling `.` further below.
 
 For best compatibility it is recommended for vCard producers to **limit group, property, and parameter names to the ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425]. This avoids most of the complications listed above and allows round-trip conversions with other vCard versions.
 
 While `[]= .,` are not allowed by `word`, lenient readers should handle those gracefully anyway:
 * No complications arise from accepting `[`, `]`, or `,`.
 * Space can unambiguously be handled [as long parameter keys and values do not start or end with it](#extra-parameter-whitespace).
-* `=` can unambiguously be handled outside parameter names given `;` does not occur earlier in the identifier. A property name can include `=` even when the intended group contains `;` — to support semicolons in group names the presence of `.` must be treated as the group delimiter even if occurring in what otherwise (illegally) could be the first parameter name.
-* `.` can unambiguously be handled in group names and `word`s occurring after the first `=` in a parameter; **a `.` anywhere before the first parameter key/value separator marks the continuation of the group name to at least that point**; a `.` anywhere beyond that point carries no delimiter significance.
+* `.` can unambiguously be handled in group names and in parameters that follow the first parameter key/value separator. To support `;` in group names **a `.` anywhere before the first parameter key/value separator must parse as the continuation of the group name to at least that point**; a `.` anywhere beyond that point carries no delimiter significance.
+* `=` can unambiguously be handled outside parameter names, although for group identifiers an earlier `;` must not occur. The latter is important when `.` also is accepted in identifiers.
 
 While a lenient reader also unambiguously could parse identifiers containing non-printable characters, the security implications of such behavior should carefully be considered; failing parsing of such illegal characters is probably the safer choice with only a slim impact on interoperability, if any.
 
-Finally also do note that section 2.8.1 explicitly specifies the extension prefix `X-` as capitalized, which is another reason to always [encode property names in uppercase](#case-sensitivity). **The specification also recommends extensions to include a vendor prefix** in order to "facilitate readability of the extensions and minimize possible collision of names between different vendors" (sec. 2.8.1). Section 5 exemplifies these prefixes:
+Finally also note that section 2.8.1 explicitly specifies the extension prefix `X-` as capitalized, which is another reason to always [encode property names in uppercase](#case-sensitivity). **The specification also recommends extensions to include a vendor prefix** in order to "facilitate readability of the extensions and minimize possible collision of names between different vendors" (sec. 2.8.1). Section 5 exemplifies these prefixes:
 > It is requested that any vendor-specific extensions include the vendor identification sub-string in the extension name. **For example, the extension name _X-ABC-_ for an extension created by the ABC organization.**
 
 ## Groups
@@ -200,12 +201,12 @@ param     = “TYPE”     [ws] “=“ [ws] ptypeval
 A reader should be able to handle these, while a writer should abstain from outputting these unless to handle certain [edge](#semicolon-escapes-in-parameter-values) [cases](#i-want-to-fold-but-there-is-no-whitespace).
 
 ### Semicolon escapes in parameter values
-Section 2.1.2 states that `A Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)`. This differs from later specifications, which only allow semicolons inside quoted parameter values.
-Notably the specification does not specify any escaping mechanism of backslashes, meaning **a naturally occurring `\` at the end of a parameter value can cause ambiguity and break readers**.
+Section 2.1.2 states that "a Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)". This differs from later specifications, which only allow semicolons inside quoted parameter values.
+Notably the specification does not specify any escaping mechanism of backslashes, meaning **a naturally occurring `\` at the end of a parameter value will escape any `;` parameter separator that directly follows**, corrupting the two involved parameters.
 
 There are two ways to handle this situation for a writer:
 1. If only one parameter value ends with `\`, position that parameter as the last parameter of the property, just before the value. This is the preferred solution as it will work with readers unaware of inter-parameter whitespace. Note that `:` is not allowed in parameter values and thus has no escape sequence.
-2. If the parameter is _not_ the last parameter, instead insert a space (or horizontal tab) after the value, thus breaking the escape sequence that otherwise would form. [This is allowed](#extra-parameter-whitespace) by the formal grammar (sec. 2.9) for all parameters but the last.
+2. If the parameter is _not_ the last parameter, instead insert a space (or horizontal tab) after the parameter value, thus breaking the escape sequence that otherwise would form. [This is allowed](#extra-parameter-whitespace) by the formal grammar (sec. 2.9) for all parameters but the last.
 
 ### Key-less parameters
 **Parameters which unambiguously can be identified from their value may leave out the parameter key and `=`** (sec. 2.1.2):
@@ -234,7 +235,7 @@ knowntype    = “DOM” / “INTL” / “POSTAL” / “PARCEL” / “HOME”
              / “PCM” / “X509” / “PGP”
 ```
 
-To no surprise the formal grammar yet again conflicts with the textual description, which in section 2.1.2, just after the passage quoted above, explicitly exemplifies a key-less `ENCODING` parameter (`QUOTED-PRINTABLE`):
+Yet again the formal grammar conflicts with the textual description, which in section 2.1.2, just after the passage quoted above, explicitly exemplifies a key-less `ENCODING` parameter (`QUOTED-PRINTABLE`):
 > For example a complete property parameter specification might be:
 > ```
 > NOTE;ENCODING=QUOTED-PRINTABLE:Don’t remember to order Girl=
@@ -290,7 +291,7 @@ Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation i
 ```
 value = 7bit / 8bit / quoted-printable / base64
 ```
-Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, noting that the `value` rule also is the sole consumer of the `7bit`, `quoted-printable`, and `base64` rules. With the `value`, `7bit`, `8bit`, `quoted-printable`, and `base64` rules appearing in consecutive order, indicating organizational belonging, and no other obvious use for the `8bit` rule, it seems unlikely that it should belong anywhere else.
+Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, noting that the `value` rule also is the sole consumer of the `7bit`, `quoted-printable`, and `base64` rules. With the `value`, `7bit`, `8bit`, `quoted-printable`, and `base64` rules appearing in consecutive order, indicating organizational belonging, and no other obvious use for the `8bit` rule, it seems unlikely that it should be missing from anywhere else.
 
 ### Analysis of the 7-bit encoding
 The specification defines the 7-bit encoding in the formal grammar (sec. 2.9) as follows:

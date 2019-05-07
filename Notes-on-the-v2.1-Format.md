@@ -376,7 +376,18 @@ The fourth thing to notice is that the example is wrong: No matter how you encod
 
 * There are no indications that unfolding and quoted-printable decoding were intended to work in tandem: The folding technique is borrowed from RFC 822 where it is used to split email header fields across multiple lines, whereas the quoted-printable encoding is from RFC 1521 and used to split email body data across multiple lines; the vCard specification is based on these two RFCs and neither it nor they mention _any_ interactions between folding and quoted-printable encoded text.
 
-With the understanding that reconstruction of content lines depends on the encoding of their associated property values, v2.1 parsing turns out to be more challenging than that of later versions. While the non-value part of properties still may be folded at "higher-level syntactic breaks" in their parameter lists, detecting the end of the property value depends on the `ENCODING` parameter: If it is present and set to `QUOTED-PRINTABLE` the value ends on the last line not ending in optional spaces and/or tabs preceeded by `=`; otherwise the value ends on the next line that starts without space or horizontal tab. As some implementations produce folded rather than soft line broken quoted-printable encoded values, a lenient reader may elect to treat either line signature as a continuation of the value.
+With the understanding that reconstruction of content lines depends on the encoding of their associated property values, v2.1 parsing turns out to be more challenging than that of later versions. While the non-value part of a property still may be folded at "higher-level syntactic breaks" in the parameter list, **detecting the end of a property value depends on the `ENCODING` parameter**: If it is present and set to `QUOTED-PRINTABLE` the value ends on the next line not ending in `=`, ignoring subsequent spaces and horizontal tabs; otherwise the value ends right before the next line that does not start with a space or horizontal tab. As some implementations produce folded rather than soft line broken quoted-printable encoded values, a lenient reader may elect to treat either line signature as a continuation of an encoded value.
+
+A lenient reader may also elect to gracefully handle other invalid quoted-printable sequences under the philosophy that best guess decoding is better than aborting altogether. **Here is a list of suggestions on how to leniently decode quoted-printable encoded vCard values**:
+* Accept quoted-printable data no matter the length of each individual line.
+* Accept 8-bit values, encoded or not, even though octets larger than 127 are invalid.
+* Accept `=` escapes even when the hexadecimal value is in (partial) lowercase; `=3d` is invalid but should be decoded as `=3D`.
+* Decode `=` escapes with incomplete or non-hexadecimal values as literals. Examples:
+  * `=1`, `=1G`, `="å` decodes to `=1`, `=1G`, `="å`.
+  * `=1=24` decodes to `=1@`.
+* Decode hard line breaks, folded or not, as soft line breaks; this allows folded, non-soft line broken quoted-printable data to be handled gracefully.
+* Decode a lone `=` at the end of data as a soft line break to be removed; a line terminator may have been lost in transit.
+* Decode a `=` followed by horizontal tabs and/or spaces at the end of a line as a single soft line break (remove them with the CRLF); really this is just a reminder to fully implement rule #3 of the quoted-printable specification.
 
 --------
 
@@ -391,17 +402,6 @@ Add a note on the benefits of quoted-printable encoding allowing a line to be br
 --------
 
 It should also be noted that the specification's quoted-printable example in section 2.6.1 seemingly shows that the group, name, and parameters of a property are included in the line count of that property's first value line. (The first line is 70 characters long)
-
---------
-
-Reader recommendations for decoding (non-compliant) quoted-printable (see Golang discussions):
-* Handle folds not preceeded by `=` as soft line breaks, even though they strictly are hard; this allows the quoted-printable decoding to work even for folded, non-soft line break divided values.
-* Accept quoted-printable data no matter the length of each individual line.
-* Accept `=` escapes even when the hexadecimal value is in (partial) lowercase. `=3d` is invalid but should be decoded as `=3D`.
-* Decode `=` escapes with incomplete or non-hexadecimal values as themselves, i.e. `=1G` as `=1G`, `=1` as `=1`, `="d` as `="d`, `=åå` as `=åå`, and so on.
-* Decode `=` escapes followed by tabs and/or spaces at end of line as a lone `=` would (remove them).
-* Decode lone `=` at the end of data as a soft line break to be removed (a line terminator may have been removed somewhere in the process).
-* Accept 8-bit values in quoted-printable, encoded or not, according to the inferred charset even though octets larger than 127 are invalid.
 
 ### Dealing with inconsistent encoding restrictions
 The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).

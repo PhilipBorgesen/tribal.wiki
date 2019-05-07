@@ -1,4 +1,4 @@
-v2.1 is the oldest of the published vCard formats, dating back to September, 1996 where the [vCard: The Electronic Business Card][spec] specification was published by the [versit Consortium][versit]. Old cellphones are likely to communicate contact information in this format, and so is Microsoft-based products such as Outlook.
+v2.1 is the oldest of the published [vCard](../vCard:-An-Overview) formats, dating back to September, 1996 where the [vCard: The Electronic Business Card][spec] specification was published by the [versit Consortium][versit]. Old cellphones are likely to communicate contact information in this format, and so is Microsoft-based products such as Outlook.
 
 The specification itself has several weak points, incl. inconsistencies and what appears to be contradictions, especially between its textual description and formal grammar. The below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. Unless otherwise stated, all section references will be to the v2.1 specification mentioned above, while emphasis in block quotes will be added to point out passages of interest.
 
@@ -32,11 +32,12 @@ The specification itself has several weak points, incl. inconsistencies and what
    4. [Nested vCards](#nested-vcards)
 7. [Folding](#folding)
    1. [Lines are delimited, not terminated](#lines-are-delimited-not-terminated)
-   2. [Can delimiters be folded?](#can-delimiters-be-folded)
-   3. [How do you actually fold/unfold?](#how-do-you-actually-foldunfold)
+   2. [How do you actually fold/unfold?](#how-do-you-actually-foldunfold)
+   3. [Can delimiters be folded?](#can-delimiters-be-folded)
    4. [Can property names be folded?](#can-property-names-be-folded)
-   5. [When should a property be folded?](#when-should-a-property-be-folded)
-   6. [I want to fold, but there is no whitespace...](#i-want-to-fold-but-there-is-no-whitespace)
+   5. [Can quoted-printable encoded values be folded?](#can-quoted-printable-encoded-values-be-folded)
+   6. [When should a property be folded?](#when-should-a-property-be-folded)
+   7. [I want to fold, but there is no whitespace...](#i-want-to-fold-but-there-is-no-whitespace)
 
 ## Identification
 ### File extension and media type
@@ -202,7 +203,7 @@ A reader should be able to handle these, while a writer should abstain from outp
 
 ### Semicolon escapes in parameter values
 Section 2.1.2 states that "a Semi-colon in a property parameter value must be escaped with a Backslash character (ASCII 92)". This differs from later specifications, which only allow semicolons inside quoted parameter values.
-Notably the specification does not specify any escaping mechanism of backslashes, meaning **a naturally occurring `\` at the end of a parameter value will escape any `;` parameter separator that directly follows**, corrupting the two involved parameters.
+Notably the specification does not specify any escape mechanism for backslashes, meaning **a naturally occurring `\` at the end of a parameter value will escape any `;` parameter separator that directly follows**, corrupting the two involved parameters.
 
 There are two ways to handle this situation for a writer:
 1. If only one parameter value ends with `\`, position that parameter as the last parameter of the property, just before the value. This is the preferred solution as it will work with readers unaware of inter-parameter whitespace. Note that `:` is not allowed in parameter values and thus has no escape sequence.
@@ -365,7 +366,7 @@ The third thing to notice is how the vCard specification tightens the quoted-pri
 
 The fourth thing to notice is that the example is wrong: No matter how you encode or fold the value, one cannot freely insert whitespace after encoded line breaks as those will end showing up in the decoded value. This leads us to the question of whether quoted-printable values are split over multiple physical lines using folding, the quoted-printable soft line break technique, or a combination of the two. While the vCard specification does not state either directly there are strong indications that **quoted-printable values are _not_ folded but split over multiple lines using soft line breaks alone**:
 
-* Formatted newlines in text rarely occur before a horizontal tab or space, which is required to fold. Since we cannot insert additional whitespace to make a fold possible, folds generally cannot be used to create the CRLFs of forced soft line breaks associated with encoded line breaks. This means that soft line breaks must constitute their own independent line splitting mechanism capable of introducing CRLF sequences, at least when encoding formatted newlines.
+* Formatted newlines in text rarely occur before a horizontal tab or space, which is required to fold. Since we cannot insert additional whitespace to make a fold possible, folds generally cannot be used to create the CRLFs of forced soft line breaks associated with encoded line breaks. This means that soft line breaks must constitute their own independent line splitting technique capable of introducing CRLF sequences, at least when encoding formatted newlines.
 
 * All quoted-printable examples in the specification use soft line breaks when splitting content lines across physical lines, indicating that soft line breaks always are involved when splitting quoted-printable data into shorter lines.
 
@@ -375,9 +376,9 @@ The fourth thing to notice is that the example is wrong: No matter how you encod
 
 * There are no indications that unfolding and quoted-printable decoding were intended to work in tandem: The folding technique is borrowed from RFC 822 where it is used to split email header fields across multiple lines, whereas the quoted-printable encoding is from RFC 1521 and used to split email body data across multiple lines; the vCard specification is based on these two RFCs and neither it nor they mention _any_ interactions between folding and quoted-printable encoded text.
 
---------
+With the understanding that reconstruction of content lines depends on the encoding of their associated property values, v2.1 parsing turns out to be more challenging than that of later versions. While the non-value part of properties still may be folded at "higher-level syntactic breaks" in their parameter lists, detecting the end of the property value depends on the `ENCODING` parameter: If it is present and set to `QUOTED-PRINTABLE` the value ends on the last line not ending in optional spaces and/or tabs preceeded by `=`; otherwise the value ends on the next line that starts without space or horizontal tab. As some implementations produce folded rather than soft line broken quoted-printable encoded values, a lenient reader may elect to treat either line signature as a continuation of the value.
 
-TODOs:
+--------
 
 While splitting quoted-printable encoded data over multiple lines appear more flexible, due to
 
@@ -385,13 +386,13 @@ As using soft line breaks to split encoded data over multiple lines requires no 
 
 That quoted-printable encoded values use soft line breaks rather than folding to span multiple lines means that the line distribution can be much more uniform and simple: When reaching the max line length and more of the value remains to be included, one simply backtracks one octet worth of characters (remember, multiple characters may encode a single octet), adds a `=`, CR and LF, and begins the next line.
 
-The consequence of quoted-printable soft line breaks means more complicated parsing when determining the end of each property.
+Add a note on the benefits of quoted-printable encoding allowing a line to be broken _anywhere_, much more flexible than the folding technique. If possible soft line breaks should be made before a space or tab though, as that is less likely to cause the entire vCard to fail decoding by faulty implementations that cannot handle soft line break. (The short line breaks will look like folds, resulting in readable text with unintended `=`s mixed in)
+
+--------
 
 It should also be noted that the specification's quoted-printable example in section 2.6.1 seemingly shows that the group, name, and parameters of a property are included in the line count of that property's first value line. (The first line is 70 characters long)
 
-Add a note on the benefits of quoted-printable encoding allowing a line to be broken _anywhere_, much more flexible than the folding technique. If possible soft line breaks should be made before a space or tab though, as that is less likely to cause the entire vCard to fail decoding by faulty implementations that cannot handle soft line break. (The short line breaks will look like folds, resulting in readable text with unintended `=`s mixed in)
-
-Update the "When should a property be folded?" section. Add a note that quoted-printable encoded values _must not_ be folded, but their parameter lists _may_.
+--------
 
 Reader recommendations for decoding (non-compliant) quoted-printable (see Golang discussions):
 * Handle folds not preceeded by `=` as soft line breaks, even though they strictly are hard; this allows the quoted-printable decoding to work even for folded, non-soft line break divided values.
@@ -511,9 +512,6 @@ The folding procedure described by the specification (sec. 2.1.3) is cryptic and
 ### Lines are delimited, not terminated
 [As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).
 
-### Can delimiters be folded?
-Section 2.1.3 says "long lines of text can be split into a multiple-line representation" but afterwards only mentions unfolding to the single-line representation of a _property definition_. If [delimiters merely are (complicated) sentinel strings and not properties](#special-treatment-of-delimiters), then this makes it uncertain whether those can be folded. **Writers should therefore not fold the delimiters** (and really, there is no need), but a lenient reader may want to handle those.
-
 ### How do you actually fold/unfold?
 The folding technique description is almost directly copied from RFC 822, which provides insights to understand how folding is meant to work. Here is the v2.1 specification wording stripped from its example:
 > wherever there may be linear white space (NOT simply LWSP-chars), a CRLF immediately followed by at least one LWSP-char may instead be inserted.
@@ -566,10 +564,16 @@ Because the only way for the above to unfold cleanly is by removing both of the 
 
 As a final highlight it should be noted that the four-space (or single tab) folds of base64-encoded values in sections 2.2.3, 2.5.3, and 2.6.3 _are_ valid: The `base64` encoding is specified [in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
 
+### Can delimiters be folded?
+Section 2.1.3 says "long lines of text can be split into a multiple-line representation" but afterwards only mentions unfolding to the single-line representation of a _property definition_. If [delimiters merely are (complicated) sentinel strings and not properties](#special-treatment-of-delimiters), then this makes it uncertain whether those can be folded. **Writers should therefore not fold the delimiters** (and really, there is no need), but a lenient reader may want to handle those.
+
 ### Can property names be folded?
-The formal grammar (sec. 2.9) has a comment at the declaration of the property `name` saying that `these may be “folded”`. This does not makes sense however as [individual names cannot contain whitespace](#custom-identifiers--values); thus the earliest possible location for foldable whitespace is [just after the parameter delimiter](#extra-parameter-whitespace).
+The formal grammar (sec. 2.9) has a comment at the declaration of the property `name` saying that "these may be “folded”". This does not makes sense however as [individual names cannot contain whitespace](#custom-identifiers--values); thus the earliest possible location for foldable whitespace is [just after the parameter delimiter](#extra-parameter-whitespace).
 
 The comment _could_ be taken to mean that whitespace freely may be inserted into property names to fold them, as whitespace legally cannot exist inside a property name and thus unambiguously can be ignored, preserving semantics. The most simple and cross-compliant interpretation however is that _the comment is a mistake_, meaning that **property names cannot be folded**.
+
+### Can quoted-printable encoded values be folded?
+No: [Quoted-printable encoded values use soft line breaks for splitting data across physical lines](#analysis-of-the-quoted-printable-encoding) and may be corrupted if attempted unfolded. Their associated parameter lists _may_ be folded though.
 
 ### When should a property be folded?
 The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting as its quoted-printable format is [defined by RFC 1521][qp], which allows quoted-printable lines to be one character longer. Its base64 encodings are also defined [in terms of RFC 1521][base64], which requires each line to be "of no more than 76 characters each".

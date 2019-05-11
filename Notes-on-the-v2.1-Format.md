@@ -24,7 +24,8 @@ The specification itself has several weak points, incl. inconsistencies and what
    3. [Analysis of the 7-bit encoding](#analysis-of-the-7-bit-encoding)
    4. [Analysis of the 8-bit encoding](#analysis-of-the-8-bit-encoding)
    5. [Analysis of the quoted-printable encoding](#analysis-of-the-quoted-printable-encoding) 
-   6. [Dealing with inconsistent encoding restrictions](#dealing-with-inconsistent-encoding-restrictions)
+   6. [Analysis of the base64 encoding](#analysis-of-the-base64-encoding) 
+   7. [Dealing with inconsistent encoding restrictions](#dealing-with-inconsistent-encoding-restrictions)
 6. [Values](#values)
    1. [Default language: American English](#default-language-american-english)
    2. [All property values may be stored externally?](#all-property-values-may-be-stored-externally)
@@ -401,7 +402,29 @@ NOTE;ENCODING=QUOTED-PRINTABLE:This facsimile machine if operational=
 Monday through Friday. Call +1-213-555-1234 if you have problems=0D=0A=
 with access to the machine.
 ```
-Complete and syntactically correct, this example serves well as a closing example, showcasing most points made during this section.
+Complete and syntactically correct, this example serves well as a closing example, showcasing most points made on the topic.
+
+### Analysis of the base64 encoding
+The specification defines the base64 encoding in the formal grammar (sec. 2.9) as follows:
+```
+base64 = <MIME RFC 1521 base64 text>
+       ; the end of the text is marked with two CRLF sequences
+       ; this results in one blank line before the start of the next property
+```
+Consulting [RFC 1521, section 5.2][base64] one finds a reasonable, clear specification of base64, which readers are referred to. For readers already familiar with base64 from either [RFC 4648][rfc4648] or its predecessor [RFC 3548][rfc3548] are these the key points and differences:
+* **Lines are limited to 76 characters, delimited by CRLF.**
+* **Illegal characters are to be ignored when decoding base64 data.**
+* The base64 alphabet is made up by `A-Z`, `a-z`, `0-9`, `+`, and `/`, in that order.
+* `=` is used for padding; `=`s that occur illegally are to be ignored.
+* [Formatted line breaks in text must be converted to CRLF before encoding](#formatted-value-newline-crlf).
+
+The extra CRLF specified to occur at the end of base64 encoded data can mostly be ignored by readers as it both fits as part of the property delimiter (sec. 2.9, see the `items` rule) and as an character to be ignored inside base64 data. It does makes most sense to treat it as part of the property delimiter though as to not invalidate otherwise valid base64 data.
+
+Lenient readers are also recommended to:
+* **Accept base64 data no matter the length of each individual line.**
+* Accept base64 data containing illegal character sequences by stripping those out, optionally raising a warning if non-whitespace characters were involved.
+
+The foundational recommendation for vCard producers is to adhere to the base64 encoding in its strictest form: Not to use characters outside the established alphabet and only use `=` to produce correct paddings. For uniformity with quoted-printable encoded values, producers should also [limit the line length of vCards to 75 characters](#when-should-a-property-be-folded).
 
 ### Dealing with inconsistent encoding restrictions
 The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).
@@ -594,30 +617,6 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 ---------------
 # Work in Progress
 
-### Base64 encoding
-TODO
-
-```
-base64 = <MIME RFC 1521 base64 text>
-       ; the end of the text is marked with two CRLF sequences
-       ; this results in one blank line before the start of the next property
-```
-* Two CRLF (or more) are both accepted as property delimiters by the sec. 2.9 formal grammar and as ignored characters in base64 data according to RFC 1521. Treating them as property delimiters is probably more useful.
-* `MIME RFC 1521 base64 text` is normal base64 encoding using A-Z, a-z, 0-9, `+`, and `/` with `=` used for padding. It is also specified by RFC 4648 and its predecessor RFC 3548, which provides a clearer specification of the format. A few differences to those RFCs exist however:
-  * Lines are limited to 76 characters, delimited by CRLF.
-  * Illegal characters are to be ignored.
-  * `=`s that occur illegally are to be ignored, allowing concatenated base64-encoded data to be decoded.
-
-Recommendations for vCard consumers:
-* Accept base64 data no matter the length of each individual line.
-* Accept base64 data containing illegal character sequences by stripping those out, optionally raise warnings that the received data contained invalid sequences (e.g. only for illegal non-whitespace characters).
-
-Recommendations for vCard producers:
-* Adhere to the base64 encoding in its strictest form:
-  * Do not include characters beyond A-Z, a-z, 0-9, `+`, `/`, and `=` in the output.
-  * Only use `=` to produce correct paddings.
-* [Limit the line length of vCards to 75 characters](#when-should-a-property-be-folded) to stay within the base64 limit of 76 characters.
-
 ### Selecting an encoding  
 TODO
 
@@ -695,6 +694,9 @@ But which fields are missing if fewer than six are written? Seems like the latte
 [rfc1426]:       https://tools.ietf.org/html/rfc1426
 [qp]:            https://tools.ietf.org/html/rfc1521#section-5.1
 [updatedQp]:     https://tools.ietf.org/html/rfc2045#section-6.7
+[base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
+[rfc4648]:       https://tools.ietf.org/html/rfc4648
+[rfc3548]:       https://tools.ietf.org/html/rfc3548
 [v3Agent]:       https://tools.ietf.org/html/rfc2426#section-3.5.4
 [v4Removed]:     https://tools.ietf.org/html/rfc6350#appendix-A.2
 [foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards

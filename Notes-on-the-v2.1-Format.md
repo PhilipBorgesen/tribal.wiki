@@ -366,11 +366,11 @@ The third thing to notice is how the vCard specification tightens the quoted-pri
 
 The fourth thing to notice is that the example is wrong: No matter how you encode or fold the value, one cannot freely insert whitespace after encoded line breaks as those will end showing up in the decoded value. This leads us to the question of whether quoted-printable values are split over multiple physical lines using folding, the quoted-printable soft line break technique, or a combination of the two. While the vCard specification does not state either directly there are strong indications that **quoted-printable values are _not_ folded but split over multiple lines using soft line breaks alone**:
 
-* Formatted newlines in text rarely occur before a horizontal tab or space, which is required to fold. Since we cannot insert additional whitespace to make a fold possible, folds generally cannot be used to create the CRLFs of forced soft line breaks associated with encoded line breaks. This means that soft line breaks must constitute their own independent line splitting technique capable of introducing CRLF sequences, at least when encoding formatted newlines.
+* Formatted newlines in text rarely occur before a horizontal tab or space, which is required to fold. Since we cannot insert additional whitespace to make a fold possible, folds generally cannot be used to create the CRLFs of soft line breaks forced by encoded line breaks. This means that soft line breaks must constitute their own independent line splitting technique capable of introducing CRLF sequences, at least when encoding formatted newlines.
 
 * All quoted-printable examples in the specification use soft line breaks when splitting content lines across physical lines, indicating that soft line breaks always are involved when splitting quoted-printable data into shorter lines.
 
-* Unfolding quoted-printable data may corrupt it: Rule #3 and #5 of the quoted-printable specification instructs that "when decoding a Quoted-Printable body, any trailing white space on a line must be deleted" while "an equal sign as the last character on a encoded line" indicates "a non-significant ('soft') line break" to be removed. If quoted-printable encoded values are unfolded before they are decoded, line delimiters before space will be discarded, disrupting the quoted-printable decoder from acting in accordance with the above two rules. For example the quoted-printable encoding of `\n 42`, `=0D=0A=\r\n 42`, would unfold to `=0D=0A= 42`, which incorrectly would become `\n= 42` when decoded. Doing unfolding and decoding in reverse order would obviously also result in incorrect results, in this case ` 42`. This indicates that folding has no place when working with quoted-printable data and that soft line breaks exclusively are used.
+* Unfolding quoted-printable data may corrupt it: Rule #3 and #5 of the quoted-printable specification instructs that "when decoding a Quoted-Printable body, any trailing white space on a line must be deleted" while "an equal sign as the last character on a encoded line" indicates "a non-significant ('soft') line break" to be removed. If quoted-printable encoded values are unfolded before they are decoded, line delimiters proceeding space will be discarded, disrupting the quoted-printable decoder from acting in accordance with the two rules. For example the quoted-printable encoding of `\n 42` (`=0D=0A=\r\n 42`) would unfold to `=0D=0A= 42`, which incorrectly would become `\n= 42` when decoded. Doing unfolding and decoding in reverse order would obviously also result in incorrect results, in this case ` 42`. This indicates that folding has no place when working with quoted-printable data and that soft line breaks exclusively are used.
 
 * That folding and soft line breaks should work in tandem is further refuted by the three `LABEL` examples in section 2.3.2 and 2.3.2.1 which from their lack of initial space on continued lines clearly are not folded.
 
@@ -389,19 +389,19 @@ A lenient reader may also elect to gracefully handle other invalid quoted-printa
 * Decode a lone `=` at the end of data as a soft line break to be removed; a line terminator may have been lost in transit.
 * Decode a `=` followed by horizontal tabs and/or spaces at the end of a line as a single soft line break (remove them with the CRLF); really this is just a reminder to fully implement rule #3 of the quoted-printable specification.
 
---------
+While producing quoted-printable values mostly just is following the quoted-printable specification with the vCard modifications in mind, when to produce soft line breaks requires more thought. Soft line breaks allow lines to be broken _anywhere_ and can thus produce more compact, more uniform output than folding allows, yet exploiting this flexibility comes with a compatibility cost.
 
-While splitting quoted-printable encoded data over multiple lines appear more flexible, due to
+When a faulty implementation unable to handle arbitrary soft line breaks encounters a non-fold line break it may believe the value to end there and incorrectly treat the remainder of the value as the start of a separate property. This will most likely result in a perceived syntax error and cause parsing of the entire vCard to be aborted.
+If vCard producers instead **restrict soft line breaks to before a space or horizontal tab**, at least to the extent possible, soft line breaks becomes concealed as folds and large-scale syntax errors are avoided. Rather than failing parsing of the entire vCard in the example above, the quoted-printable value would be decoded to readable text with unintended `=`s mixed in; a much less severe error.
 
-As using soft line breaks to split encoded data over multiple lines requires no coordination with existing characters in the data. .... continue with discussion on coordination with folds being more compatible.
-
-That quoted-printable encoded values use soft line breaks rather than folding to span multiple lines means that the line distribution can be much more uniform and simple: When reaching the max line length and more of the value remains to be included, one simply backtracks one octet worth of characters (remember, multiple characters may encode a single octet), adds a `=`, CR and LF, and begins the next line.
-
-Add a note on the benefits of quoted-printable encoding allowing a line to be broken _anywhere_, much more flexible than the folding technique. If possible soft line breaks should be made before a space or tab though, as that is less likely to cause the entire vCard to fail decoding by faulty implementations that cannot handle soft line break. (The short line breaks will look like folds, resulting in readable text with unintended `=`s mixed in)
-
---------
-
-It should also be noted that the specification's quoted-printable example in section 2.6.1 seemingly shows that the group, name, and parameters of a property are included in the line count of that property's first value line. (The first line is 70 characters long)
+As a final note it should be mentioned that the specification's quoted-printable example in section 2.6.1 seemingly shows that **the group, name, and parameters of a property are included in the first line character count of that property's value**:
+```
+NOTE;ENCODING=QUOTED-PRINTABLE:This facsimile machine if operational=
+ 0830 to 1715 hours=0D=0A=
+Monday through Friday. Call +1-213-555-1234 if you have problems=0D=0A=
+with access to the machine.
+```
+Complete and correct, this example serves well as a closing example, showcasing most points made during this section.
 
 ### Dealing with inconsistent encoding restrictions
 The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).

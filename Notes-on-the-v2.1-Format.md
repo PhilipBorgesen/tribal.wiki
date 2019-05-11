@@ -401,7 +401,7 @@ NOTE;ENCODING=QUOTED-PRINTABLE:This facsimile machine if operational=
 Monday through Friday. Call +1-213-555-1234 if you have problems=0D=0A=
 with access to the machine.
 ```
-Complete and correct, this example serves well as a closing example, showcasing most points made during this section.
+Complete and syntactically correct, this example serves well as a closing example, showcasing most points made during this section.
 
 ### Dealing with inconsistent encoding restrictions
 The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).

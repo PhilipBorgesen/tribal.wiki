@@ -394,7 +394,7 @@ While producing quoted-printable values mostly just is following the quoted-prin
 When a faulty implementation unable to handle arbitrary soft line breaks encounters a non-fold line break it may believe the value to end there and incorrectly treat the remainder of the value as the start of a separate property. This will most likely result in a perceived syntax error and cause parsing of the entire vCard to be aborted.
 If vCard producers instead **restrict soft line breaks to before a space or horizontal tab**, at least to the extent possible, soft line breaks becomes concealed as folds and large-scale syntax errors are avoided. Rather than failing parsing of the entire vCard in the example above, the quoted-printable value would be decoded to readable text with unintended `=`s mixed in; a much less severe error.
 
-As a final note it should be mentioned that the specification's quoted-printable example in section 2.6.1 seemingly shows that **the group, name, and parameters of a property are included in the first line character count of that property's value**:
+As a final note it should be mentioned that the specification's quoted-printable example in section 2.6.1 seemingly shows that **the non-value parts of a property are included in the first line character count of that property's value**:
 ```
 NOTE;ENCODING=QUOTED-PRINTABLE:This facsimile machine if operational=
  0830 to 1715 hours=0D=0A=

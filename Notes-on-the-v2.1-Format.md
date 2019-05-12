@@ -418,7 +418,7 @@ Consulting [RFC 1521, section 5.2][base64] one finds a reasonable, clear specifi
 * `=` is used for padding; `=`s that occur illegally are to be ignored.
 * [Formatted line breaks in text must be converted to CRLF before encoding](#formatted-value-newline-crlf).
 
-The extra CRLF specified to occur at the end of base64 encoded data can mostly be ignored by readers as it both fits as part of the property delimiter (sec. 2.9, see the `items` rule) and as an character to be ignored inside base64 data. It does makes most sense to treat it as part of the property delimiter though as to not invalidate otherwise valid base64 data.
+The extra CRLF specified to occur at the end of base64 encoded data can mostly be ignored by readers as it fits both as part of the property delimiter (sec. 2.9, see the `items` rule) and as an character to be ignored inside base64 data. It does makes most sense to treat it as part of the property delimiter though as to not invalidate otherwise valid base64 data.
 
 Lenient readers are also recommended to:
 * **Accept base64 data no matter the length of each individual line.**

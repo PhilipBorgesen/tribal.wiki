@@ -411,7 +411,7 @@ base64 = <MIME RFC 1521 base64 text>
        ; the end of the text is marked with two CRLF sequences
        ; this results in one blank line before the start of the next property
 ```
-Consulting [RFC 1521, section 5.2][base64] one finds a reasonable, clear specification of base64, which readers are referred to. For readers already familiar with base64 from either [RFC 4648][rfc4648] or its predecessor [RFC 3548][rfc3548] are these the key points and differences:
+Consulting [RFC 1521, section 5.2][base64] one finds a reasonable, clear specification of base64, which readers are referred to. For readers already familiar with base64 from either [RFC 4648][rfc4648] or its predecessor [RFC 3548][rfc3548], the key points and differences are:
 * **Lines are limited to 76 characters, delimited by CRLF.**
 * **Illegal characters are to be ignored when decoding base64 data.**
 * The base64 alphabet is made up by `A-Z`, `a-z`, `0-9`, `+`, and `/`, in that order.

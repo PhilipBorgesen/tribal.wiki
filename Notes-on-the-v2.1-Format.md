@@ -418,13 +418,13 @@ Consulting [RFC 1521, section 5.2][base64] one finds a reasonable, clear specifi
 * `=` is used for padding; `=`s that occur illegally are to be ignored.
 * [Formatted line breaks in text must be converted to CRLF before encoding](#formatted-value-newline-crlf).
 
-The extra CRLF specified to occur at the end of base64 encoded data can mostly be ignored by readers as it fits both as part of the property delimiter (sec. 2.9, see the `items` rule) and as an character to be ignored inside base64 data. It does makes most sense to treat it as part of the property delimiter though as to not invalidate otherwise valid base64 data.
+The extra CRLF specified to occur at the end of base64 encoded data can mostly be ignored by readers as it fits both as part of the property delimiter (sec. 2.9, see the `items` rule) and as a character to be ignored inside base64 data. It does makes the most sense to treat it as part of the property delimiter though as to not invalidate otherwise valid base64 data.
 
 Lenient readers are also recommended to:
 * **Accept base64 data no matter the length of each individual line.**
 * Accept base64 data containing illegal character sequences by stripping those out, optionally raising a warning if non-whitespace characters were involved.
 
-The foundational recommendation for vCard producers is to adhere to the base64 encoding in its strictest form: Not to use characters outside the established alphabet and only use `=` to produce correct paddings. For uniformity with quoted-printable encoded values, producers should also [limit the line length of vCards to 75 characters](#when-should-a-property-be-folded).
+The fundamental recommendation for vCard producers is to adhere to the base64 encoding in its strictest form: Not to use characters outside the established alphabet and only to use `=` to produce correct paddings. Producers should also [limit the line length of vCards to 75 characters](#when-should-a-property-be-folded) for uniformity with quoted-printable encoded values, indenting continued lines with space to create folds.
 
 ### Dealing with inconsistent encoding restrictions
 The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).

@@ -448,7 +448,7 @@ While any of the four encodings in theory could be used to encode any value it a
 
 When it comes to encoding binary data, choosing an encoding boils down to many of the same arguments already discussed:
 
-* When it comes to human readability, quoted-printable may be favorable if the binary data contains segments of ASCII text. For image and audio data, neither base64 nor quoted-printable offers any readability advantages.
+* When it comes to human readability, quoted-printable may be favorable if the binary data contains segments of ASCII text. For image and audio data, neither base64 nor quoted-printable offers any readability benefits.
 
 * As for compactness, base64 will be favorable if at least 1/6th of the data are octets in the hexadecimal ranges `00`–`08`, `0A`–`1F`, `3D`, and/or `7F`–`FF`. Since these ranges account for 63% of all octets, in general base64 will yield the most compact results when dealing with binary data, especially images and audio.
 

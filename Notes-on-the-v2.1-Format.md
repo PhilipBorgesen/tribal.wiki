@@ -435,11 +435,11 @@ Lenient readers on the other hand should overall ignore the restrictions of the 
 ### Selecting an encoding
 There is no single correct way of encoding a vCard v2.1 property value as each encoding option comes with its own benefits and drawbacks in terms of human readability, compatibility, and compactness. Selecting an encoding is thus a matter of priorities.
 
-When encoding text (non-binary data) the 7-bit encoding will generally yield the most compact, most compatible, and most human readable result and should therefore be preferred whenever possible. The 8-bit encoding is almost as good allowing support for a greater number of characters (octets) at the small cost of an explicit `ENCODING` parameter. If formatted line breaks are to be included however, a choice between base64 and quoted-printable is to be made:
+When encoding text (non-binary data) the 7-bit encoding will generally yield the most compact, most compatible, and most human readable result and should therefore be preferred whenever possible. The 8-bit encoding is almost as good allowing support for a greater number of code points at the small cost of an explicit `ENCODING` parameter. If formatted line breaks are to be included however, a choice between base64 and quoted-printable is to be made:
 
-* In regards to human readability, quoted-printable is favorable in proportion to the ratio of ASCII symbols used. When no ASCII symbols are used like in chinese texts, none of the two encodings have an edge over the other.
+* In regards to human readability, quoted-printable is favorable in proportion to the ratio of printable ASCII code points used. When no printable ASCII code points are used like in chinese texts, none of the two encodings have an edge over the other.
 
-* In regards to compactness, quoted-printable is favorable insofar that about 5/6th or more of the text consists of ASCII symbols, otherwise base64 will yield a more compact result.
+* In regards to compactness, quoted-printable is favorable insofar that about 5/6th or more of the text consists of printable ASCII code points, otherwise base64 will yield a more compact result.
 
 * In regards to compatibility there should be no universal answer, yet quoted-printable appears to come out on top. While [quoted-printable soft line breaks may cause trouble for simple parsers](#analysis-of-the-quoted-printable-encoding) it is also the most common choice among vCard producers and what the specification exclusively showcases. **At the time of writing (July 2019) neither Google Gmail nor Apple Contacts were capable of handling text encoded as base64.**
 
@@ -456,9 +456,9 @@ When it comes to encoding binary data, choosing an encoding boils down to many o
 
 In summary, writers should generally:
 
-* **Select the `7BIT` encoding for text only containing printable ASCII code points.**
-* **Select the `8BIT` encoding for text where `7BIT` does not suffice and no CRLF sequences are included.**
-* **Select the `QUOTED-PRINTABLE` encoding for text where `8BIT` does not suffice.**
+* **Select the `7BIT` encoding for text containing only printable ASCII code points.**
+* **Select the `8BIT` encoding for text incompatible with `7BIT` yet void of CRLFs.**
+* **Select the `QUOTED-PRINTABLE` encoding for text containing formatted line breaks (CRLFs).**
 * **Select the `BASE64` encoding for binary data.**
 
 ## Values

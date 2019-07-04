@@ -443,7 +443,7 @@ When encoding text (non-binary data) the 7-bit encoding will generally yield the
 
 * In regards to compatibility there should be no universal answer, yet quoted-printable appears to come out on top. While [quoted-printable soft line breaks may cause trouble for simple parsers](#analysis-of-the-quoted-printable-encoding) it is also the most common choice among vCard producers and what the specification exclusively showcases. **At the time of writing (July 2019) neither Google Gmail nor Apple Contacts were capable of handling text encoded as base64.**
 
-While any of the four encodings in theory could be used to encode any value it formally appears that **only base64 and quoted-printable are supported for encoding binary data** (sec. 2.1.9): 
+While any of the four encodings in theory could be used to encode any value it appears that formally **only base64 and quoted-printable are supported for encoding binary data** (sec. 2.1.9): 
 > The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. The binary information may either be referenced with a Uniform Reference Locator (URL) or placed inline in the vCard as the value of a property. **Inline binary information is included as a property value after being encoded into clear-text with a Base 64 (default) or Quoted-Printable encoding**
 
 When it comes to encoding binary data, choosing an encoding boils down to many of the same arguments already discussed:

@@ -437,33 +437,29 @@ There is no single correct way of encoding a vCard v2.1 property value as each e
 
 When encoding text (non-binary data) the 7-bit encoding will generally yield the most compact, most compatible, and most human readable result and should therefore be preferred whenever possible. The 8-bit encoding is almost as good allowing support for a greater number of characters (octets) at the small cost of an explicit `ENCODING` parameter. If formatted line breaks are to be included however, a choice between base64 and quoted-printable is to be made:
 
-* In regards to human readability, quoted-printable is favorable in proportion to the ratio of ASCII symbols used. When no ASCII symbols are used like with chinese texts, none of the two encodings have an edge over the other.
+* In regards to human readability, quoted-printable is favorable in proportion to the ratio of ASCII symbols used. When no ASCII symbols are used like in chinese texts, none of the two encodings have an edge over the other.
 
 * In regards to compactness, quoted-printable is favorable insofar that about 5/6th or more of the text consists of ASCII symbols, otherwise base64 will yield a more compact result.
 
 * In regards to compatibility there should be no universal answer, yet quoted-printable appears to come out on top. While [quoted-printable soft line breaks may cause trouble for simple parsers](#analysis-of-the-quoted-printable-encoding) it is also the most common choice among vCard producers and what the specification exclusively showcases. **At the time of writing (July 2019) neither Google Gmail nor Apple Contacts were capable of handling text encoded as base64.**
 
-While any of the four encodings in theory could be used to encode any value, in practice **only base64 and quoted-printable seems to formally be supported for encoding binary data** (sec. 2.1.9): 
+While any of the four encodings in theory could be used to encode any value it formally appears that **only base64 and quoted-printable are supported for encoding binary data** (sec. 2.1.9): 
 > The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. The binary information may either be referenced with a Uniform Reference Locator (URL) or placed inline in the vCard as the value of a property. **Inline binary information is included as a property value after being encoded into clear-text with a Base 64 (default) or Quoted-Printable encoding**
 
-When it comes to encoding binary data, choosing an encoding thus boils down to many of the same arguments already discussed:
+When it comes to encoding binary data, choosing an encoding boils down to many of the same arguments already discussed:
 
-* In regards to human readability, quoted-printable may be favorable if the binary data contains segments of ASCII text. For image and audio data, neither base64 nor quoted-printable offers any readability advantages.
+* When it comes to human readability, quoted-printable may be favorable if the binary data contains segments of ASCII text. For image and audio data, neither base64 nor quoted-printable offers any readability advantages.
 
-* In regards to compactness, base64 will be favorable if a least 1/6th of the data are octets in the hexadecimal ranges `00`–`08`, `0A`–`1F`, `3D`, and `7F`–`FF`. Since these ranges account for 63% of all octets, in general base64 will yield the most compact results when dealing with binary data, especially images and sound.
+* As for compactness, base64 will be favorable if at least 1/6th of the data are octets in the hexadecimal ranges `00`–`08`, `0A`–`1F`, `3D`, and/or `7F`–`FF`. Since these ranges account for 63% of all octets, in general base64 will yield the most compact results when dealing with binary data, especially images and audio.
 
-* In regards to compatibility base64 is emphasized as the default encoding, is exclusively showcased by the specification, and the only binary encoding in widespread use. While both are stated as permissible, base64 is the clear winner when it comes to compatibility.
+* In regards to compatibility base64 is emphasized as the default encoding, is exclusively showcased by the specification, and the only binary encoding in widespread use. While both are stated as permissible, base64 is in clear favor when it comes to compatibility.
 
 In summary, writers should generally:
 
-* **Select the `7BIT` encoding for text only containing printable ASCII characters** (excl. tab).
-* **Select the `8BIT` encoding for text where `7BIT` does not suffice and no non-tab control characters are included.**
+* **Select the `7BIT` encoding for text only containing printable ASCII code points.**
+* **Select the `8BIT` encoding for text where `7BIT` does not suffice and no CRLF sequences are included.**
 * **Select the `QUOTED-PRINTABLE` encoding for text where `8BIT` does not suffice.**
 * **Select the `BASE64` encoding for binary data.**
-
-----------------
-
-TODO: Does control characters require a shift to base64 or quoted-printable?
 
 ## Values
 ### Default language: American English

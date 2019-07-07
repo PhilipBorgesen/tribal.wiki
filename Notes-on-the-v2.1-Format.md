@@ -394,7 +394,9 @@ A lenient reader may also elect to gracefully handle other invalid quoted-printa
 While producing quoted-printable values mostly just is following the quoted-printable specification with the vCard modifications in mind, when to produce soft line breaks requires more thought. Soft line breaks allow lines to be broken _anywhere_ and can thus produce more compact, more uniform output than folding allows, yet exploiting this flexibility comes with a compatibility cost.
 
 When a faulty implementation unable to handle arbitrary soft line breaks encounters a non-fold line break it may believe the value to end there and incorrectly treat the remainder of the value as the start of a separate property. This will most likely result in a perceived syntax error and cause parsing of the entire vCard to be aborted.
-If vCard producers instead **restrict soft line breaks to before a space or horizontal tab**, at least to the extent possible, soft line breaks becomes concealed as folds and large-scale syntax errors are avoided. Rather than failing parsing of the entire vCard in the example above, the quoted-printable value would be decoded to readable text with unintended `=`s mixed in; a much less severe error.
+If vCard producers instead **restrict soft line breaks to before a space or horizontal tab**, at least to the extent possible, soft line breaks becomes concealed as folds and large-scale syntax errors are avoided. Rather than failing parsing of the entire vCard in the example above, the quoted-printable value would be decoded with unintended `=`s mixed in, usually resulting in readable text; a much less severe error.
+
+The readability of the text after unintended `=`s have been mixed in will however depend on the encoding: Single-byte encodings will be readable, while stateful, multi-byte, or variable-width encodings usually will have segments of garbled text, their size depending on the self-synchronization features of the encoding used. To minimize these garbled segments **soft line breaks should never be inserted between the bytes of multi-byte code points but be aligned with the code point boundaries**; when used with encodings such as UTF-8, Big5, Shift JIS, or [EUC](euc)-based encodings this will prevent formation of illegal sequences.
 
 As a final note it should be mentioned that the specification's quoted-printable example in section 2.6.1 seemingly shows that **the non-value parts of a property are included in the first line character count of that property's value**:
 ```
@@ -707,6 +709,7 @@ But which fields are missing if fewer than six are written? Seems like the latte
 [rfc1426]:       https://tools.ietf.org/html/rfc1426
 [qp]:            https://tools.ietf.org/html/rfc1521#section-5.1
 [updatedQp]:     https://tools.ietf.org/html/rfc2045#section-6.7
+[euc]:           https://en.wikipedia.org/wiki/Extended_Unix_Code
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
 [rfc4648]:       https://tools.ietf.org/html/rfc4648
 [rfc3548]:       https://tools.ietf.org/html/rfc3548

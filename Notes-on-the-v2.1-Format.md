@@ -649,9 +649,57 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 ---------------
 # Work in Progress
 
-## Charset
+Update folding section: Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
 
-NOTE: ISO/IEC 2022 cannot be encoded as 7-bit.
+---------------
+
+The `ENCODING` and `CHARSET` parameters may be used on any property (sec. 2.1.5, 2.1.6); some combinations might not make sense though, such as declaring the charset of an image. Operate into notes.
+
+## Character Set
+Section 2.1.6:
+* The default character set is ASCII.
+* Overrides can be specified using the `CHARSET` parameter.
+* Default can be overridden at the transport level to e.g. UTF-8
+  * This implies that UTF-8 certainly should be a valid `CHARSET` parameter value, despite Microsoft Outlook not supporting it!
+* Can be set on any property but may not make sense for all (character set of an image?)
+* Any character set registered with the Internet Assigned Numbers Authority (IANA) can be specified.
+  * https://www.iana.org/assignments/character-sets/character-sets.xhtml
+  * Does not mean that any character set _should_ be used. Elaborate on the most commonly used character sets, historically, to suggest a sensible default set of encodings to support for reading (and writing).
+  * Microsoft Outlook still not supports UTF-8 (verify!) and thus requires other charsets to be used when writing. Research which can be used while staying compatible with popular consumers such as Android, Gmail, Apple Contacts, etc. Note: Outlook uses Microsoft variations of the ISO-8859 encodings (e.g. windows-1250 instead of ISO-8859-1 and -15).
+* Exemplifies ISO-8859-8, suggesting at least the ISO-8859 family of encodings should be supported.
+  * Also suggests that the IANA-preferred MIME names should be used for declaring charsets (e.g. _not_ "ISO_8859-8", "csISOLatinHebrew" or "hebrew").
+  * None other examples are given in the specification, leaving us with little to refute or back this up.
+
+```
+charsetval = <a character set string as defined in Section 7.1 of RFC 1521>
+```
+RFC 1521 sec. 7.1.1:
+* Character set strings are case-insensitive.
+* US-ASCII and all ISO-8859 character sets should be supported.
+* Use of the ISO-646 charsets are explicitly discouraged, although valid.
+  * Don't use these when writing vCards.
+  * Support for reading is probably unnecessary; it does not seem like they ever have been used by vCard writers.
+* The ISO-2022 character sets are mentioned, making them candidates for support by vCard implementations.
+* "mail-sending software must always use the "lowest common denominator" character set possible". vCards should do the same to ensure the highest degree of compatibility.
+
+Produce a minimum set of character sets to support.
+* Writing: UTF-8 + the character sets required for compatibility with Outlook given that they also work with other large vendors.
+* Reading: UTF-8, ISO-8859, all character sets used by Outlook (windows-12XX, ...). Crawl the web for other candidates.
+
+Other thoughts:
+* In the following IANA registered charsets `09`, `0A`, `0D`, and `20` may/does not mean HTAB, LF, CR, SP. Care must therefore be taken when encoding them.
+  * ISO-2022 based encodings (verify)
+  * EBCDIC based encodings (HTAB and LF differs)
+  * Multi-byte encodings such as UTF-16 or JIS X 0208 used alone.
+    * The ISO-2022 and EUC multibyte encodings combined with ASCII can generally be specified alone.
+  * Some encodings, usually used with ISO-2022 or EUC, do not specify any code points for HTAB, LF, CR, SP nor any glyphs taking up the code points used in ASCII.
+
+TODO: Categorize all IANA registered encodings, then describe how to encode each of them:
+* ISO-646 compatible (meaning HTAB, LF, CR, and SP have ASCII mappings)
+* ISO-2022 based encodings
+* Multi-byte encodings
+* EBCDIC based encodings
+* Other
 
 ## Compound Values
 Section 2.1.3:
@@ -685,7 +733,6 @@ But which fields are missing if fewer than six are written? Seems like the latte
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
-* The `ENCODING` and `CHARSET` parameters may be used on any property (sec. 2.1.5, 2.1.6); some combinations might not make sense though, such as declaring the charset of an image.
 * How do you handle control characters during encoding and decoding of textual values, permitted or not?
 * Interoperability with implementations that use non-CRLF line delimiters.
 

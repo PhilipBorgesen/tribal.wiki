@@ -29,7 +29,7 @@ The specification itself has several weak points, incl. inconsistencies and what
    8. [Selecting an encoding](#selecting-an-encoding)
 6. [Values](#values)
    1. [Default language: American English](#default-language-american-english)
-   2. [All property values may be stored externally?](#all-property-values-may-be-stored-externally)
+   2. [May all property values be stored externally?](#may-all-property-values-be-stored-externally)
    3. [Formatted value newline: CRLF](#formatted-value-newline-crlf)
    4. [Nested vCards](#nested-vcards)
 7. [Folding](#folding)
@@ -469,9 +469,9 @@ Differing from later specifications, which specify no default language, a v2.1 v
 
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification (e.g. [RFC 5646][rfc5646], [RFC 4646][rfc4646], or [RFC 3066][rfc3066]) and require simplification before use in a v2.1 vCard.
 
-Note also that the `LANGUAGE` parameter "may be used on any property" although "the use of this parameter on some properties may not make sense" (sec. 2.1.7). In other words, a lenient reader should be able to handle a `LANGUAGE` parameter on any property although not necessarily assign any special meaning to it.
+Note also that the `LANGUAGE` parameter "may be used on any property" although "the use of this parameter on some properties may not make sense" (sec. 2.1.7). In other words, **a lenient reader should be able to handle a `LANGUAGE` parameter on any property** although not necessarily assign any special meaning to it. While a case can be made for assigning a langauge to most property types it probably makes no sense for a writer to annotate properties such as `BDAY`, `REV`, `UUID`, or `VERSION`.
 
-### All property values may be stored externally?
+### May all property values be stored externally?
 Section 2.1.8 describes the `VALUE` parameter as declaring the location of the property's value:
 * `INLINE` is the default and means the property value literally is the value.
 * `URL` means the property value is a URL to the actual value.
@@ -653,6 +653,13 @@ Update folding section:
 * Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
 * Explain the purpose of folding: Aiding compatibility with short line length constrained systems.
 
+---------
+
+* The `ENCODING` and `CHARSET` parameters may be used on any property (sec. 2.1.5, 2.1.6); some combinations might not make sense though, such as declaring the charset of an image.
+  * `ENCODING` always makes sense since the default encoding may be changed.
+  * `CHARSET` also makes sense for all text-based values, since the default charset may be changed.
+  * Discourage use on VERSION properties and VCARD delimiters (which aren't properties).
+
 ## Character Set
 Section 2.1.6:
 * The default character set is ASCII.
@@ -731,7 +738,6 @@ But which fields are missing if fewer than six are written? Seems like the latte
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
-* The `ENCODING` and `CHARSET` parameters may be used on any property (sec. 2.1.5, 2.1.6); some combinations might not make sense though, such as declaring the charset of an image.
 * How do you handle control characters during encoding and decoding of textual values, permitted or not?
 * Interoperability with implementations that use non-CRLF line delimiters.
 

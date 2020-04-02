@@ -1,6 +1,6 @@
 v2.1 is the oldest of the published [vCard](./vCard:-An-Overview) formats, dating back to September, 1996 where the [vCard: The Electronic Business Card][spec] specification was published by the [versit Consortium][versit]. Old cellphones are likely to communicate contact information in this format, and so is Microsoft-based products such as Outlook.
 
-The specification itself has several weak points, incl. inconsistencies and what appears to be contradictions, especially between its textual description and formal grammar. The below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. Unless otherwise stated, all section references will be to the v2.1 specification mentioned above, while emphasis in block quotes will be added to point out passages of interest.
+The specification itself has several weak points, incl. inconsistencies and what appears to be contradictions, especially between its textual description and formal grammar. Below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. Unless otherwise stated all section references will be to the v2.1 specification mentioned above while emphasis in block quotes will be added to point out passages of interest.
 
 ### Contents
 1. [Identification](#identification)
@@ -52,7 +52,7 @@ According to the formal grammar (sec. 2.9) a vCard file may only contain a singl
 wsls       = 1*(SPACE / HTAB / CRLF)
 vcard_file = [wsls] vcard [wsls]
 ```
-This conflict with the rest of the specification which numerous times declares that **a data stream may contain multiple vCards**. Here is the definition of a data stream from section 1.1 which implies that multiple vCards may be stored in the same file:
+This conflicts with the rest of the specification which numerous times declares that **a data stream may contain multiple vCards**. Here is the definition of a data stream from section 1.1 which implies that multiple vCards may be stored in the same file:
 > **A vCard is a data stream consisting of one or more vCard objects.** The individual vCard definitions can be identified and parsed within the datastream. **The vCard data stream may exist as a persistent form in a file system**, document management system, network connection between two network endpoints, **or in any other digital transport that has an abstraction of a stream of bytes**.
 
 And here is an explicit requirement of a reader being able to handle multi-vCard data streams (sec. 2.1.4.1):
@@ -140,9 +140,9 @@ extension       = “X-” word
                 ; custom, non-standard properties and parameters
                 ; also non-standard values of standard parameters
 ```
-Looking at the definition of `word`, one may doubt whether space is included in the definition or not. For the syntax to stay unambiguous however, space must be excluded; if not, one cannot differentiate a leading or ending space in a parameter value from [additionally inserted parameter whitespace](#extra-parameter-whitespace). It would also make sense that space is excluded since horizontal tabs are.
+Looking at the definition of `word`, one may doubt whether space is included in the definition or not. For the syntax to stay unambiguous however, space must be excluded; if not, one cannot differentiate a leading or ending space in a parameter value from [additionally inserted parameter whitespace](#extra-parameter-whitespace), and a group starting with space would make its content line indistinguishable from a folded continuation of the previous value. It would also make sense that space is excluded since horizontal tabs are.
 
-The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of ``!"#$%&'()*+-/0123456789;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\^_`abcdefghijklmnopqrstuvwxyz{|}~``. Unfortunately such an inclusion of special symbol characters leads to encoding complications, in this case due to the `\` and `;` characters:
+The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of ``!"#$%&'()*+-/0123456789<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\^_`abcdefghijklmnopqrstuvwxyz{|}~;``. Unfortunately such an inclusion of special symbol characters leads to encoding complications, in this case due to the `\` and `;` characters:
 * [A raw parameter value ending with an `\` requires special encoding care](#semicolon-escapes-in-parameter-values) in order not to create an unintended escape sequence.
 * A raw parameter value cannot contain the sequence `\;` as that would be unescaped to a single semicolon.
 * Property and parameter names cannot include `;` as that would be ambiguous with the parameter delimiter; they _may_ however contain and end with `\` as the parameter delimiter cannot be escaped outside parameter values.
@@ -152,11 +152,11 @@ For best compatibility it is recommended for vCard producers to **limit group, p
 
 While `[]= .,` are not allowed by `word`, lenient readers should handle those gracefully anyway:
 * No complications arise from accepting `[`, `]`, or `,`.
-* Space can unambiguously be handled [as long parameter keys and values do not start or end with it](#extra-parameter-whitespace).
+* Space can unambiguously be handled as long as [parameter keys and values do not start or end with it](#extra-parameter-whitespace), nor the first identifier of a content line begins with it.
 * `.` can unambiguously be handled in group names and in parameters that follow the first parameter key/value separator. To support `;` in group names **a `.` anywhere before the first parameter key/value separator must parse as the continuation of the group name to at least that point**; a `.` anywhere beyond that point carries no delimiter significance.
 * `=` can unambiguously be handled outside parameter names, although for group identifiers an earlier `;` must not occur. The latter is important when `.` also is accepted in identifiers.
 
-While a lenient reader also unambiguously could parse identifiers containing non-printable characters, the security implications of such behavior should carefully be considered; failing parsing of such illegal characters is probably the safer choice with only a slim impact on interoperability, if any.
+While a lenient reader also unambiguously could parse identifiers containing non-printable characters, the security implications of such behavior should carefully be considered; failing parsing of such illegal characters is the safer choice with only a slim impact on interoperability, if any.
 
 Finally also note that section 2.8.1 explicitly specifies the extension prefix `X-` as capitalized, which is another reason to always [encode property names in uppercase](#case-sensitivity). **The specification also recommends extensions to include a vendor prefix** in order to "facilitate readability of the extensions and minimize possible collision of names between different vendors" (sec. 2.8.1). Section 5 exemplifies these prefixes:
 > It is requested that any vendor-specific extensions include the vendor identification sub-string in the extension name. **For example, the extension name _X-ABC-_ for an extension created by the ABC organization.**
@@ -180,7 +180,7 @@ A lenient reader could decide to support the formal grammar definition but in pr
 **Group names carry no meaning in themselves** and implementations are free to rename group names as they wish, as long as the member properties stay the same (sec. 2.1.4.2):
 > _A Property Grouping_ is the definition of a method for specifying a collection of related properties within a vCard object. **There is no requirement on a vCard reader that it preserve the property group name. However, the vCard reader is required to preserve the grouping of the properties.**
 
-Since [the case sensitivity of groups is unknown](#case-sensitivity), care must be taken when renaming groups: **Identical group identifiers must be renamed the same and each unique casing variation must remain a unique casing variation of the renamed name**. Given the groups `XX` and `xx`, if `XX` is renamed to `YY` then `xx` must be renamed to one of `yy`, `Yy`, or `yY`. Changing `xx` to `YY` will change the meaning for case-sensitive readers, while changing `xx` to anything else will change the meaning for case-insensitive readers.
+Since [the case sensitivity of groups is unknown](#case-sensitivity), care must be taken when renaming groups: **Identical group identifiers must be renamed the same and each unique casing variation must remain a unique casing variation of the renamed name**. Given the groups `XX` and `xx`, if `XX` is renamed to `YY` then `xx` must be renamed to one of `yy`, `Yy`, or `yY`. Changing `xx` to `YY` will change the meaning for case-sensitive readers; changing `xx` to a non-`yy` casing variation will change the meaning for case-insensitive readers.
 
 Unlike later specifications, grouping a `NOTE` property with other properties carry the semantic meaning of that note/comment pertaining to those properties (sec. 2.6.1). The introduction of section 2 even gives an example:
 > For example, the properties for a telephone number and comment can be grouped in order to preserve the coupling of the annotation with the telephone number.
@@ -260,7 +260,7 @@ And in section 2.6.3 another key-less `ENCODING` parameter (`BASE64`) is exempli
 >     ...
 > ```
 
-A writer seeking compatibility with other readers should use the formal grammar referenced above, i.e. **only produce key-less `TYPE` parameters** (and [skip the `[ws]`s](#extra-parameter-whitespace)). A lenient reader should instead use this following definition of `param`, which also **allow parameter decoding from stand alone values predefined for `VALUE` and `ENCODING` parameters**:
+A writer seeking compatibility with other readers should use the formal grammar referenced above, i.e. **only produce key-less `TYPE` parameters** (and [skip the `[ws]`s](#extra-parameter-whitespace)). A lenient reader should instead use this following definition of `param`, which also **allow parameter decoding from standalone values predefined for `VALUE` and `ENCODING` parameters**:
 ```
 param = “TYPE”     [ws] “=“ [ws] ptypeval
       / “VALUE”    [ws] “=“ [ws] pvalueval
@@ -307,7 +307,7 @@ There are two important things to notice:
 1) While 7-bit values are limited to printable ASCII characters, **this does not mean that the character set also will be ASCII**. The [ISO/IEC 646][iso646] set of standards for example specify a multitude of 7-bit ASCII variants with certain code points representing other characters, while [UTF-7][rfc2152] encodes Unicode text using only ASCII characters.
 2) **Horizontal tabs are not allowed** since those are non-printable control characters, essentially limiting [folding](#how-do-you-actually-foldunfold) of 7-bit values to where space occurs. If horizontal tabs are needed, another `ENCODING` such as `QUOTED-PRINTABLE` must be specified.
 
-A curious thing to notice about the definition is its redundant `printable chars, excluding CR LF` wording: Being non-printable characters, CR and LF are already excluded by the first condition, making `excluding CR LF` superfluous. With no reasonable alternative apparent, the best interpretation appears to be that of emphasis; a reminder that [formatted newlines must be encoded using quoted-printable or base64](#formatted-value-newline-crlf).
+A curious thing to notice about the definition is its redundant `printable chars, excluding CR LF` wording: Being non-printable characters, CR and LF are already excluded by the first condition, making `excluding CR LF` superfluous. With no reasonable alternative apparent the best interpretation appears to be that of emphasis; a reminder that [formatted newlines must be encoded using quoted-printable or base64](#formatted-value-newline-crlf).
 
 ### Analysis of the 8-bit encoding
 The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as follows:
@@ -332,7 +332,7 @@ Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data w
 
 As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded values in the context of mail transport (specifically SMTP) where the maximum line length is 1000 octets (RFC 1521, sec. 5, clarified by RFC 1426, sec. 4). In the context of a vCard transmitted outside of email it is unclear whether 8-bit values have to adhere to any line limits, although the lack of a `7bit` line limit speaks in favor of none.
 
-The vCard specification itself states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) but only explicitly specify a 75 characters limit for quoted-printable encoded values (sec. 2.1.3). As a result the only guideline we can derive is that a line length of no more than 75 characters should allow data to be consumed by even the most line length constrained implementations.
+The vCard specification itself states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) but only explicitly specifies a 75 characters limit for quoted-printable encoded values (sec. 2.1.3). As a result the only guideline we can derive is that a line length of no more than 75 characters should allow data to be consumed by even the most line length constrained implementations.
 
 In conclusion **the maximum length for a valid 8-bit value is uncertain**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines.
 
@@ -378,7 +378,7 @@ The fourth thing to notice is that the example is wrong: No matter how you encod
 
 * There are no indications that unfolding and quoted-printable decoding were intended to work in tandem: The folding technique is borrowed from RFC 822 where it is used to split email header fields across multiple lines, whereas the quoted-printable encoding is from RFC 1521 and used to split email body data across multiple lines; the vCard specification is based on these two RFCs and neither it nor they mention _any_ interactions between folding and quoted-printable encoded text.
 
-With the understanding that reconstruction of content lines depends on the encoding of their associated property values, v2.1 parsing turns out to be more challenging than that of later versions. While the non-value part of a property still may be folded at "higher-level syntactic breaks" in the parameter list, **detecting the end of a property value depends on the `ENCODING` parameter**: If it is present and set to `QUOTED-PRINTABLE` the value ends on the next line not ending in `=`, ignoring subsequent spaces and horizontal tabs; if not the value ends right before the next line that does not start with a space or horizontal tab. As some implementations produce folded rather than soft line broken quoted-printable encoded values, a lenient reader may elect to treat either line signature as a continuation of an encoded value.
+With the understanding that reconstruction of content lines depends on the encoding of their associated property values, v2.1 parsing turns out to be more challenging than that of later versions. While the non-value part of a property still may be folded at "higher-level syntactic breaks" in the parameter list (sec. 2.1.3), **detecting the end of a property value depends on the `ENCODING` parameter**: If it is present and set to `QUOTED-PRINTABLE` the value ends on the next line not ending in `=`, ignoring spaces and horizontal tabs that follow each of those `=`; if not the value ends right before the next line that does not start with a space or horizontal tab. As some implementations produce folded rather than soft line broken quoted-printable encoded values, a lenient reader may elect to treat either line signature as a continuation of a `QUOTED-PRINTABLE` encoded value.
 
 A lenient reader may also elect to gracefully handle other invalid quoted-printable sequences under the philosophy that best guess decoding is better than aborting altogether. **Here is a list of suggestions on how to leniently decode quoted-printable encoded vCard values**:
 * Accept quoted-printable data no matter the length of each individual line.
@@ -387,14 +387,14 @@ A lenient reader may also elect to gracefully handle other invalid quoted-printa
 * Decode `=` escapes with incomplete or non-hexadecimal values as literals. Examples:
   * `=1`, `=1G`, `="å` decodes to `=1`, `=1G`, `="å`.
   * `=1=24` decodes to `=1@`.
-* Decode hard line breaks, folded or not, as soft line breaks; this allows folded, non-soft line broken quoted-printable data to be handled gracefully.
+* Decode hard line breaks as soft line breaks when followed by a space or tab; this allows folded, non-soft line broken quoted-printable data to be handled gracefully.
 * Decode a lone `=` at the end of data as a soft line break to be removed; a line terminator may have been lost in transit.
 * Decode a `=` followed by horizontal tabs and/or spaces at the end of a line as a single soft line break (remove them with the CRLF); really this is just a reminder to fully implement rule #3 of the quoted-printable specification.
 
 While producing quoted-printable values mostly just is following the quoted-printable specification with the vCard modifications in mind, when to produce soft line breaks requires more thought. Soft line breaks allow lines to be broken _anywhere_ and can thus produce more compact, more uniform output than folding allows, yet exploiting this flexibility comes with a compatibility cost.
 
 When a faulty implementation unable to handle arbitrary soft line breaks encounters a non-fold line break it may believe the value to end there and incorrectly treat the remainder of the value as the start of a separate property. This will most likely result in a perceived syntax error and cause parsing of the entire vCard to be aborted.
-If vCard producers instead **restrict soft line breaks to before a space or horizontal tab**, at least to the extent possible, soft line breaks becomes concealed as folds and large-scale syntax errors are avoided. Rather than failing parsing of the entire vCard in the example above, the quoted-printable value would be decoded with unintended `=`s mixed in, usually resulting in readable text; a much less severe error.
+If vCard producers instead **restrict soft line breaks to before a space or horizontal tab**, at least to the extent possible, soft line breaks becomes concealed as folds and large-scale syntax errors are avoided. Rather than failing parsing of the entire vCard in the example above, the quoted-printable value would be decoded with unintended `=`s mixed in, usually resulting in readable text; a much less severe error depending on context.
 
 The readability of the text after unintended `=`s have been mixed in will however depend on the encoding: Single-byte encodings will be readable, while stateful, multi-byte, or variable-width encodings may have segments of garbled text. To minimize these garbled segments **soft line breaks should never be inserted between the bytes of multi-byte code points but be aligned with the code point boundaries**; when used with variable-width encodings such as UTF-8, Big5, Shift JIS, or [EUC][euc]-based encodings this will prevent formation of illegal sequences.
 

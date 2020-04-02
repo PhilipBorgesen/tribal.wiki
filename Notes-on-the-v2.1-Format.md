@@ -439,9 +439,9 @@ There is no single correct way of encoding a vCard v2.1 property value as each e
 
 When encoding text (non-binary data) the 7-bit encoding will generally yield the most compact, most compatible, and most human readable result and should therefore be preferred whenever possible. The 8-bit encoding is almost as good allowing support for a greater number of code points at the small cost of an explicit `ENCODING` parameter. If formatted line breaks are to be included however, a choice between base64 and quoted-printable is to be made:
 
-* In regards to human readability, quoted-printable is favorable in proportion to the ratio of printable ASCII code points used. When no printable ASCII code points are used like in chinese texts, none of the two encodings have an edge over the other.
+* In regards to human readability, quoted-printable is favorable in proportion to the ratio of printable ASCII code points used. When no printable ASCII code points are used like in Chinese texts, in terms of readability neither quoted-printable or base64 has an edge over the other.
 
-* In regards to compactness, quoted-printable is favorable insofar that about 5/6th or more of the text consists of printable ASCII or `09` code points, otherwise base64 will yield a more compact result.
+* In regards to compactness, quoted-printable is favorable insofar that about 5/6th or more of the text consists of printable ASCII or `09` (tab) code points, otherwise base64 will yield a more compact result.
 
 * In regards to compatibility there should be no universal answer, yet quoted-printable appears to come out on top. While [quoted-printable soft line breaks may cause trouble for simple parsers](#analysis-of-the-quoted-printable-encoding) it is also the most common choice among vCard producers and what the specification exclusively showcases. **At the time of writing (July 2019) neither Google Gmail nor Apple Contacts were capable of handling text encoded as base64.**
 
@@ -465,7 +465,7 @@ In summary, writers should generally:
 
 ## Values
 ### Default language: American English
-Differing from later specifications, which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however as vCard producers generally have little knowledge about the language of data they encode, meaning the language might be left unspecified even when not American English. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important, even if the language is American English and appears to be covered by the specified default.
+Differing from later specifications which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however as vCard producers generally have little knowledge about the language of data they encode, meaning the language might be left unspecified even when not American English. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important, even if the language is American English and appears to be covered by the specified default.
 
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification (e.g. [RFC 5646][rfc5646], [RFC 4646][rfc4646], or [RFC 3066][rfc3066]) and require simplification before use in a v2.1 vCard.
 
@@ -525,8 +525,8 @@ This is done by inserting the entire vCard after the property that should have i
 > END:VCARD
 > ```
 
-Interestingly the formal grammar for the `AGENT` property is `[groups “.”] “AGENT” [params] “:” vcard CRLF`, which leaves us with a description, an example, and a formal grammar out of sync:
-1) The description describes the embedded vCard as a `string value`, but none of the properties of the embedded vCard are indented, clearly showing that the embedded vCard has not been folded. This means a full set of delimited vCard properties instead must have been inserted, as per the formal grammar.
+Interestingly the formal grammar for the `AGENT` property is `[groups “.”] “AGENT” [params] “:” vcard CRLF`, which leaves us with a description, an example, and a formal grammar all out of sync:
+1) The description describes the embedded vCard as a `string value` but none of the properties of the exemplified embedded vCard are indented, clearly showing that the embedded vCard has not been folded. This means a full set of delimited vCard properties instead must have been inserted as per the formal grammar.
 2) The example clearly shows that the embedded vCard starts on a new line, but the formal grammar does not declare the CRLF that makes this happen. The formal grammar seems to be wrong here, considering that the only other embedded vCard example in the specification (sec 2.8.1) in this regard mimics the first example:
 > the following example might be an extension for grouping vCard objects into a distribution list for the Design Work Group.
 > ```
@@ -555,9 +555,9 @@ Ignoring that the showcased `X-DL` property sports an illegal parameter (`Design
 In summary, the interpretation that yields the most fault-tolerant reader appears to be:
 * The `AGENT` property example is correct.
 * A property can — if specified — be assigned up to multiple embedded vCards in addition to a normal value.
-* **A series of embedded vCards belong to the property that they directly follow**. They are separated from each other, the belonging property, and the following property/`END`-delimiter by means of CRLF.
+* **A series of embedded vCards belong to the property that they directly follow**. A CRLF is used to separate them from each other, the belonging property, and the subsequent property or `END`-delimiter.
 
-In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction, not being supported by most implementations. As of v3.0 `AGENT` property values have become [actual string values][v3Agent], and as of v4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.
+In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction, not being supported by most implementations. As of version 3.0 `AGENT` property values have become [actual string values][v3Agent], and as of version 4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.
 
 Implementations should also hesitate to produce vCards with non-`AGENT` properties sporting embedded vCards, especially multiple ones, as the feature barely can be said to be documented, interpretation being based on a single theoretical extension property example that contains numerous errors. Notably the formal grammar does not describe how embedded vCards are to be used outside the `AGENT` property, meaning implementations are unlikely to handle a single embedded vCard for anything but the `AGENT` property.
 
@@ -568,7 +568,7 @@ The folding procedure described by the specification (sec. 2.1.3) is cryptic and
 [As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).
 
 ### How do you actually fold/unfold?
-The folding technique description is almost directly copied from RFC 822, which provides insights to understand how folding is meant to work. Here is the v2.1 specification wording stripped from its example:
+The folding technique description is almost directly copied from RFC 822 which provides insights into how folding is meant to work. Here is the v2.1 specification wording stripped from its example:
 > wherever there may be linear white space (NOT simply LWSP-chars), a CRLF immediately followed by at least one LWSP-char may instead be inserted.
 >
 > The process of moving from this folded multiple-line representation of a property definition to its single line representation is called “unfolding”.
@@ -597,7 +597,7 @@ Inside structured fields, individual lexical tokens may be separated by any amou
 When the RFC recommends limiting folding to "higher-level syntactic breaks" it means that folds preferably should be inserted between lexical tokens, rather than inside them, such as is possible with `quoted-string` tokens.
 Any folding done inside tokens that are whitespace sensitive should also be done in such a way that the unfolding procedure will regenerate the original, non-folded token; inserting CRLF followed by a different or multiple `LWSP-char`s compared to the original is one sure way to mess this up.
 
-As for which cases there may be `LWSP-char`s but not `linear-white-space` as per the cryptic `wherever there may be linear-white-space (NOT simply LWSP-chars)` the answer is "none". The "NOT simply LWSP-chars" condition instead appears to be a leftover from RFC 733, which allowed each symbol (`fnatom`) of a field name to be separated by `LWSP-char`s but _not_ CRLFs and thus not `linear-white-space`. RFC 822 updated RFC 733 and simplified its rules, among others removing the support for `LWSP-char`s inside field names, the only construction where the "NOT simply LWSP-chars" condition mattered; the outdated folding description was overlooked though and slipped into RFC 822, later making its way into the vCard specification.
+As for which cases there may be `LWSP-char`s but not `linear-white-space` as per the cryptic `wherever there may be linear-white-space (NOT simply LWSP-chars)` the answer is "none". The "NOT simply LWSP-chars" condition instead appears to be a leftover from RFC 733, which allowed each symbol (`fnatom`) of a field name to be separated by `LWSP-char`s but _not_ CRLFs and thus not `linear-white-space`. RFC 822 updated RFC 733 and simplified its rules, among others removing the support for `LWSP-char`s inside field names, the only construction where the "NOT simply LWSP-chars" condition mattered; the outdated folding description was overlooked though, slipped into RFC 822, and later made its way into the vCard specification.
 
 Transferring our findings to v2.1 vCards, all in all these seem to be the folding rules:
 * **You fold by inserting a CRLF before a horizontal tab or space.**

@@ -113,20 +113,24 @@ The specification only mentions case sensitivity twice (sec. 2.1.2, 2.9):
 
 > All literal property names are valid as upper, lower, or mixed case.
 
-The immediate take-aways are that **property names are case insensitive** and that **the default case sensitivity of groups and values is unknown** — noteworthy, as later versions explicitly specifies groups as case insensitive. It is a non-issue that property values have no default case sensitivity specified as a reader generally has no reason to compare them, and when it has, the casing rules will be given by the property type. The lack of casing rules for groups means that **only groups with identical names can be considered equal** and **only groups with different names, casing aside, can be considered unequal** — anything in-between is unknown.
+The immediate take-aways are that **property names are case insensitive** and that **the default case sensitivity of groups and values is unknown** — noteworthy, as later versions explicitly specifies groups as case insensitive.
+It is not an issue that property values have no default case sensitivity specified as a reader generally has no reason to compare them, and when it has, the casing rules will be given by the property type.
+The lack of casing rules for groups means that **only groups with identical names can be considered equal** and **only groups with different names, casing aside, can be considered unequal** — anything in-between is unknown.
 
-The casing rules for parameters are less clear though: What parts of a parameter are case insensitive? The key, value, or both? There are no examples or formal grammar comments to clarify this and there are no other standalone mentions of "parameters", only parameter values and references to whole parameters such as "parameter substrings" (sec. 2.1.3), "parameter expression" (sec. 2.1.2), and phrases such as "by using the “CHARSET” property parameter" (sec. 2.1.6).
+As for the parameter casing rules it seems that both **parameter keys and values are case insensitive**. The expression "property parameters" is only used twice in the specification, the other being four lines earlier in the described form of a property (sec. 2.1.2):
+> PropertyName [‘;‘ PropertyParameters] ’:‘ PropertyValue
 
-The best interpretation seems to be that **parameter keys are case insensitive** and that **the standard parameter values _may_ be treated as case insensitive**:
-1) If only parameter values were case insensitive, the section 2.1.2 passage would have used the consistent term "parameter values" rather than "parameters". Parameter keys at least are hence included in "parameters" and thus case insensitive.
-2) The concrete terminology is that the "specification of [...] property parameters is case insensitive". A "property parameter specification" is only mentioned twice more in the specification, at the closing example of the section where "property parameter specification" is used interchangeably with "property parameter expression". Since "property parameter expressions are specified as either a name=value or a value string" (sec. 2.1.2), this indicates that parameter values indeed also are case insensitive.
-3) It is not insensible to treat both parameter keys and values as case insensitive:
-   * Most v2.1 vCard writers write uppercase parameters keys, but some _do_ output lowercase keys, and parameters _can_ unambiguously be identified despite casing differences.
-   * Of all the v2.1 parameters specified, the values for the `ENCODING`, `VALUE` and `TYPE` parameters are all predefined with no risk of ambiguity in the advert of mixed casing. As for the `LANGUAGE` and `CHARSET` parameters, values are specified as "consistent with RFC 1766" (sec. 2.1.7) and as "any character set registered with the Internet Assigned Numbers Authority (IANA)" (sec. 2.1.6). Coincidentally, [RFC 1766 language tags are case insensitive][langTagCasing] and [so are IANA charset identifiers][charsetCasing].
-4) The interpretation aligns with the later vCard specifications e.g. [RFC 2425, sec. 5.8.2][rfc2425], which states that:
-> Type names and **parameter names are case insensitive** (e.g., the type name "fn" is the same as "FN" and "Fn"). **Parameter values MAY be case sensitive or case insensitive**, depending on their definition.
+"PropertyParameters" matches the `paramlist` rule of the formal grammar (sec. 2.9) which encompasses both parameter keys and values, and it also aligns with the textual description of "property parameter expressions" given later in section 2.1.2:
+> **Property parameter expressions are delimited from the property name with a Semi-colon
+> character** (ASCII 59). A Semi-colon in a property parameter value must be escaped with a
+> Backslash character (ASCII 92). **The property parameter expressions are specified as
+> either a name=value or a value string.** The value string can be specified alone in those
+> cases where the value is unambiguous.
 
-For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification. Additionally **different casings of the same group name should not be used**, neither for the same nor a different group. A lenient reader should recognize and handle property and parameter identifiers no matter their casing, as presented above. If comparison of group identifiers becomes a necessity for a reader, case-insensitive comparison will yield consistent results no matter what version the vCard is converted to.
+For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification; this is what most writers do.
+Additionally **different casings of the same group name should not be used**, neither for the same nor a different group.
+
+A lenient reader should recognize and handle property and parameter identifiers no matter their casing, as presented above. If comparison of group identifiers becomes a necessity for a reader, case-insensitive comparison will yield consistent results no matter what version the vCard is converted to.
 
 ### Custom identifiers & values
 The specification specifies a number of predefined names for properties and parameters that one may use. It also allows custom groups, properties, and parameters to be declared, loosely defining their names as "strings" (sec. 2.1.4.2, 2.8.1). So which characters may these "strings" contain?
@@ -652,12 +656,6 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 Update folding section:
 * Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
 * Explain the purpose of folding: Aiding compatibility with short line length constrained systems.
-
-Update case sensitivity section:
-* A definition of "property parameters" is actually given, so there is no need for the longer analytical discussion.
-  >A property takes the following form:
-  >
-  > PropertyName [;‘ ‘ PropertyParameters] :’ ‘ PropertyValue
 
 ---------
 

@@ -653,6 +653,11 @@ Update folding section:
 * Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
 * Explain the purpose of folding: Aiding compatibility with short line length constrained systems.
 
+Update case sensitivity section:
+* A definition of "property parameters" is actually given, so there is no need for the longer analytical discussion.
+  >A property takes the following form:
+  > PropertyName [;‘ ‘ PropertyParameters] :’ ‘ PropertyValue
+
 ---------
 
 * The `ENCODING` and `CHARSET` parameters may be used on any property (sec. 2.1.5, 2.1.6); some combinations might not make sense though, such as declaring the charset of an image.

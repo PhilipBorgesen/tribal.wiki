@@ -656,6 +656,7 @@ Update folding section:
 Update case sensitivity section:
 * A definition of "property parameters" is actually given, so there is no need for the longer analytical discussion.
   >A property takes the following form:
+  >
   > PropertyName [;‘ ‘ PropertyParameters] :’ ‘ PropertyValue
 
 ---------
@@ -672,7 +673,7 @@ Section 2.1.6:
 * Default can be overridden at the transport level to e.g. UTF-8
   * This implies that UTF-8 certainly should be a valid `CHARSET` parameter value, despite Microsoft Outlook not supporting it!
 * Can be set on any property but may not make sense for all (character set of an image?)
-* Any character set registered with the Internet Assigned Numbers Authority (IANA) can be specified.
+* Any character set registered with the Internet Assigned Numbers Authority (IANA) can be specified *by the property parameter*.
   * https://www.iana.org/assignments/character-sets/character-sets.xhtml
   * Does not mean that any character set _should_ be used. Elaborate on the most commonly used character sets, historically, to suggest a sensible default set of encodings to support for reading (and writing).
   * Microsoft Outlook still not supports UTF-8 (verify!) and thus requires other charsets to be used when writing. Research which can be used while staying compatible with popular consumers such as Android, Gmail, Apple Contacts, etc. Note: Outlook uses Microsoft variations of the ISO-8859 encodings (e.g. windows-1250 instead of ISO-8859-1 and -15).
@@ -697,6 +698,12 @@ Produce a minimum set of character sets to support.
 * Reading: UTF-8, ISO-8859, all character sets used by Outlook (windows-12XX, ...). Crawl the web for other candidates.
 
 Other thoughts:
+* Supersets of ASCII are safe to specify as the default character set as well as for a single property.
+* The vCard format is specified in terms of ASCII code points. A non-superset of ASCII might not be possible to use while remaining compatible. Note that "any character set registered with IANA" strictly only is mentioned for the parameter override. The exemplified UTF-8 encoding is a superset. Alas:
+  * A default override should use ASCII code points to specify the structure (everything but the property values themselves).
+  * It is uncertain whether a character set mapping the ASCII characters to other values can be used, e.g. EBCDIC-based character sets. A vCard-looking text could be encoded in EBCDIC but a vCard-parsing library would have to specialize its implementation to each type of character set in order to know where the property values begin. Difficult. Multi-byte character sets are problematic for the same reasons.
+
+
 * In the following IANA registered charsets `09`, `0A`, `0D`, and `20` may/does not mean HTAB, LF, CR, SP. Care must therefore be taken when encoding them.
   * ISO-2022 based encodings (verify)
   * EBCDIC based encodings (HTAB and LF differs)

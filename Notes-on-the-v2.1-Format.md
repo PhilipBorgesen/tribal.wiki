@@ -127,10 +127,14 @@ As for the parameter casing rules it seems that both **parameter keys and values
 > either a name=value or a value string.** The value string can be specified alone in those
 > cases where the value is unambiguous.
 
-For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and predefined values in uppercase**, i.e. as they are presented in the specification; this is what most writers do.
-Additionally **different casings of the same group name should not be used**, neither for the same nor a different group.
+That both parameter keys and values are case insensitive is not insensible:
+* The parameter keys serve as identifiers just as the case insensitive property names do, and each predefined identifier can uniquely be distinguished from every other irrespective of their casing.
+* Of all the v2.1 parameters specified, the values for the `ENCODING`, `VALUE` and `TYPE` parameters are all predefined with no risk of ambiguity in the advert of mixed casing.
+As for the `LANGUAGE` and `CHARSET` parameters, values are specified as "consistent with RFC 1766" (sec. 2.1.7) and as "any character set registered with the Internet Assigned Numbers Authority (IANA)" (sec. 2.1.6). Coincidentally, [RFC 1766 language tags are case insensitive][langTagCasing] and [so are IANA charset identifiers][charsetCasing].
 
-A lenient reader should recognize and handle property and parameter identifiers no matter their casing, as presented above. If comparison of group identifiers becomes a necessity for a reader, case-insensitive comparison will yield consistent results no matter what version the vCard is converted to.
+For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and parameter values in their canonical form**, i.e. in uppercase for those declared by the vCard specification; this is what most writers do.
+Additionally **different casings of the same group name should not be used**, neither for the same nor a different group.
+A lenient reader should recognize and handle property and parameter identifiers no matter their casing. If comparison of group identifiers becomes a necessity for a reader, case-insensitive comparison will yield consistent results no matter what version the vCard is converted to.
 
 ### Custom identifiers & values
 The specification specifies a number of predefined names for properties and parameters that one may use. It also allows custom groups, properties, and parameters to be declared, loosely defining their names as "strings" (sec. 2.1.4.2, 2.8.1). So which characters may these "strings" contain?

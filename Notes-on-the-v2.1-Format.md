@@ -310,7 +310,7 @@ The specification defines the 7-bit encoding in the formal grammar (sec. 2.9) as
 ```
 7bit = <7bit us-ascii printable chars, excluding CR LF>
 ```
-In other words **7-bit values are restricted to contain only octets in the hexadecimal range `20`–`7E`**, bounds included, corresponding to the ASCII characters `a–z`, `A–Z`, `0–9`, `!"#$%&'()*+,-./:;<=>?@[\]^_``{|}~`, and space.
+In other words **7-bit values are restricted to contain only octets in the hexadecimal range `20`–`7E`**, bounds included, corresponding to the ASCII characters `a–z`, `A–Z`, `0–9`, ``!"#$%&'()*+,-./:;<=>?@[\]^_`{|}~``, and space.
 
 There are two important things to notice:
 1) While 7-bit values are limited to printable ASCII characters, **this does not mean that the character set also will be ASCII**. The [ISO/IEC 646][iso646] set of standards for example specify a multitude of 7-bit ASCII variants with certain code points representing other characters, while [UTF-7][rfc2152] encodes Unicode text using only ASCII characters.
@@ -337,7 +337,7 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 > adherence to any limits on line length or to the SMTP CRLF semantics,
 > while the bit-width tokens do require such adherence.**
 
-Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF ([RFC 2821, sec. 2.3.7][smtpLines]), it follows that **a 8-bit encoded value is any sequence of octets not containing CRLF**. This aligns with the vCard specification that similarly forbids CRLFs from being embedded directly into values (sec. 2.1.3).
+Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF ([RFC 2821, sec. 2.3.7][smtpLines]), it follows that **a 8-bit encoded value is any sequence of octets not containing CRLF**, i.e. octet sequence `0D` `0A`. This aligns with the vCard specification that similarly forbids CRLFs from being embedded directly into values (sec. 2.1.3).
 
 As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded values in the context of mail transport (specifically SMTP) where the maximum line length is 1000 octets (RFC 1521, sec. 5, clarified by RFC 1426, sec. 4). In the context of a vCard transmitted outside of email it is unclear whether 8-bit values have to adhere to any line limits, although the lack of a `7bit` line limit speaks in favor of none.
 
@@ -426,7 +426,7 @@ base64 = <MIME RFC 1521 base64 text>
 Consulting [RFC 1521, section 5.2][base64] one finds a reasonable, clear specification of base64, which readers are referred to. For readers already familiar with base64 from either [RFC 4648][rfc4648] or its predecessor [RFC 3548][rfc3548], the key points and differences are:
 * **Lines are limited to 76 characters, delimited by CRLF.**
 * **Illegal characters are to be ignored when decoding base64 data.**
-* The base64 alphabet is made up by `A-Z`, `a-z`, `0-9`, `+`, and `/`, in that order.
+* The base64 alphabet is made up by ASCII characters `A-Z`, `a-z`, `0-9`, `+`, and `/`, in that order.
 * `=` is used for padding; `=`s that occur illegally are to be ignored.
 * [Formatted line breaks in text must be converted to CRLF before encoding](#formatted-value-newline-crlf).
 
@@ -506,7 +506,7 @@ In the end it is not clear exactly which properties beyond `LOGO`, `PHOTO`, and 
 For compatibility a writer should **only use the `VALUE` parameter on multimedia properties**, although inlining these may be a more robust solution, ensuring they are available when a network connection is not. 
 
 ### Formatted value newline: CRLF
-Inline text-based **property values represent formatted newlines as CRLF** sequences. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#selecting-an-encoding)** (sec. 2.1.3).
+Inline text-based **property values represent formatted newlines as CRLF** sequences, i.e. octets `0D` `0A`. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#selecting-an-encoding)** (sec. 2.1.3).
 
 Unfortunately the specification stops here, leaving out any guidance on how vCard producers and consumers are to convert input to and from this CRLF representation, the main issue being [the existence of competing newline conventions][newlines]. CRLF and LF are both popular line break representations, and so has CR been, meaning that the plain text occurrence of any three of these are unlikely to mean anything else. **The reasonably default for a vCard producer should thus be to treat all of CRLF, LF, and CR as formatted newlines**, converting the latter two and leaving CRLFs as is.
 

@@ -284,7 +284,8 @@ When parsing vCard parameters and determining the parameter key from a standalon
 
 ## Encoding
 ### Default encoding: ASCII
-v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9). The encoding of inline property values may be changed to extended ASCII (8-bit), quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding at the transport level e.g. through MIME headers (sec. 2.1.5).
+v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9).
+The encoding of inline property values may be changed to full 8-bit, quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding at the transport level e.g. through MIME headers (sec. 2.1.5).
 
 Since the default encoding cannot be recorded inside vCards, **writers should stick to 7-bit as the default encoding** and override it explicitly on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards without explicit overrides**, recognizing implicit overrides from the presence of 8-bit octets and assigning meaning to them according to specified `CHARSET` parameters, property type, and best guesses.
 

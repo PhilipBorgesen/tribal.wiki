@@ -749,7 +749,7 @@ addressparts = 0*6(strnosemi “;”) strnosemi
              ; PO Box, Extended Address, Street, Locality, Region, Postal
              ; Code, Country Name
 ```
-But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data, which it appears the `AGENT` property exemplifies (only two fields are set). It is probably better to always write all fields and then leave some of them empty.
+But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data, which it appears the `AGENT` property exemplifies (only two fields are set). The `ADR` and `ORG` properties also enumerate their fields starting from the left, further indicating that these fields are considered before any latter. It is probably better to always write all fields and then leave some of them empty.
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)

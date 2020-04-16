@@ -284,6 +284,7 @@ When parsing vCard parameters and determining the parameter key from a standalon
 
 ## Encoding
 ### Default encoding: ASCII
+
 v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9).
 The encoding of inline property values may be changed to full 8-bit, quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding at the transport level e.g. through MIME headers (sec. 2.1.5).
 
@@ -339,7 +340,7 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 
 Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF ([RFC 2821, sec. 2.3.7][smtpLines]), it follows that **a 8-bit encoded value is any sequence of octets not containing CRLF**, i.e. octet sequence `0D` `0A`. This aligns with the vCard specification that similarly forbids CRLFs from being embedded directly into values (sec. 2.1.3).
 
-As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded values in the context of mail transport (specifically SMTP) where the maximum line length is 1000 octets (RFC 1521, sec. 5, clarified by RFC 1426, sec. 4). In the context of a vCard transmitted outside of email it is unclear whether 8-bit values have to adhere to any line limits, although the lack of a `7bit` line limit speaks in favor of none.
+As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded values in the context of mail transport (specifically SMTP) where the maximum line length is 1000 octets (RFC 1521, sec. 5, clarified by RFC 1426, sec. 4). In the context of a vCard transmitted outside of email it is unclear whether 8-bit values have to adhere to any line limits, although the lack of a line limit for the `7bit` literal (sec. 2.9) speaks in favor of none.
 
 The vCard specification itself states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) but only explicitly specifies a 75 characters limit for quoted-printable encoded values (sec. 2.1.3). As a result the only guideline we can derive is that a line length of no more than 75 characters should allow data to be consumed by even the most line length constrained implementations.
 
@@ -468,7 +469,7 @@ When it comes to encoding binary data, choosing an encoding boils down to many o
 In summary, writers should generally:
 
 * **Select the `7BIT` encoding for text containing only printable ASCII code points.**
-* **Select the `8BIT` encoding for text incompatible with `7BIT` yet void of CRLFs.**
+* **Select the `8BIT` encoding for text incompatible with `7BIT` yet void of `0D` `0A` octet sequences.**
 * **Select the `QUOTED-PRINTABLE` encoding for text containing formatted line breaks.**
 * **Select the `BASE64` encoding for binary data.**
 

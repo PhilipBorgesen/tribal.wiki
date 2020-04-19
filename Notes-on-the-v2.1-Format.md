@@ -284,13 +284,22 @@ When parsing vCard parameters and determining the parameter key from a standalon
 
 ## Encoding
 ### Default encoding: ASCII
+v2.1 vCards are by default encoded as clear-text ASCII ([7-bit](#analysis-of-the-7-bit-encoding)) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9).
+By setting the `ENCODING` parameter accordingly the encoding of inline property values may be changed to either full [8-bit](#analysis-of-the-8-bit-encoding), [quoted-printable](#analysis-of-the-quoted-printable-encoding), or [base64](#analysis-of-the-base64-encoding) as defined by the vCard specification.
 
-v2.1 vCards are by default encoded as clear-text ASCII (7-bit) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9).
-The encoding of inline property values may be changed to full 8-bit, quoted-printable, or base64, as defined by [RFC 1521][encodings], either by setting the `ENCODING` parameter of individual properties or changing the default vCard encoding at the transport level e.g. through MIME headers (sec. 2.1.5).
+**vCards may also be expressed, labelled and exchanged using other encodings than the default 7-bit encoding** (sec. 2.1.5):
+> Some transports (e.g., MIME based electronic mail) may also provide an encoding property at
+> the transport wrapper level. This property can be used in these cases for transporting **a vCard
+> data stream that has been defined using a default encoding other than 7-bit** (e.g., 8-bit).
 
-Since the default encoding cannot be recorded inside vCards, **writers should stick to 7-bit as the default encoding** and override it explicitly on a property basis. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards without explicit overrides**, recognizing implicit overrides from the presence of 8-bit octets and assigning meaning to them according to specified `CHARSET` parameters, property type, and best guesses.
+Note that this changes the encoding of the *entire* vCard, not just the property values.
+In MIME based email for example a `Content-Transfer-Encoding` property of `base64` means that a message part identified as a vCard must be base64 decoded in its whole before it can be parsed as a vCard.
+Similar applies to the `quoted-printable` transport encoding.
 
-While not mentioned by the textual description, according to the formal grammar (sec. 2.9) **the encoding of property values may also explicitly be specified as 7-bit**, meaning a transport-level encoding overwrite can be reverted for an individual property value:
+While a 8-bit transport level encoding property theoretically makes all `ENCODING=8BIT` parameter declarations superfluous, such transport level specification should not be depended upon for correct parsing. With no way to record the default override inside a vCard data stream the information is simply at risk of becoming lost.
+Instead **writers should stick to 7-bit as the default encoding and override it explicitly on a property basis**. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards without explicit overrides**, recognizing implicit overrides from the presence of 8-bit octets and assigning meaning to them according to specified `CHARSET` parameters, property type, and best guesses.
+
+While not mentioned by the textual description, according to the formal grammar (sec. 2.9) **the encoding of property values may also explicitly be specified as 7-bit**, meaning a transport level encoding overwrite can be reverted for an individual property value:
 ```
 pencodingval = “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64” / “X-” word
 ```

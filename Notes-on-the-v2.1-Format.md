@@ -31,7 +31,8 @@ The specification itself has several weak points, incl. inconsistencies and what
    1. [Default language: American English](#default-language-american-english)
    2. [May all property values be stored externally?](#may-all-property-values-be-stored-externally)
    3. [Formatted value newline: CRLF](#formatted-value-newline-crlf)
-   4. [Nested vCards](#nested-vcards)
+   4. [Compound values](#compound-values)
+   5. [Nested vCards](#nested-vcards)
 7. [Folding](#folding)
    1. [Lines are delimited, not terminated](#lines-are-delimited-not-terminated)
    2. [How do you actually fold/unfold?](#how-do-you-actually-foldunfold)
@@ -528,6 +529,46 @@ The best recommendation to deal with competing newline representations is to avo
 
 In the end, how to transform data with mixed newline sequences will heavily depend on how the data is to be used, and as such there cannot be a single best approach; it will always depend on the individual application in question. The only general recommendation thus remains to avoid creating text property values with isolated LF or CR characters. As a bonus this will allow lossless round-trips to vCards of later versions which [forbid non-printable ASCII characters in text][noV3CTLs].
 
+### Compound values
+Some properties hold so-called compound values that further are structured into components. Compound value components are delimited by a semicolon (`;`) and **any semicolon that appears within a component _must_ be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
+These escape sequences are only specified for compound values and so **semicolons appearing within normal, non-compound values are neither to be escaped or unescaped**.
+vCard readers and writers must thus keep track of which properties they work on to function correctly.
+
+--------
+
+Work in progress notes.
+
+* The specification details three standard properties using them: `N`, `ADR`, `ORG`. Components may be left out, see formal grammar. Discuss which ones that is, give writer recommendations.
+* Discuss formal grammar of `strnosemi`.
+
+----
+
+The compound values allow some of the components to be missing, e.g.:
+```
+addressparts = 0*6(strnosemi “;”) strnosemi
+             ; PO Box, Extended Address, Street, Locality, Region, Postal
+             ; Code, Country Name
+```
+But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data, which it appears the `AGENT` property exemplifies (only two fields are set). The `ADR` and `ORG` properties also enumerate their fields starting from the left, further indicating that these fields are considered before any latter. It is probably better to always write all fields and then leave some of them empty.
+
+----
+
+The formal grammar defines each component as:
+```
+strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
+          ; To include a semicolon in this string, it must be escaped
+          ; with a “\” character.
+nonsemi   = <any non-control ASCII except “;”>
+```
+* What the heck does `“\” CRLF` mean?
+  * Is is an escaped newline, to allow newlines in compound values? For this to be the case, quoted-printable must be determined to be disallowed for compound values, which there seems to be no evidence for.
+  * RFC 822 defines a quoted CRLF, which when unfolded is replaced with just the CRLF, removing the `\` and LWSP-char.
+  * Later vCard versions specify `\n` as the way to include newlines in values, could this be the inspiration?
+* The formal grammar does not allow the encoding to be 8-bit since only ASCII characters are allowed.
+* Quoted-printable _may possibly_ be used since its encoded values only consist of permitted ASCII characters. Quoted-printable compound fields will also decode the same no matter whether the entire compound value is decoded together or each field is decoded in isolation. 
+* Facing a single base64 value it is uncertain whether it is a single field or the entire compound value that has been encoded, although according to section 2.1.3, a compound value is made up of components, meaning the entire set of fields would have been encoded together if correct. Lenient decoding would first check for several isolated components encoded as base64 rather than decoding everything straight away and thus discarding the field delimiters. Base64 are generally described and exemplified to be used for binary data.
+* It is uncertain at least whether the `VALUE` parameter works with compound values. The formal grammar does not allow a single URL to specify an external location for the compound value, and it probably does not make sense to have each field located in at its own location. `VALUE` parameters are thus realistically unsupported for compound values.
+
 ### Nested vCards
 A property may have an entire vCard embedded as its value (sec. 2.1.4.1):
 > The vCard data stream can consist of multiple vCard objects. The vCard data stream can, sequentially, contain one or more vCard objects., In addition, **the vCard data stream can contain a property whose value is a nested vCard. In both of these cases, each vCard object will be delimited by the vCard Delimiters.** The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.
@@ -730,36 +771,6 @@ TODO: Categorize all IANA registered encodings, then describe how to encode each
 * Multi-byte encodings
 * EBCDIC based encodings
 * Other
-
-## Compound Values
-Section 2.1.3:
-* Values may consist of multiple fields (component) delimited by `;`. Such multi-field values are called compound values.
-  * A `;` inside a field _must_ be escaped with a `\`
-  * `;`s in normal values are not escaped with `\`
-
-The formal grammar defines each component as:
-```
-strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
-          ; To include a semicolon in this string, it must be escaped
-          ; with a “\” character.
-nonsemi   = <any non-control ASCII except “;”>
-```
-* What the heck does `“\” CRLF` mean?
-  * Is is an escaped newline, to allow newlines in compound values? For this to be the case, quoted-printable must be determined to be disallowed for compound values, which there seems to be no evidence for.
-  * RFC 822 defines a quoted CRLF, which when unfolded is replaced with just the CRLF, removing the `\` and LWSP-char.
-  * Later vCard versions specify `\n` as the way to include newlines in values, could this be the inspiration?
-* The formal grammar does not allow the encoding to be 8-bit since only ASCII characters are allowed.
-* Quoted-printable _may possibly_ be used since its encoded values only consist of permitted ASCII characters. Quoted-printable compound fields will also decode the same no matter whether the entire compound value is decoded together or each field is decoded in isolation.
-* Facing a single base64 value it is uncertain whether it is a single field or the entire compound value that has been encoded, although according to section 2.1.3, a compound value is made up of components, meaning the entire set of fields would have been encoded together if correct. Lenient decoding would first check for several isolated components encoded as base64 rather than decoding everything straight away and thus discarding the field delimiters. Base64 are generally described and exemplified to be used for binary data.
-* It is uncertain at least whether the `VALUE` parameter works with compound values. The formal grammar does not allow a single URL to specify an external location for the compound value, and it probably does not make sense to have each field located in at its own location. `VALUE` parameters are thus realistically unsupported for compound values.
-
-The compound values allow some of the components to be missing, e.g.:
-```
-addressparts = 0*6(strnosemi “;”) strnosemi
-             ; PO Box, Extended Address, Street, Locality, Region, Postal
-             ; Code, Country Name
-```
-But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data, which it appears the `AGENT` property exemplifies (only two fields are set). The `ADR` and `ORG` properties also enumerate their fields starting from the left, further indicating that these fields are considered before any latter. It is probably better to always write all fields and then leave some of them empty.
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)

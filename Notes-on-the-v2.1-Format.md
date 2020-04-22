@@ -36,13 +36,14 @@ The specification itself has several weak points, incl. inconsistencies and what
    6. [Compound value encoding considerations](#compound-value-encoding-considerations)
    7. [Nested vCards](#nested-vcards)
 7. [Folding](#folding)
-   1. [Lines are delimited, not terminated](#lines-are-delimited-not-terminated)
-   2. [How do you actually fold/unfold?](#how-do-you-actually-foldunfold)
-   3. [Can delimiters be folded?](#can-delimiters-be-folded)
-   4. [Can property names be folded?](#can-property-names-be-folded)
-   5. [Can quoted-printable encoded values be folded?](#can-quoted-printable-encoded-values-be-folded)
-   6. [When should a property be folded?](#when-should-a-property-be-folded)
-   7. [I want to fold, but there is no whitespace...](#i-want-to-fold-but-there-is-no-whitespace)
+   1. [What is the purpose of folding?](#what-is-the-purpose-of-folding)
+   2. [Lines are delimited, not terminated](#lines-are-delimited-not-terminated)
+   3. [How do you actually fold/unfold?](#how-do-you-actually-foldunfold)
+   4. [Can delimiters be folded?](#can-delimiters-be-folded)
+   5. [Can property names be folded?](#can-property-names-be-folded)
+   6. [Can quoted-printable encoded values be folded?](#can-quoted-printable-encoded-values-be-folded)
+   7. [When should a property be folded?](#when-should-a-property-be-folded)
+   8. [I want to fold, but there is no whitespace...](#i-want-to-fold-but-there-is-no-whitespace)
 
 ## Identification
 ### File extension and media type
@@ -645,6 +646,14 @@ Implementations should also hesitate to produce vCards with non-`AGENT` properti
 ## Folding
 The folding procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:
 
+### What is the purpose of folding?
+The purpose of folding appears to be in aiding compatibility with short line length constrained systems. The specification is not explicit about this but hints it by stating that the vCard encoding "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) of which folding is the primary vCard feature able to affect line length.
+
+vCards are designed for interoperability with MIME based email for which both recommended and maximum line length limits have been specified. RFC 822 recommends lines no longer than 72 characters (RFC 822, sec. 3.4.8) in consideration of compatibility with [legacy display systems](https://en.wikipedia.org/wiki/Teleprinter) incapable of handling more characters per line nor performing automatic line wrapping.
+Still today folding can be beneficial for human readability, splitting otherwise long content lines across multiple lines while providing indention as a visual aid to discern the value of one property from the next.
+
+TODO: SMTP servers and other line-oriented parsers with a fixed line buffer of limited size.
+
 ### Lines are delimited, not terminated
 [As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).
 
@@ -714,7 +723,7 @@ No: [Quoted-printable encoded values use soft line breaks for splitting data acr
 ### When should a property be folded?
 The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting as its quoted-printable format is [defined by RFC 1521][qp], which allows quoted-printable lines to be one character longer. Its base64 encodings are also defined [in terms of RFC 1521][base64], which requires each line to be "of no more than 76 characters each".
 
-Later specifications recommend what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values and consequently can be considered a safe length for consumption by short line length constrained systems. It should also be noted that the specification's quoted-printable example in section 2.6.1 seemingly shows that **the group, name, and parameters of a property are included in the line count of that property's first value line.** This makes sense since its the physical line length that matters to short line length constrained systems, not the length of line segments belonging to the value.
+Later specifications recommend what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values and consequently can be considered a safe length for consumption by [short line length constrained systems](#what-is-the-purpose-of-folding). It should also be noted that the specification's quoted-printable example in section 2.6.1 seemingly shows that **the group, name, and parameters of a property are included in the line count of that property's first value line.** This makes sense since its the physical line length that matters to short line length constrained systems, not the length of line segments belonging to the value.
 
 If you are to embed the vCard into other protocols, [notably mail][mailLimits], there might be other line limitations.
 
@@ -732,7 +741,6 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 
 Update folding section:
 * Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
-* Explain the purpose of folding: Aiding compatibility with short line length constrained systems.
 * [A fold should not be introduced after a backslash in a compound value](#compound-value-encoding-considerations) (also added link to folding section from compound value section)
 
 ---------

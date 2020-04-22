@@ -530,9 +530,10 @@ The best recommendation to deal with competing newline representations is to avo
 In the end, how to transform data with mixed newline sequences will heavily depend on how the data is to be used, and as such there cannot be a single best approach; it will always depend on the individual application in question. The only general recommendation thus remains to avoid creating text property values with isolated LF or CR characters. As a bonus this will allow lossless round-trips to vCards of later versions which [forbid non-printable ASCII characters in text][noV3CTLs].
 
 ### Compound values
-Some properties hold so-called compound values that further are structured into components. Compound value components are delimited by a semicolon (`;`) and **any semicolon that appears within a component _must_ be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
-These escape sequences are only specified for compound values and so **semicolons appearing within normal, non-compound values are neither to be escaped or unescaped**.
-vCard readers and writers must thus keep track of which properties they work on to function correctly.
+Some properties hold so-called compound values that further are structured into components. Compound value components are delimited by a semicolon (`;`) and **any semicolon that appears within a component must be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
+These escape sequences are only specified for compound values and so **semicolons within normal, non-compound values must neither be escaped nor unescaped**.
+
+As there is no way to escape a backslash, **no component may end with a `\` unless it is the last of its compound value**. If another component would follow, an unintentional escape sequence would form at which point the compound value becomes corrupted.
 
 --------
 

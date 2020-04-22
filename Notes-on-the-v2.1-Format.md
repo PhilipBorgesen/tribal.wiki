@@ -31,8 +31,10 @@ The specification itself has several weak points, incl. inconsistencies and what
    1. [Default language: American English](#default-language-american-english)
    2. [May all property values be stored externally?](#may-all-property-values-be-stored-externally)
    3. [Formatted value newline: CRLF](#formatted-value-newline-crlf)
-   4. [Compound values](#compound-values)
-   5. [Nested vCards](#nested-vcards)
+   4. [Separation of compound value components](#separation-of-compound-value-components)
+   5. [Exclusion of compound value components](#exclusion-of-compound-value-components)
+   6. [Compound value encoding considerations](#compound-value-encoding-considerations)
+   7. [Nested vCards](#nested-vcards)
 7. [Folding](#folding)
    1. [Lines are delimited, not terminated](#lines-are-delimited-not-terminated)
    2. [How do you actually fold/unfold?](#how-do-you-actually-foldunfold)
@@ -529,13 +531,14 @@ The best recommendation to deal with competing newline representations is to avo
 
 In the end, how to transform data with mixed newline sequences will heavily depend on how the data is to be used, and as such there cannot be a single best approach; it will always depend on the individual application in question. The only general recommendation thus remains to avoid creating text property values with isolated LF or CR characters. As a bonus this will allow lossless round-trips to vCards of later versions which [forbid non-printable ASCII characters in text][noV3CTLs].
 
-### Compound values
+### Separation of compound value components
 Some properties hold so-called compound values that further are structured into components. Compound value components are delimited by a semicolon (`;`) and **any semicolon that appears within a component must be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
 These escape sequences are only specified for compound values and so **semicolons within normal, non-compound values must neither be escaped nor unescaped**.
 
 As there is no way to escape a backslash, **no component may end with a `\` unless it is the last of its compound value**. If another component would follow, an unintentional escape sequence would form at which point the compound value becomes corrupted.
 
-`N`, `ADR`, and `ORG` are the only standard properties that use compound values in the specification, and for each of them only a single component is mandatory. The formal grammar of the `N` compound value for example supports up to five positional components but only requires one (sec. 2.9):
+### Exclusion of compound value components
+`N`, `ADR`, and `ORG` are the only standard properties that use compound values in the specification, and for each of them only a single component is mandatory. The formal grammar of the `N` compound value for example supports up to five positional components but only requires one to be specified (sec. 2.9):
 ```
 nameparts = 0*4(strnosemi “;”) strnosemi
           ; Family, Given, Middle, Prefix, Suffix.
@@ -558,26 +561,31 @@ END:VCARD
 
 Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value components are positional and so by leaving out the postbox (and extended address) of the `ADR` properties all given address values have effectively been assigned to incorrect, lower-positioned components.
 
-To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving any unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations that are unaware that latter components may be excluded.
+To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations that are unaware that latter components may be excluded.
 
---------
-
-TODO: Summary of all reader/writer recommendations in regards to compound values.
-
-Work in progress notes.
-
-The formal grammar defines each component as:
+### Compound value encoding considerations
+While the textual description of compound values seemingly makes for a straight-forward implementation, some non-obvious encoding complications exist.
+First of the formal grammar (sec. 2.9) definition of a component, `strnosemi`, contains a completely undocumented `“\” CRLF` production whose meaning one can only guess at:
 ```
 strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
           ; To include a semicolon in this string, it must be escaped
           ; with a “\” character.
 nonsemi   = <any non-control ASCII except “;”>
 ```
-* What the heck does `“\” CRLF` mean?
-  * Is is an escaped newline, to allow newlines in compound values? For this to be the case, quoted-printable must be determined to be disallowed for compound values, which there seems to be no evidence for.
-  * RFC 822 defines a quoted CRLF, which when unfolded is replaced with just the CRLF, removing the `\` and LWSP-char.
-  * Later vCard versions specify `\n` as the way to include newlines in values, could this be the inspiration?
-* The formal grammar does not allow the encoding to be 8-bit since only ASCII characters are allowed.
+A best guess is that it is a remainder from a previous draft based on RFC 822, which allows a CRLF to be escaped by prefixing it with a backslash (RFC 822, sec. 3.4.1). This interpretation also aligns with later vCard versions which drop alternate encodings in favor of denoting formatted line breaks with the escape sequence `\n`.
+With no documentation however **a writer should not produce `“\” CRLF` sequences within a component, neither as a formatted line break nor as the result of a fold.**
+Readers should meanwhile be safe to ignore its existence as
+1) there is no evidence of the grammar production ever having been used in a vCard.
+2) there appears to be no reasonable interpretation of the sequence beyond use as an escaped formatted line break.
+3) formatted line breaks are rare within the type of data encoded by the `N`, `ADR`, and `ORG` properties.
+4) nothing indicates that quoted-printable encoding cannot be used; this makes it unlikely that any writer would attempt including formatted line breaks through use of an obscure, undocumented `“\” CRLF` production hidden in the formal grammar instead of using quoted-printable.
+
+A second complication revealed by the formal grammar is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters. While writers should stick to the formal grammar and instead [use the quoted-printable encoding](#selecting-an-encoding), for robustness sake **lenient readers should accept 8-bit encoded compound values anyway**.
+
+--------
+
+Work in progress notes.
+
 * Quoted-printable _may possibly_ be used since its encoded values only consist of permitted ASCII characters. Quoted-printable compound fields will also decode the same no matter whether the entire compound value is decoded together or each field is decoded in isolation. 
 * Facing a single base64 value it is uncertain whether it is a single field or the entire compound value that has been encoded, although according to section 2.1.3, a compound value is made up of components, meaning the entire set of fields would have been encoded together if correct. Lenient decoding would first check for several isolated components encoded as base64 rather than decoding everything straight away and thus discarding the field delimiters. Base64 are generally described and exemplified to be used for binary data.
 * It is uncertain at least whether the `VALUE` parameter works with compound values. The formal grammar does not allow a single URL to specify an external location for the compound value, and it probably does not make sense to have each field located in at its own location. `VALUE` parameters are thus realistically unsupported for compound values.
@@ -725,6 +733,7 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 Update folding section:
 * Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
 * Explain the purpose of folding: Aiding compatibility with short line length constrained systems.
+* [A fold should not be introduced after a backslash in a compound value](#compound-value-encoding-considerations) (also added link to folding section from compound value section)
 
 ---------
 

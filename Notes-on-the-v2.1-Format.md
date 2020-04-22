@@ -644,15 +644,15 @@ In practice a reader is unlikely to encounter a property sporting any embedded v
 Implementations should also hesitate to produce vCards with non-`AGENT` properties sporting embedded vCards, especially multiple ones, as the feature barely can be said to be documented, interpretation being based on a single theoretical extension property example that contains numerous errors. Notably the formal grammar does not describe how embedded vCards are to be used outside the `AGENT` property, meaning implementations are unlikely to handle a single embedded vCard for anything but the `AGENT` property.
 
 ## Folding
-The folding procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:
+The [folding][foldIntro] procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:
 
 ### What is the purpose of folding?
-The purpose of folding appears to be in aiding compatibility with short line length constrained systems. The specification is not explicit about this but hints it by stating that the vCard encoding "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) of which folding is the primary vCard feature able to affect line length.
+The purpose of folding appears to be in aiding compatibility with short line length constrained systems. The specification is not explicit about this but hints it by stating that the vCard encoding "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1).
+Meanwhile folding originates from RFC 822 in which it serves such purpose, namely to enable viewing on legacy display systems ([RFC 822, sec. 3.4.8][mailLineLimit]). The line length limits imposed on base64 and quoted-printable encoded vCard property values are inherited from RFC 1521 which imposes them for similar reasons (see [RFC 1521, appendix B, guideline 4][rfc1521appB]).
 
-vCards are designed for interoperability with MIME based email for which both recommended and maximum line length limits have been specified. RFC 822 recommends lines no longer than 72 characters (RFC 822, sec. 3.4.8) in consideration of compatibility with [legacy display systems](https://en.wikipedia.org/wiki/Teleprinter) incapable of handling more characters per line nor performing automatic line wrapping.
-Still today folding can be beneficial for human readability, splitting otherwise long content lines across multiple lines while providing indention as a visual aid to discern the value of one property from the next.
+In addition to presentation constraints, in some systems line lengths are constrained by the fixed size of line buffers. vCards were designed to be embedded directly into MIME based email and thus be transported via the SMTP protocol. The SMTP protocol restricts text lines to 1000 octets and thus some implementations allocate buffers no larger than that. As a consequence in such contexts vCards had to support a means of standardized wrapping to be sent as is.
 
-TODO: SMTP servers and other line-oriented parsers with a fixed line buffer of limited size.
+Today folding can still be beneficial for human readability. Splitting otherwise long content lines across multiple lines provides indention that serves as a visual aid in discerning properties from each other; most text editors do not provide such indention when performing automatic line wrapping. And as sad as it may be, brittle systems that rely on fixed size line buffers still exist, meaning compatibility could come down to whether folding has been performed or not.
 
 ### Lines are delimited, not terminated
 [As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).
@@ -835,6 +835,8 @@ TODO: Categorize all IANA registered encodings, then describe how to encode each
 [v3Agent]:       https://tools.ietf.org/html/rfc2426#section-3.5.4
 [v4Removed]:     https://tools.ietf.org/html/rfc6350#appendix-A.2
 [foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards
+[mailLineLimit]: https://tools.ietf.org/html/rfc822#section-3.4.8
+[rfc1521appB]:   https://tools.ietf.org/html/rfc1521#page-63
 [rfcFolding]:    https://tools.ietf.org/html/rfc822#section-3.1.1
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
 [mailLimits]:    https://tools.ietf.org/html/rfc5321#section-4.5.3.1.6

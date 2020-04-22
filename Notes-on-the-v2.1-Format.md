@@ -535,24 +535,36 @@ These escape sequences are only specified for compound values and so **semicolon
 
 As there is no way to escape a backslash, **no component may end with a `\` unless it is the last of its compound value**. If another component would follow, an unintentional escape sequence would form at which point the compound value becomes corrupted.
 
+`N`, `ADR`, and `ORG` are the only standard properties that use compound values in the specification, and for each of them only a single component is mandatory. The formal grammar of the `N` compound value for example supports up to five positional components but only requires one (sec. 2.9):
+```
+nameparts = 0*4(strnosemi “;”) strnosemi
+          ; Family, Given, Middle, Prefix, Suffix.
+          ; Example:Public;John;Q.;Reverend Dr.;III, Esq.
+```
+No textual description explains how this is supposed to work but examples show that **an unused component may be assigned the empty value or excluded entirely if followed by no more components**.
+The prior is exemplified by section 2.3.1 and even better by 2.3.1.1 which shows an `ADR` property with the extended address, street, and country components all left blank:
+```
+ADR;DOM;WORK;HOME;POSTAL:P.O. Box 101;;;Any Town;CA;91921-1234;
+```
+The exclusion of components is meanwhile demonstrated by sections 2.2.2 and 2.5.4, the latter showing a [nested vCard](#nested-vcards) with a `N` property that only specifies the first two components:
+```
+BEGIN:VCARD
+VERSION:2.1
+N:Friday;Fred
+TEL;WORK;VOICE:+1-213-555-1234
+TEL;WORK;FAX:+1-213-555-5678
+END:VCARD
+```
+
+Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value components are positional and so by leaving out the postbox (and extended address) of the `ADR` properties all given address values have effectively been assigned to incorrect, lower-positioned components.
+
+To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving any unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations that are unaware that latter components may be excluded.
+
 --------
 
+TODO: Summary of all reader/writer recommendations in regards to compound values.
+
 Work in progress notes.
-
-* The specification details three standard properties using them: `N`, `ADR`, `ORG`. Components may be left out, see formal grammar. Discuss which ones that is, give writer recommendations.
-* Discuss formal grammar of `strnosemi`.
-
-----
-
-The compound values allow some of the components to be missing, e.g.:
-```
-addressparts = 0*6(strnosemi “;”) strnosemi
-             ; PO Box, Extended Address, Street, Locality, Region, Postal
-             ; Code, Country Name
-```
-But which fields are missing if fewer than six are written? Seems like the latter since those contains the least relevant data, which it appears the `AGENT` property exemplifies (only two fields are set). The `ADR` and `ORG` properties also enumerate their fields starting from the left, further indicating that these fields are considered before any latter. It is probably better to always write all fields and then leave some of them empty.
-
-----
 
 The formal grammar defines each component as:
 ```
@@ -802,6 +814,7 @@ TODO: Categorize all IANA registered encodings, then describe how to encode each
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
 [rfc4648]:       https://tools.ietf.org/html/rfc4648
 [rfc3548]:       https://tools.ietf.org/html/rfc3548
+[outOfBounds]:   https://en.wikipedia.org/wiki/Bounds_checking#Index_checking
 [v3Agent]:       https://tools.ietf.org/html/rfc2426#section-3.5.4
 [v4Removed]:     https://tools.ietf.org/html/rfc6350#appendix-A.2
 [foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards

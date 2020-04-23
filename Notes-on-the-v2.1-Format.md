@@ -750,6 +750,9 @@ Update folding section:
   * `CHARSET` also makes sense for all text-based values, since the default charset may be changed.
   * Discourage use on VERSION properties and VCARD delimiters (which aren't properties).
 
+* Alternative interpretation of base64: No folding is performed, just line breaks. The end of the property occurs after two line breaks.
+* Note: Most implementations represent quoted-printable formatted line breaks as `=0D=0A` followed by no soft line break.
+
 ## Character Set
 Section 2.1.6:
 * The default character set is ASCII.

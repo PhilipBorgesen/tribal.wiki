@@ -580,7 +580,7 @@ Readers should meanwhile be safe to ignore its existence as
 1) there is no evidence of the grammar production ever having been used in a vCard.
 2) there appears to be no reasonable interpretation of the sequence beyond use as an escaped formatted line break.
 3) formatted line breaks are rare within the type of data encoded by the `N`, `ADR`, and `ORG` properties.
-4) nothing indicates that quoted-printable encoding cannot be used; this makes it unlikely that any writer would attempt including formatted line breaks through use of an obscure, undocumented `“\” CRLF` production hidden in the formal grammar instead of using quoted-printable.
+4) nothing indicates that quoted-printable encoding cannot be used; it is unlikely that any writer would attempt to include formatted line breaks through use of an obscure, undocumented `“\” CRLF` production when such a well-documented, widely adopted alternative exists.
 
 A second complication revealed by the formal grammar is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters. While writers should stick to the formal grammar and instead [use the quoted-printable encoding](#selecting-an-encoding), for robustness sake **lenient readers should accept 8-bit encoded compound values anyway**.
 

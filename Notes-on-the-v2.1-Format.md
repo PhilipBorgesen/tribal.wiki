@@ -31,7 +31,7 @@ The specification itself has several weak points, incl. inconsistencies and what
    1. [Default language: American English](#default-language-american-english)
    2. [May all property values be stored externally?](#may-all-property-values-be-stored-externally)
    3. [Formatted value newline: CRLF](#formatted-value-newline-crlf)
-   4. [Separation of compound value components](#separation-of-compound-value-components)
+   4. [Semicolons in compound values](#semicolons-in-compound-values)
    5. [Exclusion of compound value components](#exclusion-of-compound-value-components)
    6. [Compound value encoding considerations](#compound-value-encoding-considerations)
    7. [Nested vCards](#nested-vcards)
@@ -532,11 +532,12 @@ The best recommendation to deal with competing newline representations is to avo
 
 In the end, how to transform data with mixed newline sequences will heavily depend on how the data is to be used, and as such there cannot be a single best approach; it will always depend on the individual application in question. The only general recommendation thus remains to avoid creating text property values with isolated LF or CR characters. As a bonus this will allow lossless round-trips to vCards of later versions which [forbid non-printable ASCII characters in text][noV3CTLs].
 
-### Separation of compound value components
-Some properties hold so-called compound values that further are structured into components. Compound value components are delimited by a semicolon (`;`) and **any semicolon that appears within a component must be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
-These escape sequences are only specified for compound values and so **semicolons within normal, non-compound values must neither be escaped nor unescaped**.
+### Semicolons in compound values
+Some properties have compound values that are semicolon-delimited into components.
+To differ delimiters from value semicolons **any semicolon that appears within a component must be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
+Semicolon escaping is only specified for compound values though: **Within non-compound values semicolons must not be escaped, nor should `\;` sequences be unescaped**.
 
-As there is no way to escape a backslash, **no component may end with a `\` unless it is the last of its compound value**. If another component would follow, an unintentional escape sequence would form at which point the compound value becomes corrupted.
+The specification furthermore details no escape sequence for backslashes and so **no component but the last of a compound value may end with a backslash**. An unintentional escape sequence will form if another component is to follow, wrongfully merging the two components into one.
 
 ### Exclusion of compound value components
 `N`, `ADR`, and `ORG` are the only standard properties that use compound values in the specification, and for each of them only a single component is mandatory. The formal grammar of the `N` compound value for example supports up to five positional components but only requires one to be specified (sec. 2.9):

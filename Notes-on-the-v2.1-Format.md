@@ -540,7 +540,7 @@ Semicolon escaping is only specified for compound values though: **Within non-co
 The specification furthermore details no escape sequence for backslashes and so **no component but the last of a compound value may end with a backslash**. An unintentional escape sequence will form if another component is to follow, wrongfully merging the two components into one.
 
 ### Exclusion of compound value components
-`N`, `ADR`, and `ORG` are the only standard properties that use compound values in the specification, and for each of them only a single component is mandatory. The formal grammar of the `N` compound value for example supports up to five positional components but only requires one to be specified (sec. 2.9):
+The `N`, `ADR`, and `ORG` properties are the only users of compound values within the specification, and for each of them only a single component is mandatory. The formal grammar of the `N` compound value for example supports up to five positional components but only requires one to be specified (sec. 2.9):
 ```
 nameparts = 0*4(strnosemi “;”) strnosemi
           ; Family, Given, Middle, Prefix, Suffix.
@@ -561,9 +561,9 @@ TEL;WORK;FAX:+1-213-555-5678
 END:VCARD
 ```
 
-Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value components are positional and so by leaving out the postbox (and extended address) of the `ADR` properties all given address values have effectively been assigned to incorrect, lower-positioned components.
+Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value components are positional and so by leaving out the postbox (and extended address) of the `ADR` properties, all given address values have effectively been assigned to incorrect, lower-positioned components.
 
-To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations that are unaware that latter components may be excluded.
+To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations which are unaware that latter components may be excluded.
 
 ### Compound value encoding considerations
 While the textual description of compound values seemingly makes for a straight-forward implementation, some non-obvious encoding complications exist.

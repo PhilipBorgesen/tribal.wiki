@@ -566,8 +566,8 @@ Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value co
 To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations which are unaware that latter components may be excluded.
 
 ### Compound value encoding considerations
-While the textual description of compound values seemingly makes for a straight-forward implementation, some non-obvious encoding complications exist.
-First of the formal grammar (sec. 2.9) definition of a component, `strnosemi`, contains a completely undocumented `“\” CRLF` production whose meaning one can only guess at:
+While the textual description of compound values seemingly makes for a straight-forward implementation, some non-obvious complications hide in the formal grammar (sec. 2.9).
+First of the definition of a component, `strnosemi`, contains a completely undocumented `“\” CRLF` production whose meaning one can only guess at:
 ```
 strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
           ; To include a semicolon in this string, it must be escaped

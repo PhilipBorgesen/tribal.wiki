@@ -164,7 +164,7 @@ For best compatibility it is recommended for vCard producers to **limit group, p
 
 While `[]= .,` are not allowed by `word`, lenient readers should handle those gracefully anyway:
 * No complications arise from accepting `[`, `]`, or `,`.
-* Space can unambiguously be handled as long as [parameter keys and values do not start or end with it](#extra-parameter-whitespace), nor the first identifier of a content line begins with it.
+* Space can unambiguously be handled as long as [parameter keys and values do not start or end with it](#extra-parameter-whitespace) and the first identifier of a content line does not begin with it.
 * `.` can unambiguously be handled in group names and in parameters that follow the first parameter key/value separator. To support `;` in group names **a `.` anywhere before the first parameter key/value separator must parse as the continuation of the group name to at least that point**; a `.` anywhere beyond that point carries no delimiter significance.
 * `=` can unambiguously be handled outside parameter names, although for group identifiers an earlier `;` must not occur. The latter is important when `.` also is accepted in identifiers.
 

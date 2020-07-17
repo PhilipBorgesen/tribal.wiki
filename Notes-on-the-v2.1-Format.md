@@ -35,7 +35,8 @@ The specification itself has several weak points, incl. inconsistencies and what
 7. [Compound Values](#compound-values)
    1. [Semicolons in compound values](#semicolons-in-compound-values)
    2. [Exclusion of compound value components](#exclusion-of-compound-value-components)
-   3. [Compound value encoding considerations](#compound-value-encoding-considerations)
+   3. [What is the `“\” CRLF` component production?](#what-is-the--crlf-component-production)
+   4. [8-bit encoding of compound values is forbidden](#8-bit-encoding-of-compound-values-is-forbidden)
 8. [Folding](#folding)
    1. [What is the purpose of folding?](#what-is-the-purpose-of-folding)
    2. [Lines are delimited, not terminated](#lines-are-delimited-not-terminated)
@@ -619,26 +620,25 @@ END:VCARD
 
 Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value components are positional and so by leaving out the postbox (and extended address) of the `ADR` properties, all given address values have effectively been assigned to incorrect, lower-positioned components.
 
-To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations which are unaware that latter components may be excluded.
+To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations that are unaware that latter components may be excluded.
 
-### Compound value encoding considerations
-While the textual description of compound values seemingly makes for a straight-forward implementation, some non-obvious complications hide in the formal grammar (sec. 2.9).
-First of the definition of a component, `strnosemi`, contains a completely undocumented `“\” CRLF` production whose meaning one can only guess at:
+### What is the `“\” CRLF` component production?
+The formal grammar (sec. 2.9) definition of a component, `strnosemi`, contains a completely undocumented `“\” CRLF` production whose meaning one can only guess at:
 ```
 strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
           ; To include a semicolon in this string, it must be escaped
           ; with a “\” character.
 nonsemi   = <any non-control ASCII except “;”>
 ```
-A best guess is that it is a remainder from a previous draft based on RFC 822, which allows a CRLF to be escaped by prefixing it with a backslash (RFC 822, sec. 3.4.1). This interpretation also aligns with later vCard versions which drop alternate encodings in favor of denoting formatted line breaks with the escape sequence `\n`.
+A best guess is that it is a remainder from a previous draft based on RFC 822, which allows a CRLF to be escaped by prefixing it with a backslash (RFC 822, sec. 3.4.1). This interpretation aligns with later vCard versions which drop alternate encodings in favor of denoting formatted line breaks with the escape sequence `\n`.
 With no documentation however **a writer should not produce `“\” CRLF` sequences within a component, neither as a formatted line break nor as the result of a fold.**
 Readers should meanwhile be safe to ignore its existence as
 1) there is no evidence of the grammar production ever having been used in a vCard.
-2) there appears to be no reasonable interpretation of the sequence beyond use as an escaped formatted line break.
-3) formatted line breaks are rare within the type of data encoded by the `N`, `ADR`, and `ORG` properties.
-4) nothing indicates that quoted-printable encoding cannot be used; it is unlikely that any writer would attempt to include formatted line breaks through use of an obscure, undocumented `“\” CRLF` production when such a well-documented, widely adopted alternative exists.
+2) there appears to be no reasonable interpretation of the sequence beyond use as an escaped formatted line break and the need for such is rare within the type of data encoded by the `N`, `ADR`, and `ORG` properties.  
+3) nothing indicates that quoted-printable encoding cannot be used; it is thus unlikely that any writer would attempt to include formatted line breaks through use of an obscure, undocumented `“\” CRLF` production when such a well-documented, widely adopted alternative exists.
 
-A second complication revealed by the formal grammar is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters. While writers should stick to the formal grammar and instead [use the quoted-printable encoding](#selecting-an-encoding), for robustness sake **lenient readers should accept 8-bit encoded compound values anyway**.
+### 8-bit encoding of compound values is forbidden
+Another complication revealed by the formal grammar (sec. 2.9) is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters. While writers should stick to the formal grammar and instead [use the quoted-printable encoding](#selecting-an-encoding), for robustness sake **lenient readers should accept 8-bit encoded compound values anyway**.
 
 --------
 

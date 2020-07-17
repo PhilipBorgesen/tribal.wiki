@@ -634,7 +634,7 @@ A best guess is that it is a remainder from a previous draft based on RFC 822, w
 With no documentation however **a writer should not produce `“\” CRLF` sequences within a component, neither as a formatted line break nor as the result of a fold.**
 Readers should meanwhile be safe to ignore its existence as
 1) there is no evidence of the grammar production ever having been used in a vCard.
-2) there appears to be no reasonable interpretation of the sequence beyond use as an escaped formatted line break and the need for such is rare within the type of data encoded by the `N`, `ADR`, and `ORG` properties.  
+2) there appears to be no reasonable interpretation of the sequence beyond use as an escaped formatted line break and the need for such is exceptionally rare within the type of data encoded by the `N`, `ADR`, and `ORG` properties.  	
 3) nothing indicates that quoted-printable encoding cannot be used; it is thus unlikely that any writer would attempt to include formatted line breaks through use of an obscure, undocumented `“\” CRLF` production when such a well-documented, widely adopted alternative exists.
 
 ### 8-bit encoding of compound values is non-compliant
@@ -643,6 +643,8 @@ Another complication revealed by the formal grammar (sec. 2.9) is that **8-bit e
 --------
 
 Work in progress notes.
+
+According to the Android vCard parser source code, the v2.1 specification does not support non 7-bit encodings for compound values. The formal grammar does not directly support them the way it does with normal values, which is an argument against them being allowed. Do some research and adjust "What is the `“\” CRLF` component production?" and notes below accordingly.
 
 * Quoted-printable _may possibly_ be used since its encoded values only consist of permitted ASCII characters. Quoted-printable compound fields will also decode the same no matter whether the entire compound value is decoded together or each field is decoded in isolation. 
 * Facing a single base64 value it is uncertain whether it is a single field or the entire compound value that has been encoded, although according to section 2.1.3, a compound value is made up of components, meaning the entire set of fields would have been encoded together if correct. Lenient decoding would first check for several isolated components encoded as base64 rather than decoding everything straight away and thus discarding the field delimiters. Base64 are generally described and exemplified to be used for binary data.

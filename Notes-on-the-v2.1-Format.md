@@ -31,11 +31,12 @@ The specification itself has several weak points, incl. inconsistencies and what
    1. [Default language: American English](#default-language-american-english)
    2. [May all property values be stored externally?](#may-all-property-values-be-stored-externally)
    3. [Formatted value newline: CRLF](#formatted-value-newline-crlf)
-   4. [Semicolons in compound values](#semicolons-in-compound-values)
-   5. [Exclusion of compound value components](#exclusion-of-compound-value-components)
-   6. [Compound value encoding considerations](#compound-value-encoding-considerations)
-   7. [Nested vCards](#nested-vcards)
-7. [Folding](#folding)
+   4. [Nested vCards](#nested-vcards)
+7. [Compound Values](#compound-values)
+   1. [Semicolons in compound values](#semicolons-in-compound-values)
+   2. [Exclusion of compound value components](#exclusion-of-compound-value-components)
+   3. [Compound value encoding considerations](#compound-value-encoding-considerations)
+8. [Folding](#folding)
    1. [What is the purpose of folding?](#what-is-the-purpose-of-folding)
    2. [Lines are delimited, not terminated](#lines-are-delimited-not-terminated)
    3. [How do you actually fold/unfold?](#how-do-you-actually-foldunfold)
@@ -504,10 +505,10 @@ Section 2.1.8 describes the `VALUE` parameter as declaring the location of the p
 The section then goes on to say that "this property parameter may be used on any property", seemingly allowing all properties to locate their values externally. But then it says:
 > However, **the use of this parameter on some properties may not make sense**; for example the Version, Time Zone, Comment, Unique Identifier, properties .
 
-The only places where the specification _does_ mention or showcases `VALUE` parameters are with multimedia properties, the most direct being about binary values in section 2.1.9:
+The only places where the specification _does_ mention or showcases `VALUE` parameters is with multimedia properties, the most direct being about binary values in section 2.1.9:
 > The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. **The binary information may either be referenced with a Uniform Reference Locator (URL)** or placed inline in the vCard as the value of a property.
 
-Looking at the formal grammar (sec. 2.9), the compound and `AGENT` property definitions leave no way to declare URL values, meaning those properties seemingly always have their values stored inline:
+Looking at the formal grammar (sec. 2.9), the [compound](#compound-values) and `AGENT` property definitions leave no way to declare URL values, meaning those properties seemingly always have their values stored inline:
 ```
 item = [groups “.”] name    [params] “:” value CRLF
      / [groups “.”] “ADR”   [params] “:” addressparts CRLF
@@ -522,19 +523,74 @@ For compatibility a writer should **only use the `VALUE` parameter on multimedia
 ### Formatted value newline: CRLF
 Inline text-based **property values represent formatted newlines as CRLF** sequences, i.e. octets `0D` `0A`. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#selecting-an-encoding)** (sec. 2.1.3).
 
-Unfortunately the specification stops here, leaving out any guidance on how vCard producers and consumers are to convert input to and from this CRLF representation, the main issue being [the existence of competing newline conventions][newlines]. CRLF and LF are both popular line break representations and so has CR been, meaning that the plain text occurrence of any three of these are unlikely to mean anything else. **The reasonably default for a vCard producer should thus be to treat all of CRLF, LF, and CR as formatted newlines**, converting the latter two and leaving CRLFs as is.
+Unfortunately the specification stops here, leaving out any guidance on how vCard producers and consumers are to convert input to and from this CRLF representation, the main issue being [the existence of competing newline conventions][newlines]. CRLF and LF are both popular line break representations and so has CR been, meaning that the plain text occurrence of any three of these are unlikely to mean anything else. **A reasonable default for a vCard producer is thus to treat all of CRLF, LF, and CR as formatted newlines**, converting the latter two and leaving CRLFs as is.
 
 Yet there is the unlikely possibility that one of these sequences mark something different than a line break, for which reason **a vCard producer also should allow its invokers to take charge of the CRLF-encoding, bypassing the default behavior**. A text using CRLF for a different purpose than representing a line break will still be out of luck though, becoming corrupt if passed through a system that converts newline sequences to local conventions.
 
 Since there is a possibility that CR and LF in received text do not represent line breaks, **vCard consumers should generally trust that all line breaks correctly have been encoded** and thus only treat CRLFs as formatted newlines. For the same reason producers must take responsibility and do their best to encode all line breaks; they are the most knowledgeable of the data, certainly not less.
 
-The best recommendation to deal with competing newline representations is to avoid them altogether; **do not send lone LF or CR characters in text**. Rationale for this is that unless the vCard recipient system exclusively processes the vCard data using CRLF newline conventions, the consumer will likely convert the CRLFs to CR or LF conventions at which point the intended and non-intended newlines becomes indistinguishable, corrupting the text if they were meant to convey separate things. The best a vCard consumer component can do in this case is to **warn when lossy conversions occur**, allowing conversion errors to propagate, and to **provide access to the unconverted text originally received**, allowing other strategies to be deployed for handling the text.
+The best recommendation to deal with competing newline representations is to avoid them altogether; **do not send lone LF or CR characters in text**. A rationale for this is that unless the vCard recipient system exclusively processes the vCard data using CRLF newline conventions, the consumer will likely convert the CRLFs to CR or LF conventions at which point the intended and non-intended newlines becomes indistinguishable, corrupting the text if they were meant to convey separate things. The best a vCard consumer component can do in this case is to **warn when lossy conversions occur**, allowing conversion errors to propagate, and to **provide access to the unconverted text originally received**, allowing other strategies to be deployed for handling the text.
 
 In the end, how to transform data with mixed newline sequences will heavily depend on how the data is to be used, and as such there cannot be a single best approach; it will always depend on the individual application in question. The only general recommendation thus remains to avoid creating text property values with isolated LF or CR characters. As a bonus this will allow lossless round-trips to vCards of later versions which [forbid non-printable ASCII characters in text][noV3CTLs].
 
-### Semicolons in compound values
+### Nested vCards
+A property may have an entire vCard embedded as its value (sec. 2.1.4.1):
+> The vCard data stream can consist of multiple vCard objects. The vCard data stream can, sequentially, contain one or more vCard objects., In addition, **the vCard data stream can contain a property whose value is a nested vCard. In both of these cases, each vCard object will be delimited by the vCard Delimiters.** The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.
+
+This is done by inserting the entire vCard after the property that should have its value set, as exemplified by the `AGENT` property (sec. 2.5.4):
+> This property is identified by the property name `AGENT`. The value of this property is a string containing another vCard object. An example of this property follows:
+> ```
+> AGENT:
+> BEGIN:VCARD
+> VERSION:2.1
+> N:Friday;Fred
+> TEL;WORK;VOICE:+1-213-555-1234
+> TEL;WORK;FAX:+1-213-555-5678
+> END:VCARD
+> ```
+
+Interestingly the formal grammar for the `AGENT` property is `[groups “.”] “AGENT” [params] “:” vcard CRLF`, which leaves us with a description, an example, and a formal grammar all out of sync:
+1) The description describes the embedded vCard as a `string value` but none of the properties of the exemplified embedded vCard are indented, clearly showing that the embedded vCard has not been folded. This means a full set of delimited vCard properties instead must have been inserted as per the formal grammar.
+2) The example clearly shows that the embedded vCard starts on a new line, but the formal grammar does not declare the CRLF that makes this happen. The formal grammar seems to be wrong here, considering that the only other embedded vCard example in the specification (sec 2.8.1) in this regard mimics the first example:
+> the following example might be an extension for grouping vCard objects into a distribution list for the Design Work Group.
+> ```
+> BEGIN:VCARD
+> VERSION:2.1
+> X-DL;Design Work Group:List Item 1;List Item 2;List Item 3
+> BEGIN:VCARD
+> UID:List Item 1
+> N:John Smith
+> TEL:+1-213-555-1111
+> END:VCARD
+> BEGIN:VCARD
+> UID:List Item 2
+> N:I. M. Big
+> TEL:+1-213-555-9999
+> END:VCARD
+> BEGIN:VCARD
+> UID:List Item 3
+> N:Jane Doe
+> TEL:+1-213-555-5555
+> END:VCARD
+> END:VCARD
+> ```
+Ignoring that the showcased `X-DL` property sports an illegal parameter (`Design Work Group` — [spaces are not allowed](#custom-identifiers--values), and where is the parameter key?) and that the `N` properties incorrectly are used as `FN` properties, this example also seems to indicate that in reality _multiple_ embedded vCards may be assigned to a property _in addition_ to a normal value, potentially a [compound one](#compound-values).
+
+In summary, the interpretation that yields the most fault-tolerant reader appears to be:
+* The `AGENT` property example is correct.
+* A property can — if specified — be assigned up to multiple embedded vCards in addition to a normal value.
+* **A series of embedded vCards belong to the property that they directly follow**. A CRLF is used to separate them from each other, the belonging property, and the subsequent property or `END`-delimiter.
+
+In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction, not being supported by most implementations. As of version 3.0 `AGENT` property values have become [actual string values][v3Agent], and as of version 4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.
+
+Implementations should also hesitate to produce vCards with non-`AGENT` properties sporting embedded vCards, especially multiple ones, as the feature barely can be said to be documented, interpretation being based on a single theoretical extension property example that contains numerous errors. Notably the formal grammar does not describe how embedded vCards are to be used outside the `AGENT` property, meaning implementations are unlikely to handle a single embedded vCard for anything but the `AGENT` property.
+
+## Compound Values
 Some properties have compound values that are semicolon-delimited into components.
-To differ delimiters from value semicolons **any semicolon that appears within a component must be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
+For these special rules apply, in addition to those discussed for [normal property values](#values):
+
+### Semicolons in compound values
+To differ compound value delimiter semicolons from value semicolons **any semicolon that appears within a component must be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
 Semicolon escaping is only specified for compound values though: **Within non-compound values semicolons must not be escaped, nor should `\;` sequences be unescaped**.
 
 The specification furthermore details no escape sequence for backslashes and so **no component but the last of a compound value may end with a backslash**. An unintentional escape sequence will form if another component is to follow, wrongfully merging the two components into one.
@@ -591,58 +647,6 @@ Work in progress notes.
 * Quoted-printable _may possibly_ be used since its encoded values only consist of permitted ASCII characters. Quoted-printable compound fields will also decode the same no matter whether the entire compound value is decoded together or each field is decoded in isolation. 
 * Facing a single base64 value it is uncertain whether it is a single field or the entire compound value that has been encoded, although according to section 2.1.3, a compound value is made up of components, meaning the entire set of fields would have been encoded together if correct. Lenient decoding would first check for several isolated components encoded as base64 rather than decoding everything straight away and thus discarding the field delimiters. Base64 are generally described and exemplified to be used for binary data.
 * It is uncertain at least whether the `VALUE` parameter works with compound values. The formal grammar does not allow a single URL to specify an external location for the compound value, and it probably does not make sense to have each field located in at its own location. `VALUE` parameters are thus realistically unsupported for compound values.
-
-### Nested vCards
-A property may have an entire vCard embedded as its value (sec. 2.1.4.1):
-> The vCard data stream can consist of multiple vCard objects. The vCard data stream can, sequentially, contain one or more vCard objects., In addition, **the vCard data stream can contain a property whose value is a nested vCard. In both of these cases, each vCard object will be delimited by the vCard Delimiters.** The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.
-
-This is done by inserting the entire vCard after the property that should have its value set, as exemplified by the `AGENT` property (sec. 2.5.4):
-> This property is identified by the property name `AGENT`. The value of this property is a string containing another vCard object. An example of this property follows:
-> ```
-> AGENT:
-> BEGIN:VCARD
-> VERSION:2.1
-> N:Friday;Fred
-> TEL;WORK;VOICE:+1-213-555-1234
-> TEL;WORK;FAX:+1-213-555-5678
-> END:VCARD
-> ```
-
-Interestingly the formal grammar for the `AGENT` property is `[groups “.”] “AGENT” [params] “:” vcard CRLF`, which leaves us with a description, an example, and a formal grammar all out of sync:
-1) The description describes the embedded vCard as a `string value` but none of the properties of the exemplified embedded vCard are indented, clearly showing that the embedded vCard has not been folded. This means a full set of delimited vCard properties instead must have been inserted as per the formal grammar.
-2) The example clearly shows that the embedded vCard starts on a new line, but the formal grammar does not declare the CRLF that makes this happen. The formal grammar seems to be wrong here, considering that the only other embedded vCard example in the specification (sec 2.8.1) in this regard mimics the first example:
-> the following example might be an extension for grouping vCard objects into a distribution list for the Design Work Group.
-> ```
-> BEGIN:VCARD
-> VERSION:2.1
-> X-DL;Design Work Group:List Item 1;List Item 2;List Item 3
-> BEGIN:VCARD
-> UID:List Item 1
-> N:John Smith
-> TEL:+1-213-555-1111
-> END:VCARD
-> BEGIN:VCARD
-> UID:List Item 2
-> N:I. M. Big
-> TEL:+1-213-555-9999
-> END:VCARD
-> BEGIN:VCARD
-> UID:List Item 3
-> N:Jane Doe
-> TEL:+1-213-555-5555
-> END:VCARD
-> END:VCARD
-> ```
-Ignoring that the showcased `X-DL` property sports an illegal parameter (`Design Work Group` — [spaces are not allowed](#custom-identifiers--values), and where is the parameter key?) and that the `N` properties incorrectly are used as `FN` properties, this example also seems to indicate that in reality _multiple_ embedded vCards may be assigned to a property _in addition_ to a normal value, potentially a compound one.
-
-In summary, the interpretation that yields the most fault-tolerant reader appears to be:
-* The `AGENT` property example is correct.
-* A property can — if specified — be assigned up to multiple embedded vCards in addition to a normal value.
-* **A series of embedded vCards belong to the property that they directly follow**. A CRLF is used to separate them from each other, the belonging property, and the subsequent property or `END`-delimiter.
-
-In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction, not being supported by most implementations. As of version 3.0 `AGENT` property values have become [actual string values][v3Agent], and as of version 4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.
-
-Implementations should also hesitate to produce vCards with non-`AGENT` properties sporting embedded vCards, especially multiple ones, as the feature barely can be said to be documented, interpretation being based on a single theoretical extension property example that contains numerous errors. Notably the formal grammar does not describe how embedded vCards are to be used outside the `AGENT` property, meaning implementations are unlikely to handle a single embedded vCard for anything but the `AGENT` property.
 
 ## Folding
 The [folding][foldIntro] procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:

@@ -36,7 +36,7 @@ The specification itself has several weak points, incl. inconsistencies and what
    1. [Semicolons in compound values](#semicolons-in-compound-values)
    2. [Exclusion of compound value components](#exclusion-of-compound-value-components)
    3. [What is the `“\” CRLF` component production?](#what-is-the--crlf-component-production)
-   4. [8-bit encoding of compound values is forbidden](#8-bit-encoding-of-compound-values-is-forbidden)
+   4. [8-bit encoding of compound values is non-compliant](#8-bit-encoding-of-compound-values-is-non-compliant)
 8. [Folding](#folding)
    1. [What is the purpose of folding?](#what-is-the-purpose-of-folding)
    2. [Lines are delimited, not terminated](#lines-are-delimited-not-terminated)
@@ -637,7 +637,7 @@ Readers should meanwhile be safe to ignore its existence as
 2) there appears to be no reasonable interpretation of the sequence beyond use as an escaped formatted line break and the need for such is rare within the type of data encoded by the `N`, `ADR`, and `ORG` properties.  
 3) nothing indicates that quoted-printable encoding cannot be used; it is thus unlikely that any writer would attempt to include formatted line breaks through use of an obscure, undocumented `“\” CRLF` production when such a well-documented, widely adopted alternative exists.
 
-### 8-bit encoding of compound values is forbidden
+### 8-bit encoding of compound values is non-compliant
 Another complication revealed by the formal grammar (sec. 2.9) is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters. While writers should stick to the formal grammar and instead [use the quoted-printable encoding](#selecting-an-encoding), for robustness sake **lenient readers should accept 8-bit encoded compound values anyway**.
 
 --------

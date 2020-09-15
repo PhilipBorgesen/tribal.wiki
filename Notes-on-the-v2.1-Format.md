@@ -588,7 +588,7 @@ Implementations should also hesitate to produce vCards with non-`AGENT` properti
 
 ## Compound Values
 Some properties have compound values that are semicolon-delimited into components.
-For these special rules apply, in addition to those discussed for [normal property values](#values):
+Special rules apply for these in addition to those discussed for [normal property values](#values):
 
 ### Semicolons in compound values
 To differ compound value delimiter semicolons from value semicolons **any semicolon that appears within a component must be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
@@ -597,7 +597,7 @@ Semicolon escaping is only specified for compound values though: **Within non-co
 The specification furthermore details no escape sequence for backslashes and so **no component but the last of a compound value may end with a backslash**. An unintentional escape sequence will form if another component is to follow, wrongfully merging the two components into one.
 
 ### Exclusion of compound value components
-The `N`, `ADR`, and `ORG` properties are the only users of compound values within the specification, and for each of them only a single component is mandatory. The formal grammar of the `N` compound value for example supports up to five positional components but only requires one to be specified (sec. 2.9):
+The `N`, `ADR`, and `ORG` properties are the only use cases of compound values within the specification, and for each of them only a single component is mandatory. The formal grammar of the `N` compound value for example supports up to five positional components but only requires one to be specified (sec. 2.9):
 ```
 nameparts = 0*4(strnosemi “;”) strnosemi
           ; Family, Given, Middle, Prefix, Suffix.

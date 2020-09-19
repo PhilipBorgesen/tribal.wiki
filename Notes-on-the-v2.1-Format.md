@@ -575,11 +575,11 @@ Interestingly the formal grammar for the `AGENT` property is `[groups “.”] �
 > END:VCARD
 > END:VCARD
 > ```
-Ignoring that the showcased `X-DL` property sports an illegal parameter (`Design Work Group` — [spaces are not allowed](#custom-identifiers--values), and where is the parameter key?) and that the `N` properties incorrectly are used as `FN` properties, this example also seems to indicate that in reality _multiple_ embedded vCards may be assigned to a property _in addition_ to a normal value, potentially a [compound one](#compound-values).
+Ignoring that the showcased `X-DL` property sports an illegal parameter (`Design Work Group` — [spaces are not allowed](#custom-identifiers--values), and where is the parameter key?) and that the `N` properties incorrectly are used as `FN` properties, this example also seems to indicate that in reality _multiple_ embedded vCards may be assigned to a property _in addition_ to a property value, potentially a [compound one](#compound-values).
 
 In summary, the interpretation that yields the most fault-tolerant reader appears to be:
 * The `AGENT` property example is correct.
-* A property can — if specified — be assigned up to multiple embedded vCards in addition to a normal value.
+* A property can — if specified — be assigned up to multiple embedded vCards in addition to a property value.
 * **A series of embedded vCards belong to the property that they directly follow**. A CRLF is used to separate them from each other, the belonging property, and the subsequent property or `END`-delimiter.
 
 In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction, not being supported by most implementations. As of version 3.0 `AGENT` property values have become [actual string values][v3Agent], and as of version 4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.

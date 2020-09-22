@@ -35,8 +35,9 @@ The specification itself has several weak points, incl. inconsistencies and what
 7. [Compound Values](#compound-values)
    1. [Semicolons in compound values](#semicolons-in-compound-values)
    2. [Exclusion of compound value components](#exclusion-of-compound-value-components)
-   3. [What is the `“\” CRLF` component production?](#what-is-the--crlf-component-production)
-   4. [8-bit encoding of compound values is non-compliant](#8-bit-encoding-of-compound-values-is-non-compliant)
+   3. [Does the `VALUE` parameter work with compound values?](#does-the-value-parameter-work-with-compound-values)
+   3. [How does the `ENCODING` parameter work with compound values?](#how-does-the-encoding-parameter-work-with-compound-values)
+   4. [What is the `“\” CRLF` component production?](#what-is-the--crlf-component-production)
 8. [Folding](#folding)
    1. [What is the purpose of folding?](#what-is-the-purpose-of-folding)
    2. [Lines are delimited, not terminated](#lines-are-delimited-not-terminated)
@@ -517,6 +518,7 @@ item = [groups “.”] name    [params] “:” value CRLF
      / [groups “.”] “N”     [params] “:” nameparts CRLF
      / [groups “.”] “AGENT” [params] “:” vcard CRLF
 ```
+If a reader anyhow encounters one of these properties with a `VALUE` parameter assigned another value than `INLINE`, the inline value should be treated as a single location reference which may be consulted to retrieve the actual data.
 
 In the end it is not clear exactly which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) that `VALUE` may be used with; **a lenient reader should be able to handle a `VALUE` parameter on any property** although not necessarily automatically act upon it.
 For compatibility a writer should **only use the `VALUE` parameter on multimedia properties**, although inlining these may be a more robust solution, ensuring they are available when a network connection is not. 
@@ -622,6 +624,57 @@ Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value co
 
 To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations that are unaware that latter components may be excluded.
 
+### Does the `VALUE` parameter work with compound values?
+The `VALUE` parameter itself is both formally (sec. 2.9) and textually (sec. 2.1.8) valid to declare on standard properties that utilize compound values. According to the specification (sec. 2.1.3) the components of a compound value form a single property value.
+If the `VALUE` parameter is used to [store a compound value externally](#may-all-property-values-be-stored-externally) the components should thus be stored together in semicolon delimited fashion.
+Despite this the compound values of standard properties are formally limited to only support values made up by components (sec. 2.9).
+This leaves the applicability of the `VALUE` parameter on compound value properties questionable.
+
+Given the ambiguity surrounding the `VALUE` parameter and compound value properties, **the safest choice for a writer is not to use the `VALUE` parameter on compound value properties**, limiting the properties to the capabilities they hold in later vCard versions.
+This is hardly a loss given the small data size they hold.
+
+If a reader encounters a compound value property with a `VALUE` parameter assigned another value than `INLINE`, the inline value should be treated as a single location reference which may be consulted to retrieve the actual data.
+
+### How does the `ENCODING` parameter work with compound values?
+Another complication revealed by the formal grammar (sec. 2.9) is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters. While writers should stick to the formal grammar and instead [use the quoted-printable encoding](#selecting-an-encoding), for robustness sake **lenient readers should accept 8-bit encoded compound values anyway**.
+
+--------
+
+Work in progress notes
+
+```
+item = [groups “.” ] name    [params] “:” value        CRLF
+     / [groups “.” ] “ADR”   [params] “:” addressparts CRLF
+     / [groups “.” ] “ORG”   [params] “:” orgparts     CRLF
+     / [groups “.” ] “N”     [params] “:” nameparts    CRLF
+     / [groups “.” ] “AGENT” [params] “:” vcard        CRLF
+
+params    = “;” [ws] paramlist
+paramlist = paramlist  [ws] “;” [ws] param / param
+param     = “TYPE”     [ws] “=“ [ws] ptypeval
+          / “VALUE”    [ws] “=“ [ws] pvalueval
+          / “ENCODING” [ws] “=“ [ws] pencodingval
+          / “CHARSET”  [ws] “=“ [ws] charsetval
+          / “LANGUAGE” [ws] “=“ [ws] langval
+          / “X-” word  [ws] “=“ [ws] word
+          / knowntype
+
+addressparts = 0*6(strnosemi “;”) strnosemi
+             ; PO Box, Extended Addr, Street, Locality, Region, Postal Code, Country Name
+
+orgparts = *(strnosemi “;”) strnosemi
+         ; First is Organization Name, remainder are Organization Units.
+
+nameparts = 0*4(strnosemi “;”) strnosemi
+          ; Family, Given, Middle, Prefix, Suffix.
+          ; Example:Public;John;Q.;Reverend Dr.;III, Esq.
+```
+
+According to the Android vCard parser source code, the v2.1 specification does not support non 7-bit encodings for compound values. The formal grammar does not directly support them the way it does with normal values, which is an argument against them being allowed. Do some research and adjust "What is the `“\” CRLF` component production?" and notes below accordingly.
+
+* Quoted-printable _may possibly_ be used since its encoded values only consist of permitted ASCII characters. Quoted-printable compound fields will also decode the same no matter whether the entire compound value is decoded together or each field is decoded in isolation. 
+* Facing a single base64 value it is uncertain whether it is a single field or the entire compound value that has been encoded, although according to section 2.1.3, a compound value is made up of components, meaning the entire set of fields would have been encoded together if correct. Lenient decoding would first check for several isolated components encoded as base64 rather than decoding everything straight away and thus discarding the field delimiters. Base64 are generally described and exemplified to be used for binary data.
+
 ### What is the `“\” CRLF` component production?
 The formal grammar (sec. 2.9) definition of a component, `strnosemi`, contains a completely undocumented `“\” CRLF` production whose meaning one can only guess at:
 ```
@@ -635,20 +688,7 @@ With no documentation however **a writer should not produce `“\” CRLF` seque
 Readers should meanwhile be safe to ignore its existence as
 1) there is no evidence of the grammar production ever having been used in a vCard.
 2) there appears to be no reasonable interpretation of the sequence beyond use as an escaped formatted line break and the need for such is exceptionally rare within the type of data encoded by the `N`, `ADR`, and `ORG` properties.  	
-3) nothing indicates that quoted-printable encoding cannot be used; it is thus unlikely that any writer would attempt to include formatted line breaks through use of an obscure, undocumented `“\” CRLF` production when such a well-documented, widely adopted alternative exists.
-
-### 8-bit encoding of compound values is non-compliant
-Another complication revealed by the formal grammar (sec. 2.9) is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters. While writers should stick to the formal grammar and instead [use the quoted-printable encoding](#selecting-an-encoding), for robustness sake **lenient readers should accept 8-bit encoded compound values anyway**.
-
---------
-
-Work in progress notes.
-
-According to the Android vCard parser source code, the v2.1 specification does not support non 7-bit encodings for compound values. The formal grammar does not directly support them the way it does with normal values, which is an argument against them being allowed. Do some research and adjust "What is the `“\” CRLF` component production?" and notes below accordingly.
-
-* Quoted-printable _may possibly_ be used since its encoded values only consist of permitted ASCII characters. Quoted-printable compound fields will also decode the same no matter whether the entire compound value is decoded together or each field is decoded in isolation. 
-* Facing a single base64 value it is uncertain whether it is a single field or the entire compound value that has been encoded, although according to section 2.1.3, a compound value is made up of components, meaning the entire set of fields would have been encoded together if correct. Lenient decoding would first check for several isolated components encoded as base64 rather than decoding everything straight away and thus discarding the field delimiters. Base64 are generally described and exemplified to be used for binary data.
-* It is uncertain at least whether the `VALUE` parameter works with compound values. The formal grammar does not allow a single URL to specify an external location for the compound value, and it probably does not make sense to have each field located in at its own location. `VALUE` parameters are thus realistically unsupported for compound values.
+3) quoted-printable is capable of encoding formatted line breaks and is widely supported for compound values to deal with names in foreign scripts. It is thus unlikely that any writer would resort to include formatted line breaks through use of an obscure, undocumented “\” CRLF production when such better alternative exists.
 
 ## Folding
 The [folding][foldIntro] procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:

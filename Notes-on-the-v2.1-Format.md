@@ -637,7 +637,7 @@ If a reader encounters a compound value property with a `VALUE` parameter assign
 ### How does the `ENCODING` parameter work with compound values?
 A complication revealed by the formal grammar (sec. 2.9) is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters. While writers should stick to the formal grammar and instead [use the quoted-printable encoding](#selecting-an-encoding), for robustness sake **lenient readers should accept 8-bit encoded compound values anyway**.
 
-Given that the components of a compound value form a single property value (sec. 2.1.3), the entire value could alternatively be encoded as base64. Doing so would risk poor interoperability however, as many readers treat each component of a compound value as a separate value and generally only support base64 encoding for binary data properties.
+Given that the components of a compound value form a single property value (sec. 2.1.3), the entire value could alternatively be [encoded as base64](#analysis-of-the-base64-encoding). Doing so would risk poor interoperability however, as many readers treat each component of a compound value as a separate value and generally only support base64 encoding for binary data properties, not to mention that such an encoded compound value would conflict with the components-only formal grammar (sec. 2.9) as [discussed in previous section](#does-the-value-parameter-work-with-compound-values).
 
 The strength of using quoted-printable is that the encoding can be performed such that splitting the components and decoding them separately yields the same result as decoding the components together and then splitting them. 
 

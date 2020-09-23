@@ -597,6 +597,7 @@ To differ compound value delimiter semicolons from value semicolons **any semico
 Semicolon escaping is only specified for compound values though: **Within non-compound values semicolons must not be escaped, nor should `\;` sequences be unescaped**.
 
 The specification furthermore details no escape sequence for backslashes and so **no component but the last of a compound value may end with a backslash**. An unintentional escape sequence will form if another component is to follow, wrongfully merging the two components into one.
+When a component does follow a problematic backslash, one fix is to utilize quoted-printable encoding and escape the backslash. If this is not done, an error should be raised.
 
 ### Exclusion of compound value components
 The `N`, `ADR`, and `ORG` properties are the only use cases of compound values within the specification, and for each of them only a single component is mandatory. The formal grammar of the `N` compound value for example supports up to five positional components but only requires one to be specified (sec. 2.9):
@@ -623,60 +624,37 @@ END:VCARD
 Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value components are positional and so by leaving out the postbox (and extended address) of the `ADR` properties, all given address values have effectively been assigned to incorrect, lower-positioned components.
 
 To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations that are unaware that latter components may be excluded.
+The exception to this is when the last utilized component ends with a backslash in which case [omitting the trailing blank components can prevent corruption](#semicolons-in-compound-values).
 
 ### Does the `VALUE` parameter work with compound values?
-The `VALUE` parameter itself is both formally (sec. 2.9) and textually (sec. 2.1.8) valid to declare on standard properties that utilize compound values. According to the specification (sec. 2.1.3) the components of a compound value form a single property value.
+According to the specification (sec. 2.1.3) the components of a compound value form a single property value, and the `VALUE` parameter is itself both formally (sec. 2.9) and textually (sec. 2.1.8) valid to declare on standard properties that utilize compound values. 
 If the `VALUE` parameter is used to [store a compound value externally](#may-all-property-values-be-stored-externally) the components should thus be stored together in semicolon delimited fashion.
 Unfortunately the formal definitions (sec. 2.9) restrict compound values of standard properties to values made up by components, and with no formal way to designate the external storage location this ultimately leaves the applicability of the `VALUE` parameter questionable.
 
-Given the ambiguity surrounding the `VALUE` parameter and compound value properties, **the safest choice for a writer is not to use the `VALUE` parameter on compound value properties**, limiting the properties to the capabilities they hold in later vCard versions.
+Given the ambiguity surrounding the `VALUE` parameter and compound value properties, **the safest choice for a writer is not to use the `VALUE` parameter on compound value properties**, limiting the properties to inline data as in later vCard versions.
 This is hardly a loss given the small data size they hold.
 
 If a reader encounters a compound value property with a `VALUE` parameter assigned another value than `INLINE`, the inline value should be treated as a single location reference which may be consulted to retrieve the actual data.
 
 ### How does the `ENCODING` parameter work with compound values?
-A complication revealed by the formal grammar (sec. 2.9) is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters. While writers should stick to the formal grammar and instead [use the quoted-printable encoding](#selecting-an-encoding), for robustness sake **lenient readers should accept 8-bit encoded compound values anyway**.
+A complication revealed by the formal grammar (sec. 2.9) is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters.
+While writers should stick to the formal grammar and instead [use the quoted-printable encoding](#selecting-an-encoding), for robustness sake **lenient readers should accept 8-bit encoded compound values anyway**.
 
-Given that the components of a compound value form a single property value (sec. 2.1.3), the entire value could alternatively be [encoded as base64](#analysis-of-the-base64-encoding). Doing so would risk poor interoperability however, as many readers treat each component of a compound value as a separate value and generally only support base64 encoding for binary data properties, not to mention that such an encoded compound value would conflict with the components-only formal grammar (sec. 2.9) as [discussed in previous section](#does-the-value-parameter-work-with-compound-values).
+Given that the components of a compound value form a single property value (sec. 2.1.3), the entire value could potentially be [encoded as base64](#analysis-of-the-base64-encoding). Doing so would risk poor interoperability however, as many readers treat each component of a compound value as a separate value and generally only support the base64 encoding for binary data properties.
+Encoding the entire compound value might also violate the components-only formal grammar (sec. 2.9), leaving it ambiguous whether base64 encoding compound values is specification compliant at all.
 
-The strength of using quoted-printable is that the encoding can be performed such that splitting the components and decoding them separately yields the same result as decoding the components together and then splitting them. 
+**Writers should thus not utilize base64 to encode compound values**, although **a lenient reader should accept one or more base64 encoded fragments delimited by semicolons** (hex `3B`), given a `ENCODING=BASE64` parameter has been set.
+If a single fragment is present that fragment should be assumed to be the encoding of an entire compound value which must be split into components after decoding.
+If multiple fragments are present the producer can be assumed to have encoded each component on its own as semicolons are not part of the base64 alphabet.
+It is expected that this approach will work well since `ADR` and `N` properties generally utilize multiple components while post office box identifiers, family names, and organization names generally do not contain semicolons.
 
---------
+A strength of the [quoted-printable encoding](#analysis-of-the-quoted-printable-encoding) is that it can be performed to yield identical results no matter whether a consumer assumes the compound value or its components to have been encoded: **Escape semicolons within components, do not quoted-printable escape `;` or `\;` sequences**, and splitting components after decoding will yield the same result as splitting them before.
+This unique characteristic makes quoted-printable encoding compliant with both of the otherwise conflicting textual and formal requirements, meaning **quoted-printable is the best method to encode compound values with formatted line breaks or non-ASCII characters**.
 
-Work in progress notes
-
-```
-item = [groups “.” ] name    [params] “:” value        CRLF
-     / [groups “.” ] “ADR”   [params] “:” addressparts CRLF
-     / [groups “.” ] “ORG”   [params] “:” orgparts     CRLF
-     / [groups “.” ] “N”     [params] “:” nameparts    CRLF
-     / [groups “.” ] “AGENT” [params] “:” vcard        CRLF
-
-params    = “;” [ws] paramlist
-paramlist = paramlist  [ws] “;” [ws] param / param
-param     = “TYPE”     [ws] “=“ [ws] ptypeval
-          / “VALUE”    [ws] “=“ [ws] pvalueval
-          / “ENCODING” [ws] “=“ [ws] pencodingval
-          / “CHARSET”  [ws] “=“ [ws] charsetval
-          / “LANGUAGE” [ws] “=“ [ws] langval
-          / “X-” word  [ws] “=“ [ws] word
-          / knowntype
-
-addressparts = 0*6(strnosemi “;”) strnosemi
-             ; PO Box, Extended Addr, Street, Locality, Region, Postal Code, Country Name
-
-orgparts = *(strnosemi “;”) strnosemi
-         ; First is Organization Name, remainder are Organization Units.
-
-nameparts = 0*4(strnosemi “;”) strnosemi
-          ; Family, Given, Middle, Prefix, Suffix.
-          ; Example:Public;John;Q.;Reverend Dr.;III, Esq.
-```
-
-According to the Android vCard parser source code, the v2.1 specification does not support non 7-bit encodings for compound values. The formal grammar does not directly support them the way it does with normal values, which is an argument against them being allowed. Do some research and adjust "What is the `“\” CRLF` component production?" and notes below accordingly.
-
-* Quoted-printable _may possibly_ be used since its encoded values only consist of permitted ASCII characters. Quoted-printable compound fields will also decode the same no matter whether the entire compound value is decoded together or each field is decoded in isolation. 
-* Facing a single base64 value it is uncertain whether it is a single field or the entire compound value that has been encoded, although according to section 2.1.3, a compound value is made up of components, meaning the entire set of fields would have been encoded together if correct. Lenient decoding would first check for several isolated components encoded as base64 rather than decoding everything straight away and thus discarding the field delimiters. Base64 are generally described and exemplified to be used for binary data.
+A weakness of this approach is however that it only works with character sets in which semicolons and backslashes exists as the same codepoints as in ASCII. **Writers should thus stick to character sets in which semicolons and backslashes are represented by respectively hex `3B` and `5C`.**
+When it is not the case the most interoperable approach may be to quoted-printable escape hex `3B` and `5C` octets within components, performing no semicolon escaping before joining components with the hex `3B` octet (semicolon in ASCII), and then ultimately rely on consumers to split components before decoding them, which a reader is recommended to do.
+**When a reader split components before decoding them, escaped component trailing backslashes are handled correctly.**
+Readers should otherwise follow the same procedure as recommended for base64 encoded compound values, attempting to split the decoded value of a lone component.
 
 ### What is the `“\” CRLF` component production?
 The formal grammar (sec. 2.9) definition of a component, `strnosemi`, contains a completely undocumented `“\” CRLF` production whose meaning one can only guess at:
@@ -859,6 +837,7 @@ TODO: Categorize all IANA registered encodings, then describe how to encode each
 * Date and time format: ISO 8601 (sec. 1.2)
 * How do you handle control characters during encoding and decoding of textual values, permitted or not?
 * Interoperability with implementations that use non-CRLF line delimiters.
+* vCard feature support by various (popular) implementations.
 
 [spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [versit]:        https://en.wikipedia.org/wiki/Versit_Consortium

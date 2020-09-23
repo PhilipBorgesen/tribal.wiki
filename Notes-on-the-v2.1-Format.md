@@ -597,7 +597,7 @@ To differ compound value delimiter semicolons from value semicolons **any semico
 Semicolon escaping is only specified for compound values though: **Within non-compound values semicolons must not be escaped, nor should `\;` sequences be unescaped**.
 
 The specification furthermore details no escape sequence for backslashes and so **no component but the last of a compound value may end with a backslash**. An unintentional escape sequence will form if another component is to follow, wrongfully merging the two components into one.
-When a component does follow a problematic backslash, one fix is to utilize quoted-printable encoding and escape the backslash. If this is not done, an error should be raised.
+When a component does follow a problematic backslash, one fix is to [utilize quoted-printable encoding](#how-does-the-encoding-parameter-work-with-compound-values) and escape the backslash. If this is not done, an error should be raised.
 
 ### Exclusion of compound value components
 The `N`, `ADR`, and `ORG` properties are the only use cases of compound values within the specification, and for each of them only a single component is mandatory. The formal grammar of the `N` compound value for example supports up to five positional components but only requires one to be specified (sec. 2.9):

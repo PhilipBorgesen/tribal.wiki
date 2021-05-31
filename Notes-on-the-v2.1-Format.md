@@ -783,6 +783,14 @@ Update folding section:
 * Note: Most implementations represent quoted-printable formatted line breaks as `=0D=0A` followed by no soft line break.
 
 ## Character Set
+
+### Default character set: ASCII
+v2.1 vCards are by default encoded as clear-text ASCII (sec. 2.1.6) which applies to all parts of a vCard, not just the property values.
+The latter can be seen from section 2.9 which formally defines v2.1 vCards in terms of ASCII code points.
+While the standard provides a means to [override the default character set for individual property values](#how-do-you-specify-the-character-set-for-a-single-property-value), there is no such mechanism for groups, property names, or parameters; [those are restricted to 7-bit ASCII](#custom-identifiers--values).
+
+___________________
+
 Section 2.1.6:
 * The default character set is ASCII.
 * Overrides can be specified using the `CHARSET` parameter.

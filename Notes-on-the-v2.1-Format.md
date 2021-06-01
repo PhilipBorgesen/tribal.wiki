@@ -537,7 +537,19 @@ ___________________________________________________________________________
 ___________________________________________________________________________
 
 ### How do you specify the character set for a single property value?
-**TODO**: Choice of label (a charset may be identified by multiple different labels, and some charsets are supersets of others)
+
+TODO
+
+_____
+
+Choice of label (a charset may be identified by multiple different labels, and some charsets are supersets of others)
+
+* Section 2.1.6: Exemplifies ISO-8859-8, suggesting that the IANA-preferred MIME names should be used for declaring charsets (e.g. _not_ "ISO_8859-8", "csISOLatinHebrew" or "hebrew").
+  * None other examples are given in the specification, leaving us with little to refute or back this up.
+* Section 2.1.6: Overrides can be specified using the `CHARSET` parameter.
+* Section 2.1.6: Can be set on any property but may not make sense for all (character set of an image?)
+* RFC 1521 sec. 7.1.1: Character set strings are case-insensitive.
+* RFC 1521 sec. 7.1.1: "mail-sending software must always use the "lowest common denominator" character set possible". vCards should do the same to ensure the highest degree of compatibility.
 
 ## Values
 ### Default language: American English
@@ -835,35 +847,29 @@ Update folding section:
 ## Character Set
 
 Section 2.1.6:
-* Overrides can be specified using the `CHARSET` parameter.
 * Default can be overridden at the transport level to e.g. UTF-8
   * This implies that UTF-8 certainly should be a valid `CHARSET` parameter value, despite Microsoft Outlook not supporting it!
-* Can be set on any property but may not make sense for all (character set of an image?)
 * Any character set registered with the Internet Assigned Numbers Authority (IANA) can be specified *by the property parameter*.
   * https://www.iana.org/assignments/character-sets/character-sets.xhtml
   * Does not mean that any character set _should_ be used. Elaborate on the most commonly used character sets, historically, to suggest a sensible default set of encodings to support for reading (and writing).
   * Microsoft Outlook still not supports UTF-8 (verify!) and thus requires other charsets to be used when writing. Research which can be used while staying compatible with popular consumers such as Android, Gmail, Apple Contacts, etc. Note: Outlook uses Microsoft variations of the ISO-8859 encodings (e.g. windows-1250 instead of ISO-8859-1 and -15).
 * Exemplifies ISO-8859-8, suggesting at least the ISO-8859 family of encodings should be supported.
-  * Also suggests that the IANA-preferred MIME names should be used for declaring charsets (e.g. _not_ "ISO_8859-8", "csISOLatinHebrew" or "hebrew").
-  * None other examples are given in the specification, leaving us with little to refute or back this up.
 
 ```
 charsetval = <a character set string as defined in Section 7.1 of RFC 1521>
 ```
 RFC 1521 sec. 7.1.1:
-* Character set strings are case-insensitive.
 * US-ASCII and all ISO-8859 character sets should be supported.
 * Use of the ISO-646 charsets are explicitly discouraged, although valid.
   * Don't use these when writing vCards.
   * Support for reading is probably unnecessary; it does not seem like they ever have been used by vCard writers.
 * The ISO-2022 character sets are mentioned, making them candidates for support by vCard implementations.
-* "mail-sending software must always use the "lowest common denominator" character set possible". vCards should do the same to ensure the highest degree of compatibility.
 
 Produce a minimum set of character sets to support.
 * Writing: UTF-8 + the character sets required for compatibility with Outlook given that they also work with other large vendors.
 * Reading: UTF-8, ISO-8859, all character sets used by Outlook (windows-12XX, ...). Crawl the web for other candidates.
 
-* In the following IANA registered charsets `09`, `0A`, `0D`, and `20` may/does not mean HTAB, LF, CR, SP. Care must therefore be taken when encoding them.
+In the following IANA registered charsets `09`, `0A`, `0D`, and `20` may/does not mean HTAB, LF, CR, SP. Care must therefore be taken when encoding them.
   * ISO-2022 based encodings (verify)
   * EBCDIC based encodings (HTAB and LF differs)
   * Multi-byte encodings such as UTF-16 or JIS X 0208 used alone.

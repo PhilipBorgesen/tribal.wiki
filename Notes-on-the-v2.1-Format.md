@@ -505,10 +505,10 @@ Still according to section 2.1.6, **a v2.1 vCard can be defined and exchanged us
 
 While there may be cases where this is useful, such as including a vCard into an e-mail text verbatim (sec. 3.1.1), this feature should generally be avoided. **vCard writers should stick to ASCII as the default character set and override it explicitly on a property basis.**
 There is no use case for non-ASCII values in standard property parameters, and using non-ASCII characters in group identifiers achieves nothing that plain ASCII group identifers could not.
-Specifying a different default character set may save explicit `CHARSET` overrides on text-based properties but it comes at the risk of integrity loss: There is no means of recording the default override within the vCard so its contents may become garbled if ever separated from the override metadata. Passing such vCard via a channel that does not support character set metadata thus requires re-encoding it.
+Specifying a different default character set may save explicit `CHARSET` overrides on text-based properties but it comes at the risk of integrity loss: There is no means of recording the default override within the vCard so its contents may become garbled if ever separated from the override metadata. Passing such vCard via a channel that does not support character set metadata thus requires re-encoding the vCard.
 
 Meanwhile it is unclear which default character sets a lenient vCard reader should support.
-At face value the excerpt above could be taken to mean that vCards may be defined using any character set, but there are arguments against that:
+At face value the section 2.1.6 excerpt could be taken to mean that vCards may be defined using any character set, but there are arguments against that:
 
 1. The formal grammar explicitly defines a vCard in terms of ASCII code units. To be called a vCard, data must adhere to the formal grammar. If a vCard is transcoded into a different character set such that the glyphs are represented using different code units, then the transcoded data can no longer be called a vCard.
 

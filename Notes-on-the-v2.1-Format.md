@@ -851,6 +851,14 @@ Update folding section:
 
 ## Character Set
 
+### On which properties may the `CHARSET` parameter be used?
+
+The specification allows the `CHARSET` parameter to be set on any property but adds that "the use of this parameter on some properties may not make sense" (sec. 2.1.6).
+
+* Section 2.1.6: Can be set on any property but may not make sense for all (character set of an image?)
+
+__________
+
 Section 2.1.6:
 * Default can be overridden at the transport level to e.g. UTF-8
   * This implies that UTF-8 certainly should be a valid `CHARSET` parameter value, despite Microsoft Outlook not supporting it!

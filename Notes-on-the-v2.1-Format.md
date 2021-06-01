@@ -537,19 +537,24 @@ ___________________________________________________________________________
 ___________________________________________________________________________
 
 ### How do you specify the character set for a single property value?
+Every vCard property text value is limited to use characters from a single character set, [by default ASCII](#default-character-set-ascii).
+To use another character set in a value, the `CHARSET` parameter of the property should be set to the name of that character set (sec. 2.1.6), to which the specification refers to [RFC 1521][charset] for a definition (sec. 2.9).
+RFC 1521 in turn states that **character set names are case-insensitive** (sec. 7.1.1) and refers to the Internet Assigned Numbers Authority (IANA) for a [complete list of character set names][charsets].
 
-TODO
+The IANA registry lists multiple names for each character set, among these secondary aliases and a preferred MIME name.
+Since RFC 1521 documents MIME, **vCard writers should use the exact casing of the preferred MIME name** when specifing character sets in `CHARSET` parameters. This is what the vCard specification does in its only example of the `CHARSET` parameter (sec. 2.1.6).
+**Lenient vCard readers should meanwhile recognize a character set by any of its IANA registered names, independent of its casing.**
 
-_____
-
-Choice of label (a charset may be identified by multiple different labels, and some charsets are supersets of others)
-
-* Section 2.1.6: Exemplifies ISO-8859-8, suggesting that the IANA-preferred MIME names should be used for declaring charsets (e.g. _not_ "ISO_8859-8", "csISOLatinHebrew" or "hebrew").
-  * None other examples are given in the specification, leaving us with little to refute or back this up.
-* Section 2.1.6: Overrides can be specified using the `CHARSET` parameter.
-* Section 2.1.6: Can be set on any property but may not make sense for all (character set of an image?)
-* RFC 1521 sec. 7.1.1: Character set strings are case-insensitive.
-* RFC 1521 sec. 7.1.1: "mail-sending software must always use the "lowest common denominator" character set possible". vCards should do the same to ensure the highest degree of compatibility.
+**vCard writers should also follow the "lowest common denominator" practice set forth by RFC 1521**, to increase the chance that a recipient can decode their vCards. The practice is described in RFC 1521, sec. 7.1.1, a subsection of the section referred to by the vCard specification:
+> In general, mail-sending software must always use the "lowest common
+> denominator" character set possible.  For example, if a body contains
+> only US-ASCII characters, it must be marked as being in the US-ASCII
+> character set, not ISO-8859-1, which, like all the ISO-8859 family of
+> character sets, is a superset of US-ASCII.  More generally, if a
+> widely-used character set is a subset of another character set, and a
+> body contains only characters in the widely-used subset, it must be
+> labeled as being in that subset.  This will increase the chances that
+> the recipient will be able to view the mail correctly.
 
 ## Values
 ### Default language: American English
@@ -911,6 +916,8 @@ TODO: Categorize all IANA registered encodings, then describe how to encode each
 [updatedQp]:     https://tools.ietf.org/html/rfc2045#section-6.7
 [euc]:           https://en.wikipedia.org/wiki/Extended_Unix_Code
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
+[charset]:       https://tools.ietf.org/html/rfc1521#section-7.1.1
+[charsets]:      https://www.iana.org/assignments/character-sets/character-sets.xhtml
 [rfc4648]:       https://tools.ietf.org/html/rfc4648
 [rfc3548]:       https://tools.ietf.org/html/rfc3548
 [outOfBounds]:   https://en.wikipedia.org/wiki/Bounds_checking#Index_checking

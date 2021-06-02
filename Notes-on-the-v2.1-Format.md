@@ -561,7 +561,7 @@ Since RFC 1521 documents MIME, **vCard writers should use the exact casing of th
 The specification allows the `CHARSET` parameter to be set on any property but adds that "the use of this parameter on some properties may not make sense" (sec. 2.1.6).
 **A lenient reader should thus be able to handle a `CHARSET` parameter on any property** although not necessarily assign any special meaning to it.
 The use of alternative character sets only makes sense in the context of text and should thus only be specified on properties with text values, and only those using a different character set than the default.
-**A vCard writer should thus refrain from using the `CHARSET` parameter on properties with non-text values** such as the `PHOTO`, `BDAY`, `REV`, `UID`, `GEO`, `TZ`, and `VERSION` properties, not to mention the `BEGIN` and `END` delimiters.
+**A vCard writer should thus refrain from using the `CHARSET` parameter on properties with non-text values** such as the `PHOTO`, `BDAY`, `REV`, `UID`, `GEO`, `TZ`, and `VERSION` properties# .
 
 ## Values
 ### Default language: American English
@@ -570,8 +570,7 @@ Differing from later specifications which specify no default language, a v2.1 vC
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification (e.g. [RFC 5646][rfc5646], [RFC 4646][rfc4646], or [RFC 3066][rfc3066]) and require simplification before use in a v2.1 vCard.
 
 Note also that the `LANGUAGE` parameter "may be used on any property" although "the use of this parameter on some properties may not make sense" (sec. 2.1.7). In other words, **a lenient reader should be able to handle a `LANGUAGE` parameter on any property** although not necessarily assign any special meaning to it.
-While a case can be made for assigning a language to most property types it probably makes no sense for a writer to annotate properties such as `BDAY`, `REV`, `UID`, or `VERSION`. The `LANGUAGE` parameter should thus not be used on those.
-Any uncommon parameterization may lead naive readers to fail in spectacular ways.
+While a case can be made for assigning a language to most property types it probably makes no sense for a writer to annotate properties such as `BDAY`, `REV`, `UID`, or `VERSION`. The `LANGUAGE` parameter should thus not be used on those; any unexpected parameterization may cause naive readers to fail.
 
 ### May all property values be stored externally?
 Section 2.1.8 describes the `VALUE` parameter as declaring the location of the property's value:

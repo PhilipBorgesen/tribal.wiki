@@ -513,7 +513,7 @@ At face value the excerpt could be taken to mean that vCards may be defined usin
 
 3. The only example of a default override given by the specification is UTF-8 (sec. 2.1.6), a superset of the formal grammar. A vCard defined using UTF-8 can still abide to the formal grammar, and should do so.
 
-4. There exist character sets which does not even have the capability of encoding key vCard characters such as [colon](https://www.compart.com/en/unicode/charsets/Latin-greek-1) or [the ASCII letters](https://www.compart.com/en/unicode/charsets/greek7).
+4. There exist character sets which does not even have the capability of encoding key vCard characters such as the [colon](https://www.compart.com/en/unicode/charsets/Latin-greek-1) or [ASCII letters](https://www.compart.com/en/unicode/charsets/greek7).
 
 5. Section 1.1 of the specification says that "the encoding of this specification can be used in environments which are constrained to 7-bit transfer encodings" but any vCard defined in a character set that utilizes the high bit for vCard characters cannot. The EBCDIC character pages are examples of this as all the ASCII letters are mapped to bytes with the high bit set.
 
@@ -524,22 +524,22 @@ We note that vCards defined in compliance with the formal grammar can be support
 
 ___________________________________________________________________________
 > #### NOTE: Implementing a reader that supports any default character set
-> Because the character set may be overridden for individual properties a vCard reader cannot simply transcode its whole input to an internally understood encoding; 7-bit or 8-bit values must not be modified, so transcoding must be done in tandem with parsing to observe property value bounderies. It is not impossible to do so but the diversity of character set encodings in existence makes the efficient design of such universal reader a complicated topic.
+> Because the character set may be overridden for individual properties a v2.1 vCard reader cannot simply transcode its whole input to an internally understood encoding; 7-bit or 8-bit values must not be modified, so transcoding must be done in tandem with parsing to observe property value bounderies. It is not impossible to do so but the diversity of character set encodings in existence makes the efficient design of such universal reader a complicated topic.
 >
 > Even if the goal was a universal reader it is likely better to await specific default character set encodings to be encountered before adding support for them, compared to the huge task of implementing support for all possible character sets up front.
 ___________________________________________________________________________
 
-Specifying a different default character set when writing vCards may save explicit `CHARSET` overrides on text-based properties but comes at the risk of integrity loss: There is no means of recording the default override within a vCard so its contents may become garbled if ever separated from the override metadata. Passing such vCard via a channel that does not support character set metadata thus also requires re-encoding the vCard.
+Specifying a different default character set when _writing_ vCards may save explicit `CHARSET` overrides on text-based properties but comes at the risk of integrity loss: There is no means of recording the default override within a vCard so its contents may become garbled if ever separated from the override metadata. Passing such vCard via a channel that does not support character set metadata thus also requires re-encoding the vCard.
 While there may be cases where overriding the default character set is useful, such as including a vCard into an e-mail text verbatim (sec. 3.1.1), this feature should therefore generally be avoided. **vCard writers should stick to ASCII as the default character set and override it explicitly on a property basis.**
 
-Finally **if a vCard writer absolutely needs to override the default character set then use UTF-8**.
+However **if a vCard writer absolutely needs to override the default character set then use UTF-8**.
 UTF-8 is compliant with the formal grammar and is the default encoding of strings in many programming languages.
 There is hence a _chance_ that the produced vCard will be read correctly even if the reader does not support alternative default character sets or the override metadata becomes lost.
 
 ### How do you specify the character set for a single property value?
 Every vCard property text value is limited to use characters from a single character set, [by default ASCII](#default-character-set-ascii).
 To use another character set in a value, the `CHARSET` parameter of the property should be set to the name of that character set (sec. 2.1.6), to which the specification refers to [RFC 1521][charset] for a definition (sec. 2.9).
-RFC 1521 in turn states that **character set names are case-insensitive** (sec. 7.1.1) and refers to the Internet Assigned Numbers Authority (IANA) for a [complete list of character set names][charsets].
+RFC 1521 in turn states that **character set names are case-insensitive** (sec. 7.1.1) and refers to the Internet Assigned Numbers Authority (IANA) for [a complete list of character set names][charsets].
 
 The IANA registry lists multiple names for each character set, among these secondary aliases and a preferred MIME name.
 Since RFC 1521 documents MIME, **vCard writers should use the exact casing of the preferred MIME name** when specifing character sets in `CHARSET` parameters. This is what the vCard specification does in its only example of the `CHARSET` parameter (sec. 2.1.6).
@@ -560,7 +560,7 @@ Since RFC 1521 documents MIME, **vCard writers should use the exact casing of th
 The specification allows the `CHARSET` parameter to be set on any property but adds that "the use of this parameter on some properties may not make sense" (sec. 2.1.6).
 **A lenient reader should thus be able to handle a `CHARSET` parameter on any property** although not necessarily assign any special meaning to it.
 The use of alternative character sets only makes sense in the context of text and should thus only be specified on properties with text values, and only those using a different character set than the default.
-**A vCard writer should thus refrain from using the `CHARSET` parameter on properties with non-text values** such as the `PHOTO`, `BDAY`, `REV`, `UID`, `GEO`, `TZ`, and `VERSION` properties# .
+**A vCard writer should thus refrain from using the `CHARSET` parameter on properties with non-text values** such as the `PHOTO`, `BDAY`, `REV`, `UID`, `GEO`, `TZ`, and `VERSION` properties.
 
 ## Values
 ### Default language: American English

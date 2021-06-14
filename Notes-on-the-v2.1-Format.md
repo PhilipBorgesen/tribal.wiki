@@ -851,43 +851,30 @@ Update folding section:
 * [A fold should not be introduced after a backslash in a compound value](#compound-value-encoding-considerations) (also added link to folding section from compound value section)
 
 ## Character Set
+Any character set registered with the Internet Assigned Numbers Authority (IANA) can be specified _by the property parameter_ (sec. 2.1.6), but this does not mean that any character set _should_ be used.
 
-Section 2.1.6:
-* Default can be overridden at the transport level to e.g. UTF-8
-  * This implies that UTF-8 certainly should be a valid `CHARSET` parameter value, despite Microsoft Outlook not supporting it!
-* Any character set registered with the Internet Assigned Numbers Authority (IANA) can be specified *by the property parameter*.
-  * https://www.iana.org/assignments/character-sets/character-sets.xhtml
-  * Does not mean that any character set _should_ be used. Elaborate on the most commonly used character sets, historically, to suggest a sensible default set of encodings to support for reading (and writing).
-  * Microsoft Outlook still not supports UTF-8 (verify!) and thus requires other charsets to be used when writing. Research which can be used while staying compatible with popular consumers such as Android, Gmail, Apple Contacts, etc. Note: Outlook uses Microsoft variations of the ISO-8859 encodings (e.g. windows-1250 instead of ISO-8859-1 and -15).
-* Exemplifies ISO-8859-8, suggesting at least the ISO-8859 family of encodings should be supported.
+Give examples of character sets that are problematic by assigning other glyphs to the code units of newline, carriage return, tab, and space or not featuring glyphs for those characters at all. Describe how they may be used anyway through careful encoding. Examples:
+* ISO-2022 based encodings (verify)
+* EBCDIC based encodings (HTAB and LF differs)
+* Multi-byte encodings such as UTF-16 or JIS X 0208 used alone.
+  * The ISO-2022 and EUC multibyte encodings combined with ASCII can generally be specified alone.
+* Some encodings, usually used with ISO-2022 or EUC, do not specify any code points for HTAB, LF, CR, SP nor any glyphs taking up the code points used in ASCII.
+* RFC 1521 sec. 7.1.1 explicitly discourages use of the ISO-646 character sets. vCard writers should not use those. There is no evidence that they ever have been used in vCards so support for reading is probably unnecessary as well.
 
-```
-charsetval = <a character set string as defined in Section 7.1 of RFC 1521>
-```
-RFC 1521 sec. 7.1.1:
-* US-ASCII and all ISO-8859 character sets should be supported.
-* Use of the ISO-646 charsets are explicitly discouraged, although valid.
-  * Don't use these when writing vCards.
-  * Support for reading is probably unnecessary; it does not seem like they ever have been used by vCard writers.
-* The ISO-2022 character sets are mentioned, making them candidates for support by vCard implementations.
+To suggest a sensible default set of encodings to support for reading (and writing):
+* Elaborate on the most commonly used character sets, historically.
+* Research which character sets can be used while staying compatible with popular consumers such as Android, Gmail, Apple Contacts, etc.
 
-Produce a minimum set of character sets to support.
+Produce a minimum set of character sets to support beyond ASCII, which is required by the specification.
 * Writing: UTF-8 + the character sets required for compatibility with Outlook given that they also work with other large vendors.
+  * If Outlook still does not support UTF-8, warn against this. Otherwise warn that past versions until version XXXX did not support UTF-8.
+  * Call out Outlook for not supporting UTF-8, despite it is registered with the IANA and even is exemplified as a default encoding override by the vCard specification (sec. 2.1.6).
 * Reading: UTF-8, ISO-8859, all character sets used by Outlook (windows-12XX, ...). Crawl the web for other candidates.
-
-In the following IANA registered charsets `09`, `0A`, `0D`, and `20` may/does not mean HTAB, LF, CR, SP. Care must therefore be taken when encoding them.
-  * ISO-2022 based encodings (verify)
-  * EBCDIC based encodings (HTAB and LF differs)
-  * Multi-byte encodings such as UTF-16 or JIS X 0208 used alone.
-    * The ISO-2022 and EUC multibyte encodings combined with ASCII can generally be specified alone.
-  * Some encodings, usually used with ISO-2022 or EUC, do not specify any code points for HTAB, LF, CR, SP nor any glyphs taking up the code points used in ASCII.
-
-TODO: Categorize all IANA registered encodings, then describe how to encode each of them:
-* ISO-646 compatible (meaning HTAB, LF, CR, and SP have ASCII mappings)
-* ISO-2022 based encodings
-* Multi-byte encodings
-* EBCDIC based encodings
-* Other
+  * UTF-8 is the common choice of character set by non-Microsoft writers. It is a superset of ASCII and is thus a good default character set encoding to use in a reader even if the default character set has not been overridden explicitly, potentially with a windows-1251 fallback for invalid UTF-8 sequences.
+  * Sec. 2.1.6 exemplifies ISO-8859-8 which suggests that at least the ISO-8859 family of encodings should be supported. The vCard specification also refers to RFC 1521 which similarly recommends that the ISO-8859 character sets should be supported.
+  * Outlook uses Microsoft variations of the ISO-8859 encodings (e.g. windows-1250 instead of ISO-8859-1 and -15).
+    * Note that Outlook is a commonly used producer of v2.1 vCards.
+* Maybe: The ISO-2022 character sets, mentioned by RFC 1521 sec. 7.1.1 which is referred to by the vCard formal grammar (sec. 2.9).
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)

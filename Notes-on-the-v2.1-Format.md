@@ -20,13 +20,14 @@ The specification itself has several weak points, incl. inconsistencies and what
    3. [Key-less parameters](#key-less-parameters)
 5. [Encoding](#encoding)
    1. [Default encoding: ASCII](#default-encoding-ascii)
-   2. [8-bit encoded values are allowed](#8-bit-encoded-values-are-allowed)
-   3. [Analysis of the 7-bit encoding](#analysis-of-the-7-bit-encoding)
-   4. [Analysis of the 8-bit encoding](#analysis-of-the-8-bit-encoding)
-   5. [Analysis of the quoted-printable encoding](#analysis-of-the-quoted-printable-encoding) 
-   6. [Analysis of the base64 encoding](#analysis-of-the-base64-encoding) 
-   7. [Dealing with inconsistent encoding restrictions](#dealing-with-inconsistent-encoding-restrictions)
-   8. [Selecting an encoding](#selecting-an-encoding)
+   2. [Do not use redundant encodings](#do-not-use-redundant-encodings)
+   3. [8-bit encoded values are allowed](#8-bit-encoded-values-are-allowed)
+   4. [Analysis of the 7-bit encoding](#analysis-of-the-7-bit-encoding)
+   5. [Analysis of the 8-bit encoding](#analysis-of-the-8-bit-encoding)
+   6. [Analysis of the quoted-printable encoding](#analysis-of-the-quoted-printable-encoding) 
+   7. [Analysis of the base64 encoding](#analysis-of-the-base64-encoding) 
+   8. [Dealing with inconsistent encoding restrictions](#dealing-with-inconsistent-encoding-restrictions)
+   9. [Selecting an encoding](#selecting-an-encoding)
 6. [Character Sets](#character-sets)
    1. [Default character set: ASCII](#default-character-set-ascii)
    2. [How do you specify the character set for a single property value?](#how-do-you-specify-the-character-set-for-a-single-property-value)
@@ -298,8 +299,6 @@ When parsing vCard parameters and determining the parameter key from a standalon
 v2.1 vCards are by default encoded as clear-text ASCII ([7-bit](#analysis-of-the-7-bit-encoding)) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9).
 By setting the `ENCODING` parameter accordingly the encoding of inline property values may be changed to either full [8-bit](#analysis-of-the-8-bit-encoding), [quoted-printable](#analysis-of-the-quoted-printable-encoding), or [base64](#analysis-of-the-base64-encoding) as defined by the vCard specification.
 
-Even though the `ENCODING` parameter may be used on any property (sec. 2.1.5) **there are good reasons for a vCard writer not to specify an `ENCODING` parameter when the default suffices**: Any unnecessary override is unexpected, and any unexpected parameterization may cause a reader to fail. One can easily imagine that a reader will have problems determining the version of a vCard if the `VERSION` property has been specified as `VERSION;ENCODING=BASE64:Mi4x`, or even `VERSION;ENCODING=7BIT:2.1` if the reader merely scans for the plain string `VERSION:2.1`.
-
 **vCards may also be defined and exchanged using other encodings than 7-bit** (sec. 2.1.5):
 > Some transports (e.g., MIME based electronic mail) may also provide an encoding property at
 > the transport wrapper level. This property can be used in these cases for transporting **a vCard
@@ -316,6 +315,9 @@ Finally while not mentioned by the textual description, according to the formal 
 ```
 pencodingval = “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64” / “X-” word
 ```
+
+### Do not use redundant encodings
+Even though the `ENCODING` parameter may be used on any property (sec. 2.1.5) **there are good reasons for a vCard writer not to specify an `ENCODING` parameter when the default suffices**: Any unnecessary override is unexpected, and any unexpected parameterization may cause a reader to fail. One can easily imagine that a reader will have problems determining the version of a vCard if the `VERSION` property has been specified as `VERSION;ENCODING=BASE64:Mi4x`, or even `VERSION;ENCODING=7BIT:2.1` if the reader merely scans for the plain string `VERSION:2.1`.
 
 ### 8-bit encoded values are allowed
 While 8-bit encoding clearly is supported as a valid `ENCODING` parameter option by both the textual description (sec. 2.1.5) and formal grammar (sec. 2.9), curiously the formal grammar does not list 8-bit data as actual permissible _values to be set_:

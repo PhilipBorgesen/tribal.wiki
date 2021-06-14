@@ -298,7 +298,9 @@ When parsing vCard parameters and determining the parameter key from a standalon
 v2.1 vCards are by default encoded as clear-text ASCII ([7-bit](#analysis-of-the-7-bit-encoding)) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9).
 By setting the `ENCODING` parameter accordingly the encoding of inline property values may be changed to either full [8-bit](#analysis-of-the-8-bit-encoding), [quoted-printable](#analysis-of-the-quoted-printable-encoding), or [base64](#analysis-of-the-base64-encoding) as defined by the vCard specification.
 
-**vCards may also be expressed, labelled and exchanged using other encodings than 7-bit** (sec. 2.1.5):
+Even though the `ENCODING` parameter may be used on any property (sec. 2.1.5) **there are good reasons for a vCard writer not to specify an `ENCODING` parameter when the default suffices**: Any unnecessary override is unexpected, and any unexpected parameterization may cause a reader to fail. One can easily imagine that a reader will have problems determining the version of a vCard if the `VERSION` property has been specified as `VERSION;ENCODING=BASE64:Mi4x`, or even `VERSION;ENCODING=7BIT:2.1` if the reader merely scans for the plain string `VERSION:2.1`.
+
+**vCards may also be defined and exchanged using other encodings than 7-bit** (sec. 2.1.5):
 > Some transports (e.g., MIME based electronic mail) may also provide an encoding property at
 > the transport wrapper level. This property can be used in these cases for transporting **a vCard
 > data stream that has been defined using a default encoding other than 7-bit** (e.g., 8-bit).
@@ -488,7 +490,7 @@ When it comes to encoding binary data, choosing an encoding boils down to many o
 
 In summary, writers should generally:
 
-* **Select the `7BIT` encoding for text containing only printable ASCII code points.**
+* **Select the `7BIT` encoding for text containing only printable ASCII code points.** Do not specify `ENCODING=7BIT` explicitly when it is the default.
 * **Select the `8BIT` encoding for text incompatible with `7BIT` yet void of `0D` `0A` octet sequences.**
 * **Select the `QUOTED-PRINTABLE` encoding for text containing formatted line breaks.**
 * **Select the `BASE64` encoding for binary data.**
@@ -846,16 +848,6 @@ Update folding section:
 * Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
 * [A fold should not be introduced after a backslash in a compound value](#compound-value-encoding-considerations) (also added link to folding section from compound value section)
 
----------
-
-* The `ENCODING` and `CHARSET` parameters may be used on any property (sec. 2.1.5, 2.1.6); some combinations might not make sense though, such as declaring the charset of an image.
-  * `ENCODING` always makes sense since the default encoding may be changed.
-  * `CHARSET` also makes sense for all text-based values, since the default charset may be changed.
-  * Discourage use on VERSION properties and VCARD delimiters (which aren't properties).
-
-* Alternative interpretation of base64: No folding is performed, just line breaks. The end of the property occurs after two line breaks.
-* Note: Most implementations represent quoted-printable formatted line breaks as `=0D=0A` followed by no soft line break.
-
 ## Character Set
 
 Section 2.1.6:
@@ -897,6 +889,8 @@ TODO: Categorize all IANA registered encodings, then describe how to encode each
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
+* Alternative interpretation of base64: No folding is performed, just line breaks. The end of the property occurs after two line breaks.
+* Note: Most implementations represent quoted-printable formatted line breaks as `=0D=0A` followed by no soft line break.
 * How do you handle control characters during encoding and decoding of textual values, permitted or not?
 * Interoperability with implementations that use non-CRLF line delimiters.
 * vCard feature support by various (popular) implementations.

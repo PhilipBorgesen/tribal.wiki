@@ -186,8 +186,13 @@ Finally also note that section 2.8.1 explicitly specifies the extension prefix `
 Section 2.1.2 says:
 > The property name, along with **an optional grouping label**, must appear as the first characters on a line.
 
-This clearly indicates that a property can be prefixed with a _single_ group name, something which section 2.1.4.2 supports:
-> The Property Grouping is identified by a character string prefix to the property name; separated by the Period character (ASCII decimal 46).
+This clearly indicates that a property can be prefixed with a _single_ group name, something which the definite noun phrases of section 2.1.4.2 support:
+> A _Property Grouping_ is the definition of a method for specifying a collection of related
+> properties within a vCard object. There is no requirement on a vCard reader that it preserve **the
+> property group name**. However, the vCard reader is required to preserve the grouping of the
+> properties.
+>
+> **The Property Grouping is identified by a character string prefix to the property name**; separated by the Period character (ASCII decimal 46).
 
 Yet again the formal grammar (sec 2.9) differs with its `groups` definition, which indicates that multiple groups may be assigned to a single property:
 ```

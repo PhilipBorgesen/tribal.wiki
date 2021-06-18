@@ -885,6 +885,7 @@ Produce a minimum set of character sets to support beyond ASCII, which is requir
 * Date and time format: ISO 8601 (sec. 1.2)
 * Alternative interpretation of base64: No folding is performed, just line breaks. The end of the property occurs after two line breaks.
 * Note: Most implementations represent quoted-printable formatted line breaks as `=0D=0A` followed by no soft line break.
+* For which properties may the `TYPE` parameter be set, and to which values?
 * How do you handle control characters during encoding and decoding of textual values, permitted or not?
 * Interoperability with implementations that use non-CRLF line delimiters.
 * vCard feature support by various (popular) implementations.

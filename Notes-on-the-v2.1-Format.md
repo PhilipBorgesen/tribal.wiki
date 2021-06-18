@@ -108,7 +108,7 @@ vcard      = “BEGIN:VCARD” CRLF
              “END:VCARD”
 vcard_file = vcard *(CRLF vcard) [CRLF]
 ```
-Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited — not terminated — by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility. While a terminating CRLF aligns with the formal grammar of later vCard versions, potentially allowing simple v2.1 vCards to be read by more implementations, it could cause problems with v2.1 implementations that strictly adhere to section 2.1.3. The safest bet may be to mimic Outlook and **include an extraneous, terminating CRLF**.
+Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited — not terminated — by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility. While a terminating CRLF aligns with the formal grammar of later vCard versions, potentially allowing simple v2.1 vCards to be read by more implementations, it could also cause problems with v2.1 implementations that strictly adhere to section 2.1.3. The safest bet may be to mimic Outlook and **include an extraneous, terminating CRLF**.
 
 ### Final END:VCARD is optional
 **vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):

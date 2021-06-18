@@ -817,7 +817,7 @@ While these folding rules are what makes sense, the _only_ folding example of un
 >     NOTE:This is a very long description
 >       that exists on a long line.
 
-Because the only way for the above to unfold cleanly is by removing both of the two spaces that begin the continued line, some misled implementations will greedily collapse all tabs and spaces that follow a CRLF. To avoid such decoding corruptions in recipients, **writers should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces.**
+Because the only way for the above to unfold cleanly is to remove both the CRLF _and_ the first of the two spaces that begin the continued line, some misled implementations will greedily collapse all tabs and spaces that follow a CRLF. To avoid such decoding corruptions in recipients, **writers should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces.**
 
 As a final highlight it should be noted that the four-space (or single tab) folds of base64-encoded values in sections 2.2.3, 2.5.3, and 2.6.3 _are_ valid: The `base64` encoding is specified [in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
 

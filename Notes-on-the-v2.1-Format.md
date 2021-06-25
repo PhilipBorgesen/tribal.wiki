@@ -846,7 +846,7 @@ Later specifications recommend what amounts to a **line length limit of 75 chara
 If you are to embed the vCard into other protocols, [notably mail][mailLimits], there might be other line limitations.
 
 ### When should a property NOT be folded?
-In summary a property should not be folded
+In summary of all previous sections a property should not be folded
 * [after a backslash occurring within a compound value component](#what-is-the--crlf-component-production).
 * [before horizontal tabs and/or spaces](#how-do-you-actually-foldunfold).
 * [at the whitespace allowed within vCard delimiters](#can-delimiters-be-folded).

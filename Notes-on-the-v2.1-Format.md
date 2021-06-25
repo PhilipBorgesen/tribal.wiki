@@ -848,9 +848,12 @@ If you are to embed the vCard into other protocols, [notably mail][mailLimits], 
 ### When should a property NOT be folded?
 In summary of all previous sections a property should not be folded
 * [after a backslash occurring within a compound value component](#what-is-the--crlf-component-production).
-* [before horizontal tabs and/or spaces](#how-do-you-actually-foldunfold).
+* [before a sequence of multiple horizontal tabs and/or spaces](#how-do-you-actually-foldunfold).
 * [at the whitespace allowed within vCard delimiters](#can-delimiters-be-folded).
 * [within a `quoted-printable` encoded value](#can-quoted-printable-encoded-values-be-folded).
+
+Since properties rarely are observed folded within their parameter lists it is safest to refrain from folding properties at these positions.
+Some implementations might not even be able to handle [the superfluous whitespace surrounding parameter delimiters](#extra-parameter-whitespace) that enables such folding.
 
 ### I want to fold, but there is no whitespace...
 In that case, here are your options:

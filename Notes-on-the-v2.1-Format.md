@@ -528,8 +528,12 @@ At face value the excerpt could be taken to mean that vCards may be defined usin
 
 6. There is no evidence that vCards defined using non-ASCII-based character sets ever have been in active use.
 
-A more pragmatic interpretation is thus that **lenient vCard readers may support vCards defined using other default character sets than ASCII** although supporting anything other than supersets of the formal grammar is needlessly cumbersome.
-We note that vCards defined in compliance with the formal grammar can be supported with little effort regardless of the actual character set used: As the data remains the same structurally, a default override only changes which decoder to use for property values with no explicit `CHARSET` parameter.
+A more pragmatic interpretation is thus that **lenient vCard readers should be able to parse vCards defined with ASCII code units regardless of the exact default character set used**. They may parse vCard-like data in other character encodings as well but such support appears irrelevant.
+
+Note that vCards defined in compliance with the formal grammar can be supported with little effort regardless of the actual character set used.
+As the data remains the same structurally, a default override only changes which decoder to use for property values with no explicit `CHARSET` parameter, and being able to parse a vCard does not mean being able to decode and use its every property value.
+A reader may safely ignore any property it does not use and it may raise an error upon accessing any value in a character set that it does not support.
+After all the specification only requires support for ASCII; any character set beyond that is optional (sec. 5).
 
 ___________________________________________________________________________
 > #### NOTE: Implementing a reader that supports any default character set

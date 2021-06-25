@@ -680,10 +680,10 @@ Some properties have compound values that are semicolon-delimited into component
 Special rules apply for these in addition to those discussed for [normal property values](#values):
 
 ### Semicolons in compound values
-To differ compound value delimiter semicolons from value semicolons **any semicolon that appears within a component must be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
+To differ compound value delimiters from component value semicolons **any semicolon that appears within a component must be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
 Semicolon escaping is only specified for compound values though: **Within non-compound values semicolons must not be escaped, nor should `\;` sequences be unescaped**.
 
-The specification furthermore details no escape sequence for backslashes and so **no component but the last of a compound value may end with a backslash**. An unintentional escape sequence will form if another component is to follow, wrongfully merging the two components into one.
+The specification furthermore details no escape sequence for backslashes and so **no component but the last of a compound value may end with a backslash**. An unintentional `\;` escape sequence will form if another component is to follow, wrongfully merging the two components into one.
 When a component does follow a problematic backslash, one fix is to [utilize quoted-printable encoding](#how-does-the-encoding-parameter-work-with-compound-values) and escape the backslash. If this is not done, an error should be raised.
 
 ### Exclusion of compound value components
@@ -736,16 +736,17 @@ If a single fragment is present that fragment should be assumed to be the encodi
 If multiple fragments are present the producer can be assumed to have encoded each component on its own as semicolons are not part of the base64 alphabet.
 It is expected that this approach will work well since `ADR` and `N` properties generally utilize multiple components while post office box identifiers, family names, and organization names generally do not contain semicolons.
 
-A strength of the [quoted-printable encoding](#analysis-of-the-quoted-printable-encoding) is that it can be performed to yield identical results no matter whether a consumer assumes the compound value or its components to have been encoded: **Escape semicolons within components, do not quoted-printable escape `;` or `\;` sequences**, and splitting components after decoding will yield the same result as splitting them before.
+A strength of the [quoted-printable encoding](#analysis-of-the-quoted-printable-encoding) is that it can be performed to yield identical results no matter whether a consumer assumes the compound value or its components to have been encoded.
+If you **backslash escape semicolons within components and do not quoted-printable escape `\;` sequences or `;` delimiters** then splitting components after quoted-printable decoding will yield the same result as splitting them before.
 This unique characteristic makes quoted-printable encoding compliant with both of the otherwise conflicting textual and formal requirements, meaning **quoted-printable is the best method to encode compound values with formatted line breaks or non-ASCII characters**.
 
-A weakness of this approach is however that it only works with character sets in which semicolons and backslashes exists as the same codepoints as in ASCII. **Writers should thus stick to character sets in which semicolons and backslashes are represented by respectively hex `3B` and `5C`.**
-When it is not the case the most interoperable approach may be to quoted-printable escape hex `3B` and `5C` octets within components, performing no semicolon escaping before joining components with the hex `3B` octet (semicolon in ASCII), and then ultimately rely on consumers to split components before decoding them, which a reader is recommended to do.
+A weakness of this approach is however that it only works with character sets in which semicolons and backslashes exist as the same codepoints as in ASCII. **Writers should thus stick to character sets in which semicolons and backslashes are represented by respectively hex `3B` and `5C`.**
+When it is not the case the most interoperable approach may be to quoted-printable escape hex `3B` and `5C` octets within components, perform no semicolon backslash escaping before joining components with the hex `3B` octet (semicolon in ASCII), and then ultimately rely on consumers to split components before decoding them, which a reader is recommended to do.
 **When a reader split components before decoding them, escaped component trailing backslashes are handled correctly.**
-Readers should otherwise follow the same procedure as recommended for base64 encoded compound values, attempting to split the decoded value of a lone component.
+Readers should otherwise follow the same procedure as recommended for base64 encoded compound values and attempt to split the decoded value of a lone component.
 
 ### What is the `“\” CRLF` component production?
-The formal grammar (sec. 2.9) definition of a component, `strnosemi`, contains a completely undocumented `“\” CRLF` production whose meaning one can only guess at:
+The formal grammar (sec. 2.9) definition of a component, `strnosemi`, contains a completely undocumented `“\” CRLF` rule whose meaning one can only guess at:
 ```
 strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
           ; To include a semicolon in this string, it must be escaped
@@ -857,7 +858,7 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 
 Update folding section:
 * Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
-* [A fold should not be introduced after a backslash in a compound value](#compound-value-encoding-considerations) (also added link to folding section from compound value section)
+* [A fold should not be introduced after a backslash in a compound value](#what-is-the--crlf-component-production) (also added link to folding section from compound value section)
 
 ## Character Set
 Any character set registered with the Internet Assigned Numbers Authority (IANA) can be specified _by the property parameter_ (sec. 2.1.6), but this does not mean that any character set _should_ be used.

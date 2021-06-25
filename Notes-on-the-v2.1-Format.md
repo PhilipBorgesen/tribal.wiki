@@ -51,7 +51,8 @@ The specification itself has several weak points, incl. inconsistencies and what
    5. [Can property names be folded?](#can-property-names-be-folded)
    6. [Can quoted-printable encoded values be folded?](#can-quoted-printable-encoded-values-be-folded)
    7. [When should a property be folded?](#when-should-a-property-be-folded)
-   8. [I want to fold, but there is no whitespace...](#i-want-to-fold-but-there-is-no-whitespace)
+   8. [When should a property NOT be folded?](#when-should-a-property-not-be-folded)
+   9. [I want to fold, but there is no whitespace...](#i-want-to-fold-but-there-is-no-whitespace)
 
 ## Identification
 ### File extension and media type
@@ -844,6 +845,13 @@ Later specifications recommend what amounts to a **line length limit of 75 chara
 
 If you are to embed the vCard into other protocols, [notably mail][mailLimits], there might be other line limitations.
 
+### When should a property NOT be folded?
+In summary a property should not be folded
+* [after a backslash occurring within a compound value component](#what-is-the--crlf-component-production).
+* [before horizontal tabs and/or spaces](#how-do-you-actually-foldunfold).
+* [at the whitespace allowed within vCard delimiters](#can-delimiters-be-folded).
+* [within a `quoted-printable` encoded value](#can-quoted-printable-encoded-values-be-folded).
+
 ### I want to fold, but there is no whitespace...
 In that case, here are your options:
 * You can [insert whitespace after any of the `;` parameter delimiters](#extra-parameter-whitespace) and then fold there.
@@ -858,7 +866,6 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 
 Update folding section:
 * Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
-* [A fold should not be introduced after a backslash in a compound value](#what-is-the--crlf-component-production) (also added link to folding section from compound value section)
 
 ## Character Set
 Any character set registered with the Internet Assigned Numbers Authority (IANA) can be specified _by the property parameter_ (sec. 2.1.6), but this does not mean that any character set _should_ be used.

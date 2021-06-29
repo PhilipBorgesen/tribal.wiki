@@ -886,15 +886,34 @@ To suggest a sensible default set of encodings to support for reading (and writi
 * Research which character sets can be used while staying compatible with popular consumers such as Android, Gmail, Apple Contacts, etc.
 
 Produce a minimum set of character sets to support beyond ASCII, which is required by the specification.
-* Writing: UTF-8 + the character sets required for compatibility with Outlook given that they also work with other large vendors.
-  * If Outlook still does not support UTF-8, warn against this. Otherwise warn that past versions until version XXXX did not support UTF-8.
-  * Call out Outlook for not supporting UTF-8, despite it is registered with the IANA and even is exemplified as a default encoding override by the vCard specification (sec. 2.1.6).
-* Reading: UTF-8, ISO-8859, all character sets used by Outlook (windows-12XX, ...). Crawl the web for other candidates.
-  * UTF-8 is the common choice of character set by non-Microsoft writers. It is a superset of ASCII and is thus a good default character set encoding to use in a reader even if the default character set has not been overridden explicitly, potentially with a windows-1251 fallback for invalid UTF-8 sequences.
+* Writing: UTF-8
+  * Warn that Outlook versions until version XXXX did not support UTF-8.
+* Reading: UTF-8, ISO-8859, SHIFT_JIS, all character sets used by Outlook (windows-12XX, ...). Crawl the web for other candidates.
+  * UTF-8 is the common choice of character set by non-Microsoft writers. It is a superset of ASCII and is thus a good default character set encoding to use in a reader even if the default character set has not been overridden explicitly, potentially with a windows-1252 fallback for invalid UTF-8 sequences.
   * Sec. 2.1.6 exemplifies ISO-8859-8 which suggests that at least the ISO-8859 family of encodings should be supported. The vCard specification also refers to RFC 1521 which similarly recommends that the ISO-8859 character sets should be supported.
   * Outlook uses Microsoft variations of the ISO-8859 encodings (e.g. windows-1250 instead of ISO-8859-1 and -15).
     * Note that Outlook is a commonly used producer of v2.1 vCards.
 * Maybe: The ISO-2022 character sets, mentioned by RFC 1521 sec. 7.1.1 which is referred to by the vCard formal grammar (sec. 2.9).
+
+v2.1 vCards using the following character sets have been found via Google:
+* `UTF-8`
+* `UTF-7`
+* `ISO-8859-1`
+* `ISO-8859-5`
+* `ISO-8859-13`
+* `gb2312`
+* `SHIFT_JIS`
+* `ks_c_5601-1987`
+* `windows-874`
+* `windows-1250`
+* `windows-1251`
+* `windows-1252`
+* `windows-1253`
+* `windows-1254`
+* `windows-1255`
+* `windows-1256`
+* `us-ascii`
+* `macintosh`
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)

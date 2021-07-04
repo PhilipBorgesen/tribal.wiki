@@ -32,6 +32,8 @@ The specification itself has several weak points, incl. inconsistencies and what
    1. [Default character set: ASCII](#default-character-set-ascii)
    2. [How do you specify the character set for a single property value?](#how-do-you-specify-the-character-set-for-a-single-property-value)
    3. [On which properties may the `CHARSET` parameter be used?](#on-which-properties-may-the-charset-parameter-be-used)
+   4. [Which character sets may a writer use?](#which-character-sets-may-a-writer-use)
+   5. [Which character sets should a reader support?](#which-character-sets-should-a-reader-support)
 7. [Values](#values)
    1. [Default language: American English](#default-language-american-english)
    2. [May all property values be stored externally?](#may-all-property-values-be-stored-externally)
@@ -525,7 +527,7 @@ At face value the excerpt could be taken to mean that vCards may be defined usin
 
 4. There exist character sets which does not even have the capability of encoding key vCard characters such as the [colon](https://www.compart.com/en/unicode/charsets/Latin-greek-1) or [ASCII letters](https://www.compart.com/en/unicode/charsets/greek7).
 
-5. Section 1.1 of the specification says that "the encoding of this specification can be used in environments which are constrained to 7-bit transfer encodings" but any vCard defined in a character set that utilizes the high bit for vCard characters cannot. The EBCDIC character pages are examples of this as all the ASCII letters are mapped to bytes with the high bit set.
+5. Section 1.1 of the specification says that "the encoding of this specification can be used in environments which are constrained to 7-bit transfer encodings" but any vCard defined in a character set that utilizes the high bit for vCard characters cannot. The EBCDIC character pages are examples of this as all the ASCII letters are mapped to octets with the high bit set.
 
 6. There is no evidence that vCards defined using non-ASCII-based character sets ever have been in active use.
 
@@ -575,6 +577,65 @@ The specification allows the `CHARSET` parameter to be set on any property but a
 **A lenient reader should thus be able to handle a `CHARSET` parameter on any property** although not necessarily assign any special meaning to it.
 The use of alternative character sets only makes sense in the context of text and should thus only be specified on properties with text values, and only those using a different character set than the default.
 **A vCard writer should thus refrain from using the `CHARSET` parameter on properties with non-text values** such as the `PHOTO`, `BDAY`, `REV`, `UID`, `GEO`, `TZ`, and `VERSION` properties.
+
+### Which character sets may a writer use?
+Officially a v2.1 vCard writer may encode a property value using any of the [character sets registered with the Internet Assigned Numbers Authority (IANA)][charsets] (sec. 2.1.6) but this does not mean that any character set _should_ be used.
+For example [UTF-7 is considered obsolete][utf7obsolete] and is prohibited by many specifications due to security implications.
+
+Other character sets may be problematic to use because they assign other glyphs to the ASCII code units for newline, carriage return, tab, or space; encode those characters differently; or do not feature glyphs for those characters at all. Character sets that 1) belong to the EBCDIC family, 2) are multi-byte encoded (UTF-16, JIS X 0208, ...), or 3) utilize a stateful encoding scheme (such as ISO 2022) are examples.
+They are (or can be) problematic because
+
+* the octets `0D 0A` are—in the context of vCards—indistinguishable from a (formatted) linebreak unless base64 encoded, and few readers support base64 encoding for anything but binary data. A character encoding is thus unreliable if it can produce a `0D 0A` byte subsequence that does not encode CR LF.
+
+* the vCard specification is not explicit on the order in which unfolding, decoding, and character transcoding is done. If the reader and writer of a vCard do not agree on this and newline, carriage return, tab, or space have non-ASCII representations then encoded values may be misread.
+
+* folding works on byte sequences. If a character set rarely uses the bytes for ASCII space or horizontal tab then a value encoded in that character set may not be possible to fold.
+
+Luckily, nowadays UTF-8 is ubiquitous and can encode all the glyphs present in past character sets, and so there is little reason to use any other encoding than UTF-8.
+It is supported by all major vendors, even Microsoft Outlook, at least since version 2010 that was released more than a decade ago.
+Even naive vCard readers may handle UTF-8 encoded values despite no explicit `CHARSET` support as UTF-8 is the default string encoding of many modern programming languages.
+
+Therefore **a vCard writer should encode all text values as UTF-8 but only specify `CHARSET=UTF-8` for non-ASCII values**, following [the lowest common denominator practice](#how-do-you-specify-the-character-set-for-a-single-property-value).
+Only if targeting a specific legacy vCard reader should other character encodings be considered.
+
+### Which character sets should a reader support?
+TODO
+
+______________
+
+Work in progress notes:
+
+To suggest a sensible default set of encodings to support for reading:
+* Elaborate on the most commonly used character sets, historically.
+* Research which character sets can be used while staying compatible with popular consumers such as Android, Gmail, Apple Contacts, etc.
+
+Produce a minimum set of character sets to support beyond ASCII, which is required by the specification.
+* Reading: UTF-8, ISO-8859, SHIFT_JIS, all character sets used by Outlook (windows-12XX, ...). Crawl the web for other candidates.
+  * UTF-8 is the common choice of character set by non-Microsoft writers. It is a superset of ASCII and is thus a good default character set encoding to use in a reader even if the default character set has not been overridden explicitly, potentially with a windows-1252 fallback for invalid UTF-8 sequences.
+  * Sec. 2.1.6 exemplifies ISO-8859-8 which suggests that at least the ISO-8859 family of encodings should be supported. The vCard specification also refers to RFC 1521 which similarly recommends that the ISO-8859 character sets should be supported.
+  * Outlook uses Microsoft variations of the ISO-8859 encodings (e.g. windows-1250 instead of ISO-8859-1 and -15).
+    * Note that Outlook is a commonly used producer of v2.1 vCards.
+* Maybe: The ISO-2022 character sets, mentioned by RFC 1521 sec. 7.1.1 which is referred to by the vCard formal grammar (sec. 2.9).
+
+v2.1 vCards using the following character sets have been found via Google:
+* `UTF-8`
+* `UTF-7`
+* `ISO-8859-1`
+* `ISO-8859-5`
+* `ISO-8859-13`
+* `gb2312`
+* `SHIFT_JIS`
+* `ks_c_5601-1987`
+* `windows-874`
+* `windows-1250`
+* `windows-1251`
+* `windows-1252`
+* `windows-1253`
+* `windows-1254`
+* `windows-1255`
+* `windows-1256`
+* `us-ascii`
+* `macintosh`
 
 ## Values
 ### Default language: American English
@@ -870,51 +931,6 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 Update folding section:
 * Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
 
-## Character Set
-Any character set registered with the Internet Assigned Numbers Authority (IANA) can be specified _by the property parameter_ (sec. 2.1.6), but this does not mean that any character set _should_ be used.
-
-Give examples of character sets that are problematic by assigning other glyphs to the code units of newline, carriage return, tab, and space or not featuring glyphs for those characters at all. Describe how they may be used anyway through careful encoding. Examples:
-* ISO-2022 based encodings (verify)
-* EBCDIC based encodings (HTAB and LF differs)
-* Multi-byte encodings such as UTF-16 or JIS X 0208 used alone.
-  * The ISO-2022 and EUC multibyte encodings combined with ASCII can generally be specified alone.
-* Some encodings, usually used with ISO-2022 or EUC, do not specify any code points for HTAB, LF, CR, SP nor any glyphs taking up the code points used in ASCII.
-* RFC 1521 sec. 7.1.1 explicitly discourages use of the ISO-646 character sets. vCard writers should not use those. There is no evidence that they ever have been used in vCards so support for reading is probably unnecessary as well.
-
-To suggest a sensible default set of encodings to support for reading (and writing):
-* Elaborate on the most commonly used character sets, historically.
-* Research which character sets can be used while staying compatible with popular consumers such as Android, Gmail, Apple Contacts, etc.
-
-Produce a minimum set of character sets to support beyond ASCII, which is required by the specification.
-* Writing: UTF-8
-  * Warn that Outlook versions until version XXXX did not support UTF-8.
-* Reading: UTF-8, ISO-8859, SHIFT_JIS, all character sets used by Outlook (windows-12XX, ...). Crawl the web for other candidates.
-  * UTF-8 is the common choice of character set by non-Microsoft writers. It is a superset of ASCII and is thus a good default character set encoding to use in a reader even if the default character set has not been overridden explicitly, potentially with a windows-1252 fallback for invalid UTF-8 sequences.
-  * Sec. 2.1.6 exemplifies ISO-8859-8 which suggests that at least the ISO-8859 family of encodings should be supported. The vCard specification also refers to RFC 1521 which similarly recommends that the ISO-8859 character sets should be supported.
-  * Outlook uses Microsoft variations of the ISO-8859 encodings (e.g. windows-1250 instead of ISO-8859-1 and -15).
-    * Note that Outlook is a commonly used producer of v2.1 vCards.
-* Maybe: The ISO-2022 character sets, mentioned by RFC 1521 sec. 7.1.1 which is referred to by the vCard formal grammar (sec. 2.9).
-
-v2.1 vCards using the following character sets have been found via Google:
-* `UTF-8`
-* `UTF-7`
-* `ISO-8859-1`
-* `ISO-8859-5`
-* `ISO-8859-13`
-* `gb2312`
-* `SHIFT_JIS`
-* `ks_c_5601-1987`
-* `windows-874`
-* `windows-1250`
-* `windows-1251`
-* `windows-1252`
-* `windows-1253`
-* `windows-1254`
-* `windows-1255`
-* `windows-1256`
-* `us-ascii`
-* `macintosh`
-
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
 * Alternative interpretation of base64: No folding is performed, just line breaks. The end of the property occurs after two line breaks.
@@ -948,6 +964,7 @@ v2.1 vCards using the following character sets have been found via Google:
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
 [charset]:       https://tools.ietf.org/html/rfc1521#section-7.1.1
 [charsets]:      https://www.iana.org/assignments/character-sets/character-sets.xhtml
+[utf7obsolete]:  https://docs.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/utf-7-code-paths-obsolete
 [rfc4648]:       https://tools.ietf.org/html/rfc4648
 [rfc3548]:       https://tools.ietf.org/html/rfc3548
 [outOfBounds]:   https://en.wikipedia.org/wiki/Bounds_checking#Index_checking

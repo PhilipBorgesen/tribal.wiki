@@ -599,7 +599,27 @@ Therefore **a vCard writer should encode all text values as UTF-8 but only speci
 Only if targeting a specific legacy vCard reader should other character encodings be considered.
 
 ### Which character sets should a reader support?
-TODO
+It is infeasible for a vCard reader to support all 250+ IANA registered character sets that a v2.1 vCard is permitted to specify its property values in. It is also unnecessary since many of the character sets realistically never have been used in a vCard, nor will be.
+The table below attempts to enumerate all character sets that historically have been used. It remains a work in progress and should not be taken as exhaustive.
+
+| MIME Name      | Evidence                                                                                                                                                                                                                                                                                                     | Notes                                                                                                                                                                                   |
+|----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `US-ASCII`     | Section 5 of the vCard specification requires all readers to support ASCII. Here is an [example](https://govanbrown.com/site/govan_brown_v2/assets/other/david_contardi_-_govan_brown_west.vcf).                                                                                                             |                                                                                                                                                                                         |
+| `UTF-8`        | [Example](https://barunlaw.com/member/1789/card)                                                                                                                                                                                                                                                             | UTF-8 is exemplified as a possible default character set override in sec. 2.1.6 of the vCard specification. It is potentially _the_ most common character encoding used in v2.1 vCards. |
+| `UTF-7`        | Sony Ericsson phones may use this ([Z600, T610](https://www.mobile01.com/topicdetail.php?f=121&t=20261), [K700](https://www.daimajiaoliu.com/daima/711c2a7c7363400)).                                                                                                                                        | Consider the [security implications](https://en.wikipedia.org/wiki/UTF-7#Security) before implementing support.                                                                         |
+| `ISO-8859-1`   | [Example](http://www.sareno.at/wp-content/uploads/2018/09/SarenoObjektisolierung.vcf)                                                                                                                                                                                                                        |                                                                                                                                                                                         |
+| `ISO-8859-5`   | Dell Axim X5 PDAs may use this ([example](https://forum.ixbt.com/topic.cgi?id=45:2855-15)).                                                                                                                                                                                                                  |                                                                                                                                                                                         |
+| `ISO-8859-13`  | [Example](https://triniti.ee/meeskond/tonis-tamme/vcard)                                                                                                                                                                                                                                                     |                                                                                                                                                                                         |
+| `windows-1250` | [Example](https://s3.eu-central-1.amazonaws.com/uploads.mangoweb.org/shared-prod/novalia.cz/uploads/2017/05/Iva-Javorsk%C3%A1-1.vcf)                                                                                                                                                                         |                                                                                                                                                                                         |
+| `windows-1251` | [Example](https://yus.ru/attachments/get/189/maria-lovtsova.vcf)                                                                                                                                                                                                                                             |                                                                                                                                                                                         |
+| `windows-1252` | [Example](https://www.sgrr.es/wp-content/uploads/Segarra-Bargues-Vicente.vcf)                                                                                                                                                                                                                                |                                                                                                                                                                                         |
+| `windows-1253` | [Example](http://unicomp.gr/unicomp/UNICOMP.vcf)                                                                                                                                                                                                                                                             |                                                                                                                                                                                         |
+| `windows-1254` | [Example](https://gun.av.tr/media/qqaidjjs/mehmet-gun.vcf)                                                                                                                                                                                                                                                   |                                                                                                                                                                                         |
+| `windows-1255` | [Example](https://card.2mycard.co.il/shimon_hayun/shimon_hayun.vcf)                                                                                                                                                                                                                                          |                                                                                                                                                                                         |
+| `macintosh`    | The default encoding used by the macOS Contacts app [when configured to export v2.1 vCards](https://i.stack.imgur.com/8JEjE.png). vCards produced under a Classic Mac OS may use this encoding. [Example](https://www.printbusinesscards.com/marketing/qrcode/QR-Code-Quality-Standards-Test.php#TEST12-03). |                                                                                                                                                                                         |
+
+Section 2.1.6 of the vCard specification exemplifies the `CHARSET` parameter using the Latin/Hebrew `ISO-8859-8` character set but no evidence is readily available to document its actual use.
+Historically it instead appears that `windows-1255` have been preferred for the Hebrew script, that is before UTF-8 became wide-spread.
 
 ______________
 
@@ -617,25 +637,12 @@ Produce a minimum set of character sets to support beyond ASCII, which is requir
     * Note that Outlook is a commonly used producer of v2.1 vCards.
 * Maybe: The ISO-2022 character sets, mentioned by RFC 1521 sec. 7.1.1 which is referred to by the vCard formal grammar (sec. 2.9).
 
-v2.1 vCards using the following character sets have been found via Google:
-* `UTF-8`
-* `UTF-7`
-* `ISO-8859-1`
-* `ISO-8859-5`
-* `ISO-8859-13`
+v2.1 vCards using the following character sets have also been found via Google:
 * `gb2312`
 * `SHIFT_JIS`
 * `ks_c_5601-1987`
 * `windows-874`
-* `windows-1250`
-* `windows-1251`
-* `windows-1252`
-* `windows-1253`
-* `windows-1254`
-* `windows-1255`
 * `windows-1256`
-* `us-ascii`
-* `macintosh`
 
 ## Values
 ### Default language: American English

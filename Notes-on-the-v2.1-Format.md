@@ -559,7 +559,7 @@ RFC 1521 in turn states that **character set names are case-insensitive** (sec. 
 
 The IANA registry lists multiple names for each character set, among these secondary aliases and a preferred MIME name.
 Since RFC 1521 documents MIME, **vCard writers should use the exact casing of the preferred MIME name** when specifing character sets in `CHARSET` parameters. This is what the vCard specification does in its only example of the `CHARSET` parameter (sec. 2.1.6).
-**Lenient vCard readers should meanwhile recognize a character set by any of its IANA registered names, independent of its casing.**
+**vCard readers should meanwhile recognize a character set by any of its IANA registered names, independent of its casing.**
 
 **vCard writers should also follow the "lowest common denominator" practice set forth by RFC 1521**, to increase the chance that a recipient can decode their vCards. The practice is described in RFC 1521, sec. 7.1.1, a subsection of the section referred to by the vCard specification:
 > In general, mail-sending software must always use the "lowest common

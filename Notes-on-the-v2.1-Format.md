@@ -644,6 +644,82 @@ v2.1 vCards using the following character sets have also been found via Google:
 * `windows-874`
 * `windows-1256`
 
+The following character encodings can be used by the macOS Contacts app to write v2.1 vCards:
+* Unicode (UTF-8)              (on default list) = `UTF-8`
+* Western (Mac OS Roman)       (on default list) = `macintosh`
+* Western (ISO Latin 1)                          = `ISO-8859-1`
+* Western (ISO Latin 3)                          = `ISO-8859-3`
+* Western (ISO Latin 9)                          = `ISO-8859-15`
+* Latin-US (DOS)                                 = `IBM437`
+* Western (DOS Latin 1)                          = `IBM850`
+* Western (Windows Latin 1)    (on default list) = `windows-1252`
+* Western (ASCII)                                = `US-ASCII`
+* Western (Mac Mail)                             = `x-mac-roman-latin1`
+* Western (NextStep)                             = `x-nextstep`
+* Japanese (Windows, DOS)                        = `Windows-31J` (extends `Shift_JIS`)
+* Japanese (ISO 2022-JP)                         = `ISO-2022-JP`
+* Japanese (EUC)                                 = `EUC-JP`
+* Traditional Chinese (Mac OS) (on default list) = `x-mac-trad-chinese`
+* Traditional Chinese (Windows, DOS)             = n/a (code page 950, Microsoft variant of `Big5`)
+* Traditional Chinese (EUC)                      = `GB2312`
+* Traditional Chinese (Big 5)                    = `Big5`
+* Traditional Chinese (Big 5 HKSCS)              = `Big5-HKSCS`
+* Traditional Chinese (Big 5-E)                  = n/a (Big 5-E)
+* Korean (Mac OS)              (on default list) = `x-mac-korean`
+* Korean (Windows, DOS)                          = n/a (Windows-949)
+* Korean (EUC)                                   = `EUC-KR`
+* Arabic (ISO 8859-6)                            = `ISO-8859-6`
+* Arabic (Windows)                               = `windows-1256`
+* Hebrew (ISO 8859-8)                            = `ISO-8859-8`
+* Hebrew (Windows)                               = `windows-1255`
+* Greek (Mac OS)                                 = `x-mac-greek`
+* Greek (ISO 8859-7)                             = `ISO-8859-7`
+* Greek (DOS)                                    = n/a (cp737)
+* Greek (Windows)                                = `windows-1253`
+* Cyrillic (Mac OS)                              = `x-mac-cyrillic`
+* Cyrillic (ISO 8859-5)                          = `ISO-8859-5`
+* Russian (DOS)                                  = `IBM866`
+* Cyrillic (Windows)                             = `windows-1251`
+* Cyrillic (KOI8-R)                              = `KOI8-R`
+* Devanagari (Mac OS)                            = `x-mac-devanagari`
+* Gurmukhi (Mac OS)                              = `x-mac-gurmukhi`
+* Gujarati (Mac OS)                              = `x-mac-gujarati`
+* Thai (Mac OS)                                  = `x-mac-thai`
+* Thai (ISO 8859-11)                             = `ISO-8859-11`
+* Thai (Windows, DOS)                            = `windows-874`
+* Simplified Chinese (Mac OS)  (on default list) = `x-mac-simp-chinese`
+* Simplified Chinese (Windows, DOS)              = `cp936`
+* Chinese (GBK)                                  = `GBK`
+* Chinese (GB 18030) (on default list)           = `GB18030`
+* Simplified Chinese (GB 2312)                   = `GB2312`
+* Tibetan (Mac OS)                               = `x-mac-tibetan`
+* Central European (Mac OS)                      = `x-mac-centraleurroman`
+* Central European (ISO Latin 2)                 = `ISO-8859-2`
+* Central European (ISO Latin 4)                 = `ISO-8859-4`
+* Baltic (ISO Latin 7)                           = `ISO-8859-13`
+* Baltic (DOS)                                   = `IBM775`
+* Central European (DOS Latin 2)                 = `IBM852`
+* Central European (Windows Latin 2)             = `windows-1250`
+* Baltic (Windows)                               = `windows-1257`
+* Vietnamese (Windows)                           = `windows-1258`
+* Turkish (Mac OS)                               = `x-mac-turkish`
+* Turkish (ISO Latin 5)                          = `ISO-8859-9`
+* Turkish (DOS)                                  = `IBM857`
+* Turkish (Windows Latin 5)                      = `windows-1254`
+* Croatian (Mac OS)                              = `x-mac-croatian`
+* Icelandic (Mac OS)                             = `x-mac-icelandic`
+* Icelandic (DOS)                                = `IBM861`
+* Romanian (Mac OS)                              = `x-mac-romanian`
+* Romanian (ISO Latin 10)                        = `ISO-8859-16`
+* Celtic (Mac OS)                                = `x-mac-celtic`
+* Celtic (ISO Latin 8)                           = `ISO-8859-14`
+* Gaelic (Mac OS)                                = `x-mac-gaelic`
+* Cyrillic (Mac OS Ukrainian)                    = `x-mac-ukrainian`
+* Inuit (Mac OS)                                 = `x-mac-inuit`
+* Nordic (ISO Latin 6)                           = `ISO-8859-10`
+
+Mappings were aided by https://timesaving.hatenablog.com/entry/2020/06/17/210000
+
 ## Values
 ### Default language: American English
 Differing from later specifications which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however as vCard producers generally have little knowledge about the language of data they encode, meaning the language might be left unspecified even when not American English. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important, even if the language is American English and appears to be covered by the specified default.

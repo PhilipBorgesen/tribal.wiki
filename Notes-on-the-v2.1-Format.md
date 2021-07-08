@@ -644,7 +644,7 @@ Evidence of use is missing for some of the ISO 8859 encodings listed above. Desp
 * The initial list of MIME-supported character sets contained just ASCII and ISO 8859 part 1–9 ([RFC 1521, sec. 7.1.1][charset]) meaning the ISO 8859 encodings once were the only compliant way to exchange non-English text.
 * The "IrWW (Infrared Wrist Watch) Generic Binary Object (GBO) Specification" from December 1999 by the Infrared Data Association specifies a binary vCard format in which some property parameters can be expressed using a single byte rather than as string. [Table 2-6 on page 12][binaryVcard] assigns a single byte to ISO 8859 part 1–9, Shift-JIS, and some unspecified Unicode encoding. This indicates that the ISO 8859 part 1–9 encodings were commonly used in the late 90s, or at least were expected to be.
 * Direct evidence shows that Mozilla Thunderbird have been used to send vCards in several of the ISO 8859 encodings. At least some of the other ISO 8859 encodings have likely been used as well.
-* Section 2.1.6 of the vCard specification exemplifies the `CHARSET` parameter using the Latin/Hebrew `ISO-8859-8` character set. Some writers might have used it for Hebrew text as a result, and most readers will probably support it for similar reasons.
+* Section 2.1.6 of the vCard specification exemplifies the `CHARSET` parameter using the Latin/Hebrew `ISO-8859-8` character set. Some writers might have used it for Hebrew text as a result, and many readers will probably support it for similar reasons.
 
 ______________
 

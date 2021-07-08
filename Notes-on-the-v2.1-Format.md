@@ -34,6 +34,7 @@ The specification itself has several weak points, incl. inconsistencies and what
    3. [On which properties may the `CHARSET` parameter be used?](#on-which-properties-may-the-charset-parameter-be-used)
    4. [Which character sets may a writer use?](#which-character-sets-may-a-writer-use)
    5. [Which character sets should a reader support?](#which-character-sets-should-a-reader-support)
+   6. [Lenient decoding of text values](#lenient-decoding-of-text-values)
 7. [Values](#values)
    1. [Default language: American English](#default-language-american-english)
    2. [May all property values be stored externally?](#may-all-property-values-be-stored-externally)
@@ -599,8 +600,8 @@ Therefore **a vCard writer should encode all text values as UTF-8 but only speci
 Only if targeting a specific legacy vCard reader should other character encodings be considered.
 
 ### Which character sets should a reader support?
-It is infeasible for a vCard reader to support all 250+ IANA registered character sets that a v2.1 vCard is permitted to specify its property values in. It is also unnecessary since many of the character sets realistically never have been used in a vCard, nor will be.
-The table below attempts to enumerate all character sets that historically have been used. It remains a work in progress and should not be taken as exhaustive.
+It is infeasible for a vCard reader to support all 250+ IANA registered character sets that a v2.1 vCard is permitted to specify its property values in. Fortunately it is also largely unnecessary as many of the character sets never have been used in a vCard, nor realistically will.
+The table below attempts to enumerate all character sets that historically have been used, indicative of which character sets a vCard reader may encounter. The table remains a work in progress and should not be taken as exhaustive.
 
 | MIME Name        | Evidence                                                                                                                                                                                                                                                                                                                                                                        | Notes                                                                                                                                                                                   |
 |------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -641,98 +642,25 @@ The table below attempts to enumerate all character sets that historically have 
 | `KOI8-R`         | [Example](http://www.cryonet.org/cgi-bin/dsp.cgi?msg=12460) of a mail-based default character set override, produced by Mozilla Thunderbird.                                                                                                                                                                                                                                    |                                                                                                                                                                                         |
 
 Evidence of use is missing for some of the ISO 8859 encodings listed above. Despite a lack of direct evidence there are reasons to believe that at least some of them have been used in v2.1 vCards:
-* The initial list of MIME-supported character sets contained just ASCII and ISO 8859 part 1–9 ([RFC 1521, sec. 7.1.1][charset]) meaning the ISO 8859 encodings once were the only compliant way to exchange non-English text.
-* The "IrWW (Infrared Wrist Watch) Generic Binary Object (GBO) Specification" from December 1999 by the Infrared Data Association specifies a binary vCard format in which some property parameters can be expressed using a single byte rather than as string. [Table 2-6 on page 12][binaryVcard] assigns a single byte to ISO 8859 part 1–9, Shift-JIS, and some unspecified Unicode encoding. This indicates that the ISO 8859 part 1–9 encodings were commonly used in the late 90s, or at least were expected to be.
+* The initial list of MIME-supported character sets contained just ASCII and ISO 8859 parts 1–9 ([RFC 1521, sec. 7.1.1][charset]) meaning the ISO 8859 encodings once were the only compliant way to exchange non-English text.
+* The "IrWW (Infrared Wrist Watch) Generic Binary Object (GBO) Specification" from December 1999 by the Infrared Data Association specifies a binary vCard format in which some property parameters can be expressed using a single byte rather than as string. [Table 2-6 on page 12][binaryVcard] assigns a single byte to ISO 8859 parts 1–9, Shift-JIS, and some unspecified Unicode encoding. This indicates that the ISO 8859 part 1–9 encodings were commonly used in the late 90s, or at least were expected to be.
 * Direct evidence shows that Mozilla Thunderbird have been used to send vCards in several of the ISO 8859 encodings. At least some of the other ISO 8859 encodings have likely been used as well.
-* Section 2.1.6 of the vCard specification exemplifies the `CHARSET` parameter using the Latin/Hebrew `ISO-8859-8` character set. Some writers might have used it for Hebrew text as a result, and many readers will probably support it for similar reasons.
+* Section 2.1.6 of the vCard specification exemplifies the `CHARSET` parameter using the Latin/Hebrew `ISO-8859-8` character set. Some writers might have used it for Hebrew text as a result, and some readers will probably support it for similar reasons.
 
-______________
+Which character sets a reader should support ultimately depends upon its application area and designated market.
+**The greatest degree of compatibility will be achieved by supporting all the listed encodings, but just supporting UTF-8 will go a long way**.
+For the European market the second most important character set to support appears to be `windows-1252`, followed by `ISO-8859-1` and the other `windows-125x` encodings.
 
-Work in progress notes
+Since `windows-1252` actually is `ISO-8859-1` with the C1 control codes replaced with printable characters it is generally safe to treat `ISO-8859-1`-labeled text as `windows-1252`; there should be no benevolent use case for sending control codes via a vCard.
+[Based on website statistics][charsetStats] `windows-1252` is then the most-used single-byte character encoding in the world, meaning it might be a good candidate to support under either of the `ISO-8859-1` or `windows-1252` IANA-associated labels.
+The website statistics may also serve as hints of other character encodings that are worth supporting.
 
-TODO: Research which character sets popular writers such as Android, Gmail, Apple Contacts, etc. use.
+### Lenient decoding of text values
+When decoding text, greater fault tolerance may be achieved by **assuming the actual data to be in a superset of the declared character set**. For example [`Windows-31J` encoded text is often declared as `SHIFT_JIS`][windows31j] despite being an extension thereof, and some simple vCard writers output v2.1 vCards in UTF-8 without explicit `CHARSET` parameters, thus appearing to use ASCII ([the default](#default-character-set-ascii)) when actually writing Unicode characters. 
+A similar thing may happen if a European Windows user creates a vCard in Notepad and—ignorant of character set encodings—saves it as `windows-1252` without explicit `CHARSET` parameters.
 
-UTF-8 is a superset of ASCII and is thus a good default character set encoding to use in a reader even if the default character set has not been overridden explicitly, potentially with a windows-1252 fallback for invalid UTF-8 sequences when no charset has been declared.
-
-Outlook is a commonly used producer of v2.1 vCards, even today. Support windows-12xx.
-
-Reader recommendation: UTF-8, ISO-8859-X, SHIFT_JIS, windows-12xx
-
-The following character encodings can be used by the macOS Contacts app to write v2.1 vCards:
-* Unicode (UTF-8)              (on default list) = `UTF-8`
-* Western (Mac OS Roman)       (on default list) = `macintosh`
-* Western (ISO Latin 1)                          = `ISO-8859-1`
-* Western (ISO Latin 3)                          = `ISO-8859-3`
-* Western (ISO Latin 9)                          = `ISO-8859-15`
-* Latin-US (DOS)                                 = `IBM437`
-* Western (DOS Latin 1)                          = `IBM850`
-* Western (Windows Latin 1)    (on default list) = `windows-1252`
-* Western (ASCII)                                = `US-ASCII`
-* Western (Mac Mail)                             = `x-mac-roman-latin1`
-* Western (NextStep)                             = `x-nextstep`
-* Japanese (Windows, DOS)                        = `Windows-31J` (extends `Shift_JIS`)
-* Japanese (ISO 2022-JP)                         = `ISO-2022-JP`
-* Japanese (EUC)                                 = `EUC-JP`
-* Traditional Chinese (Mac OS) (on default list) = `x-mac-trad-chinese`
-* Traditional Chinese (Windows, DOS)             = n/a (code page 950, Microsoft variant of `Big5`)
-* Traditional Chinese (EUC)                      = `GB2312`
-* Traditional Chinese (Big 5)                    = `Big5`
-* Traditional Chinese (Big 5 HKSCS)              = `Big5-HKSCS`
-* Traditional Chinese (Big 5-E)                  = n/a (Big 5-E)
-* Korean (Mac OS)              (on default list) = `x-mac-korean`
-* Korean (Windows, DOS)                          = n/a (Windows-949)
-* Korean (EUC)                                   = `EUC-KR`
-* Arabic (ISO 8859-6)                            = `ISO-8859-6`
-* Arabic (Windows)                               = `windows-1256`
-* Hebrew (ISO 8859-8)                            = `ISO-8859-8`
-* Hebrew (Windows)                               = `windows-1255`
-* Greek (Mac OS)                                 = `x-mac-greek`
-* Greek (ISO 8859-7)                             = `ISO-8859-7`
-* Greek (DOS)                                    = n/a (cp737)
-* Greek (Windows)                                = `windows-1253`
-* Cyrillic (Mac OS)                              = `x-mac-cyrillic`
-* Cyrillic (ISO 8859-5)                          = `ISO-8859-5`
-* Russian (DOS)                                  = `IBM866`
-* Cyrillic (Windows)                             = `windows-1251`
-* Cyrillic (KOI8-R)                              = `KOI8-R`
-* Devanagari (Mac OS)                            = `x-mac-devanagari`
-* Gurmukhi (Mac OS)                              = `x-mac-gurmukhi`
-* Gujarati (Mac OS)                              = `x-mac-gujarati`
-* Thai (Mac OS)                                  = `x-mac-thai`
-* Thai (ISO 8859-11)                             = `ISO-8859-11`
-* Thai (Windows, DOS)                            = `windows-874`
-* Simplified Chinese (Mac OS)  (on default list) = `x-mac-simp-chinese`
-* Simplified Chinese (Windows, DOS)              = `cp936`
-* Chinese (GBK)                                  = `GBK`
-* Chinese (GB 18030) (on default list)           = `GB18030`
-* Simplified Chinese (GB 2312)                   = `GB2312`
-* Tibetan (Mac OS)                               = `x-mac-tibetan`
-* Central European (Mac OS)                      = `x-mac-centraleurroman`
-* Central European (ISO Latin 2)                 = `ISO-8859-2`
-* Central European (ISO Latin 4)                 = `ISO-8859-4`
-* Baltic (ISO Latin 7)                           = `ISO-8859-13`
-* Baltic (DOS)                                   = `IBM775`
-* Central European (DOS Latin 2)                 = `IBM852`
-* Central European (Windows Latin 2)             = `windows-1250`
-* Baltic (Windows)                               = `windows-1257`
-* Vietnamese (Windows)                           = `windows-1258`
-* Turkish (Mac OS)                               = `x-mac-turkish`
-* Turkish (ISO Latin 5)                          = `ISO-8859-9`
-* Turkish (DOS)                                  = `IBM857`
-* Turkish (Windows Latin 5)                      = `windows-1254`
-* Croatian (Mac OS)                              = `x-mac-croatian`
-* Icelandic (Mac OS)                             = `x-mac-icelandic`
-* Icelandic (DOS)                                = `IBM861`
-* Romanian (Mac OS)                              = `x-mac-romanian`
-* Romanian (ISO Latin 10)                        = `ISO-8859-16`
-* Celtic (Mac OS)                                = `x-mac-celtic`
-* Celtic (ISO Latin 8)                           = `ISO-8859-14`
-* Gaelic (Mac OS)                                = `x-mac-gaelic`
-* Cyrillic (Mac OS Ukrainian)                    = `x-mac-ukrainian`
-* Inuit (Mac OS)                                 = `x-mac-inuit`
-* Nordic (ISO Latin 6)                           = `ISO-8859-10`
-
-Mappings were aided by https://timesaving.hatenablog.com/entry/2020/06/17/210000
+When no `CHARSET` parameter is set and no other default character set is specified, the following technique can be used to decode ASCII-(mis)labeled data leniently: **Decode ASCII text as UTF-8 and replace any invalid UTF-8 byte sequences with their `windows-1252` interpretation rather than `�`s.**
+Due to the way languages that can be represented in `windows-1252` are structured it is rare for the `windows-1252` high bit characters to be used in a way that forms valid UTF-8 byte sequences. Thus by using this technique unlabeled text in either ASCII, UTF-8, `windows-1252`, or `ISO-8859-1` will generally decode correctly.
 
 ## Values
 ### Default language: American English
@@ -1063,6 +991,8 @@ Update folding section:
 [charsets]:      https://www.iana.org/assignments/character-sets/character-sets.xhtml
 [utf7obsolete]:  https://docs.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/utf-7-code-paths-obsolete
 [binaryVcard]:   https://www.ttc.or.jp/application/files/8515/5417/2728/JF-IR008.10Ev1.pdf#page=159
+[charsetStats]:  https://w3techs.com/technologies/history_overview/character_encoding
+[windows31j]:    https://www.iana.org/assignments/charset-reg/windows-31J
 [rfc4648]:       https://tools.ietf.org/html/rfc4648
 [rfc3548]:       https://tools.ietf.org/html/rfc3548
 [outOfBounds]:   https://en.wikipedia.org/wiki/Bounds_checking#Index_checking

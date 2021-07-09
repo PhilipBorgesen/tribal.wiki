@@ -1,4 +1,4 @@
-v2.1 is the oldest of the published [vCard](./vCard:-An-Overview) formats, dating back to September, 1996 where the [vCard: The Electronic Business Card][spec] specification was published by the [versit Consortium][versit]. Old cellphones are likely to communicate contact information in this format, and so is Microsoft-based products such as Outlook.
+v2.1 is the oldest of the published [vCard](./vCard:-An-Overview) formats, dating back to September, 1996 where the [vCard: The Electronic Business Card][spec] specification was published by the [versit Consortium][versit]. Old cellphones and PDAs are likely to communicate contact information in this format, and so is Microsoft-based products such as Outlook.
 
 The specification itself has several weak points, incl. inconsistencies and what appears to be contradictions, especially between its textual description and formal grammar. Below is an analysis of how to interpret these inconsistencies and a highlight of interesting v2.1 features. Unless otherwise stated all section references will be to the v2.1 specification mentioned above while emphasis in block quotes will be added to point out passages of interest.
 
@@ -526,11 +526,11 @@ At face value the excerpt could be taken to mean that vCards may be defined usin
 
 3. The only example of a default override given by the specification is UTF-8 (sec. 2.1.6), a superset of the formal grammar. A vCard defined using UTF-8 can still abide to the formal grammar, and should do so.
 
-4. There exist character sets which does not even have the capability of encoding key vCard characters such as the [colon](https://www.compart.com/en/unicode/charsets/Latin-greek-1) or [ASCII letters](https://www.compart.com/en/unicode/charsets/greek7).
+4. There exist character sets which does not even have the capability of encoding key vCard characters such as the [colon][Latin-greek-1] or [ASCII letters][greek7].
 
 5. Section 1.1 of the specification says that "the encoding of this specification can be used in environments which are constrained to 7-bit transfer encodings" but any vCard defined in a character set that utilizes the high bit for vCard characters cannot. The EBCDIC character pages are examples of this as all the ASCII letters are mapped to octets with the high bit set.
 
-6. There is no evidence that vCards defined using non-ASCII-based character sets ever have been in active use.
+6. There is no evidence that vCards defined using non-ASCII characters ever have been in active use.
 
 A more pragmatic interpretation is thus that **lenient vCard readers should be able to parse vCards defined with ASCII code units regardless of the default character set used**. They may parse vCard-like data in other character encodings as well but such support appears irrelevant.
 
@@ -987,6 +987,8 @@ Update folding section:
 [updatedQp]:     https://tools.ietf.org/html/rfc2045#section-6.7
 [euc]:           https://en.wikipedia.org/wiki/Extended_Unix_Code
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
+[Latin-greek-1]: https://www.compart.com/en/unicode/charsets/Latin-greek-1
+[greek7]:        https://www.compart.com/en/unicode/charsets/greek7
 [charset]:       https://tools.ietf.org/html/rfc1521#section-7.1.1
 [charsets]:      https://www.iana.org/assignments/character-sets/character-sets.xhtml
 [utf7obsolete]:  https://docs.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/utf-7-code-paths-obsolete

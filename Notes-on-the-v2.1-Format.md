@@ -34,7 +34,6 @@ The specification itself has several weak points, incl. inconsistencies and what
    3. [On which properties may the `CHARSET` parameter be used?](#on-which-properties-may-the-charset-parameter-be-used)
    4. [Which character sets may a writer use?](#which-character-sets-may-a-writer-use)
    5. [Which character sets should a reader support?](#which-character-sets-should-a-reader-support)
-   6. [Lenient decoding of text values](#lenient-decoding-of-text-values)
 7. [Values](#values)
    1. [Default language: American English](#default-language-american-english)
    2. [May all property values be stored externally?](#may-all-property-values-be-stored-externally)
@@ -648,18 +647,8 @@ Evidence of use is missing for some of the ISO 8859 encodings listed above. Desp
 
 Which character sets a reader should support ultimately depends upon its application area and designated market.
 **The greatest degree of compatibility will be achieved by supporting all the listed encodings, but just supporting UTF-8 will go a long way**.
-For the European market the second most important character set to support appears to be `windows-1252`, followed by `ISO-8859-1` and the other `windows-125x` encodings.
-
-Since `windows-1252` actually is `ISO-8859-1` with the C1 control codes replaced with printable characters it is generally safe to treat `ISO-8859-1`-labeled text as `windows-1252`; there should be no benevolent use case for sending control codes via a vCard.
-[Based on website statistics][charsetStats] `windows-1252` is then the most-used single-byte character encoding in the world, meaning it might be a good candidate to support under either of the `ISO-8859-1` or `windows-1252` IANA-associated labels.
-The website statistics may also serve as hints of other character encodings that are worth supporting.
-
-### Lenient decoding of text values
-When decoding text, greater fault tolerance may be achieved by **assuming the actual data to be in a superset of the declared character set**. For example [`Windows-31J` encoded text is often declared as `SHIFT_JIS`][windows31j] despite being an extension thereof, and some simple vCard writers output v2.1 vCards in UTF-8 without explicit `CHARSET` parameters, thus appearing to use ASCII ([the default](#default-character-set-ascii)) when actually writing Unicode characters. 
-A similar thing may happen if a European Windows user creates a vCard in Notepad and—ignorant of character set encodings—saves it as `windows-1252` without explicit `CHARSET` parameters.
-
-When no `CHARSET` parameter is set and no other default character set is specified, the following technique can be used to decode ASCII-(mis)labeled data leniently: **Decode ASCII text as UTF-8 and replace any invalid UTF-8 byte sequences with their `windows-1252` interpretation rather than `�`s.**
-Due to the way languages that can be represented in `windows-1252` are structured it is rare for the `windows-1252` high bit characters to be used in a way that forms valid UTF-8 byte sequences. Thus by using this technique unlabeled text in either ASCII, UTF-8, `windows-1252`, or `ISO-8859-1` will generally decode correctly.
+[Based on website statistics][charsetStats] the next most important character sets to support appears to be `ISO-8859-1`, `windows-1251`, and `windows-1252`, particularly if catering to the European market.
+The website statistics may also hint which other character encodings that are worth supporting.
 
 ## Values
 ### Default language: American English
@@ -954,6 +943,21 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 
 Update folding section:
 * Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
+
+## Lenient decoding of text values
+TO BE REVISED
+`Windows-31J` is not a superset of `SHIFT_JIS`, and ideally a holistic approach should be taken to sniff the content types. Decoding ASCII as UTF-8 and otherwise `windows-1252` may work well in a streaming application but it is better to consider all input and apply the same encoding to the whole of individual snippets. Non-labelled data could just as well be shift jis in a japanese setting.
+_______________
+
+When decoding text, greater fault tolerance may be achieved by **assuming the actual data to be in a superset of the declared character set**. For example [`Windows-31J` encoded text is often declared as `SHIFT_JIS`][windows31j], and some simple vCard writers output v2.1 vCards in UTF-8 without explicit `CHARSET` parameters, thus appearing to use ASCII ([the default](#default-character-set-ascii)) when actually writing Unicode characters. 
+A similar thing may happen if a European Windows user creates a vCard in Notepad and—ignorant of character set encodings—saves it as `windows-1252` without explicit `CHARSET` parameters.
+
+When no `CHARSET` parameter is set and no other default character set is specified, the following technique can be used to decode ASCII-(mis)labeled data leniently: **Decode ASCII text as UTF-8 and replace any invalid UTF-8 byte sequences with their `windows-1252` interpretation rather than `�`s.**
+Due to the way languages that can be represented in `windows-1252` are structured it is rare for the `windows-1252` high bit characters to be used in a way that forms valid UTF-8 byte sequences. Thus by using this technique unlabeled text in either ASCII, UTF-8, `windows-1252`, or `ISO-8859-1` will generally decode correctly.
+
+__________
+
+Also: Decode GB 2312 as GBK.
 
 ## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)

@@ -363,7 +363,7 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 >
 > "Binary" means that not only may non-ASCII characters
 >      be present, but also that the lines are not
->      necessarily **short enough for SMTP transport.**
+>      necessarily **short enough for SMTP transport**.
 >
 > **The difference between "8bit" (or any other conceivable bit-width
 > token) and the "binary" token is that "binary" does not require
@@ -402,7 +402,7 @@ Sadly compliance is not as simple as following the quoted-printable specificatio
 >       Any Town, CA 12345=0D=0A=
 >       USA
 
-The first thing to notice is how the above conflicts with rule #1 and #4 of the quoted-printable specification, which explicitly states that formatted newlines must be expressed as unencoded CRLFs. The detour of encoding CRLFs binarily as `=0D=0A` is critical for vCards to avoid ambiguity but it means that **encoding text values using a third-party quoted-printable implementation likely will produce incompliant results.**
+The first thing to notice is how the above conflicts with rule #1 and #4 of the quoted-printable specification, which explicitly states that formatted newlines must be expressed as unencoded CRLFs. The detour of encoding CRLFs binarily as `=0D=0A` is critical for vCards to avoid ambiguity but it means that **encoding text values using a third-party quoted-printable implementation likely will produce incompliant results**.
 
 The second thing to notice is how **the vCard specification forces a soft line break (`=` followed by CRLF) after each encoded line break**, something that the quoted-printable specification does not. While this requirement enhances the readability to the benefit of humans, on the downside it yet again reduces the likelihood that a third-party encoder successfully can be used.
 
@@ -829,7 +829,7 @@ strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
 nonsemi   = <any non-control ASCII except “;”>
 ```
 A best guess is that it is a remainder from a previous draft based on RFC 822, which allows a CRLF to be escaped by prefixing it with a backslash (RFC 822, sec. 3.4.1). This interpretation aligns with later vCard versions which drop alternate encodings in favor of denoting formatted line breaks with the escape sequence `\n`.
-With no documentation however **a writer should not produce `“\” CRLF` sequences within a component, neither as a formatted line break nor as the result of a fold.**
+With no documentation however **a writer should not produce `“\” CRLF` sequences within a component, neither as a formatted line break nor as the result of a fold**.
 Readers should meanwhile be safe to ignore its existence as
 1) there is no evidence of the grammar production ever having been used in a vCard.
 2) there appears to be no reasonable interpretation of the sequence beyond use as an escaped formatted line break and the need for such is exceptionally rare within the type of data encoded by the `N`, `ADR`, and `ORG` properties.  	
@@ -897,9 +897,16 @@ While these folding rules are what makes sense, the _only_ folding example of un
 >     NOTE:This is a very long description
 >       that exists on a long line.
 
-Because the only way for the above to unfold cleanly is to remove both the CRLF _and_ the first of the two spaces that begin the continued line, some misled implementations will greedily collapse all tabs and spaces that follow a CRLF. To avoid such decoding corruptions in recipients, **writers should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces.**
+Because the only way for the above to unfold cleanly is to remove both the CRLF _and_ the first of the two spaces that begin the continued line, some misled implementations will greedily collapse all tabs and spaces that follow a CRLF. To avoid such decoding corruptions in recipients, **writers should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces**.
 
-As a final highlight it should be noted that the four-space (or single tab) folds of base64-encoded values in sections 2.2.3, 2.5.3, and 2.6.3 _are_ valid: The `base64` encoding is specified [in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
+However, the four-space (or single tab) folds of base64-encoded values in sections 2.2.3, 2.5.3, and 2.6.3 _are_ valid: The `base64` encoding is specified [in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
+
+A final important detail to highlight is that **a property is character set transcoded, transfer encoded, and folded in that order**.
+The specification is not explicit on this but since it introduces folding by stating "long lines of text can be split into a multiple-line representation" (sec. 2.1.3) it can be argued that folding (or [soft line breaking](#can-quoted-printable-encoded-values-be-folded)) should be the very last transformation done to a property, transforming its logical content line into multiple physical lines.
+Logically character transcoding, if necessary, must then be the first transformation done to a value, followed by a quoted-printable or base64 encoding if the transcoded value contains `0D 0A` bytes.
+
+It is important that **a reader likewise unfolds, transfer decodes, and transcodes text in that order** as parsing otherwise may break badly. Care must be taken [not to unfold quoted-printable encoded values](#can-quoted-printable-encoded-values-be-folded), only [folds that may occur within their associated parameter lists](#extra-parameter-whitespace).
+If a text value is trancoded before it is unfolded and a fold is placed within the bytes of a multi-byte character then the transcoding of that character will fail. There may likewise be problems if the target encoding represents CR, LF, HTAB and/or SP using other code units or do not support those characters at all.
 
 ### Can delimiters be folded?
 Section 2.1.3 says "long lines of text can be split into a multiple-line representation" but afterwards only mentions unfolding to the single-line representation of a _property definition_. If [delimiters merely are (complicated) sentinel strings and not properties](#special-treatment-of-delimiters), then this makes it uncertain whether those can be folded. **Writers should therefore not fold the delimiters** (and really, there is no need), but a lenient reader may want to handle those.
@@ -915,7 +922,7 @@ No: [Quoted-printable encoded values use soft line breaks for splitting data acr
 ### When should a property be folded?
 The specification only states that lines encoded as quoted-printable must be limited to less than 76 characters, excluding the delimiting CRLF (sec. 2.1.3). This is interesting as its quoted-printable format is [defined by RFC 1521][qp], which allows quoted-printable lines to be one character longer. Its base64 encodings are also defined [in terms of RFC 1521][base64], which requires each line to be "of no more than 76 characters each".
 
-Later specifications recommend what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values and consequently can be considered a safe length for consumption by [short line length constrained systems](#what-is-the-purpose-of-folding). It should also be noted that the specification's quoted-printable example in section 2.6.1 seemingly shows that **the group, name, and parameters of a property are included in the line count of that property's first value line.** This makes sense since its the physical line length that matters to short line length constrained systems, not the length of line segments belonging to the value.
+Later specifications recommend what amounts to a **line length limit of 75 characters**, which matches this specification's requirements to quoted-printable values and consequently can be considered a safe length for consumption by [short line length constrained systems](#what-is-the-purpose-of-folding). It should also be noted that the specification's quoted-printable example in section 2.6.1 seemingly shows that **the group, name, and parameters of a property are included in the line count of that property's first value line**. This makes sense since its the physical line length that matters to short line length constrained systems, not the length of line segments belonging to the value.
 
 If you are to embed the vCard into other protocols, [notably mail][mailLimits], there might be other line limitations.
 
@@ -939,27 +946,8 @@ In that case, here are your options:
 When a writer has the option to insert whitespace to fold, **space should be chosen over horizontal tab**: Spaces are rendered consistently across viewers and take up less visual space, which combined improves human readability of the raw vCard data. Coincidentally this is also what Outlook does. 
 
 ---------------
-# Work in Progress
+# TODO
 
-Update folding section:
-* Fold after character encoding, unfold before character decoding. Folding operates on the octets representing ASCII characters, not glyphs represented by ASCII octets (argue based on RFC 822 grammar mirrored by vCard specification). Parsing may break (badly) if the folding/encoding order is reversed and the character set represents CR, LF, HTAB and/or SP using other octets.
-
-## Lenient decoding of text values
-TO BE REVISED
-`Windows-31J` is not a superset of `SHIFT_JIS`, and ideally a holistic approach should be taken to sniff the content types. Decoding ASCII as UTF-8 and otherwise `windows-1252` may work well in a streaming application but it is better to consider all input and apply the same encoding to the whole of individual snippets. Non-labelled data could just as well be shift jis in a japanese setting.
-_______________
-
-When decoding text, greater fault tolerance may be achieved by **assuming the actual data to be in a superset of the declared character set**. For example [`Windows-31J` encoded text is often declared as `SHIFT_JIS`][windows31j], and some simple vCard writers output v2.1 vCards in UTF-8 without explicit `CHARSET` parameters, thus appearing to use ASCII ([the default](#default-character-set-ascii)) when actually writing Unicode characters. 
-A similar thing may happen if a European Windows user creates a vCard in Notepad and—ignorant of character set encodings—saves it as `windows-1252` without explicit `CHARSET` parameters.
-
-When no `CHARSET` parameter is set and no other default character set is specified, the following technique can be used to decode ASCII-(mis)labeled data leniently: **Decode ASCII text as UTF-8 and replace any invalid UTF-8 byte sequences with their `windows-1252` interpretation rather than `�`s.**
-Due to the way languages that can be represented in `windows-1252` are structured it is rare for the `windows-1252` high bit characters to be used in a way that forms valid UTF-8 byte sequences. Thus by using this technique unlabeled text in either ASCII, UTF-8, `windows-1252`, or `ISO-8859-1` will generally decode correctly.
-
-__________
-
-Also: Decode GB 2312 as GBK.
-
-## Miscellaneous
 * Date and time format: ISO 8601 (sec. 1.2)
 * Alternative interpretation of base64: No folding is performed, just line breaks. The end of the property occurs after two line breaks.
 * Note: Most implementations represent quoted-printable formatted line breaks as `=0D=0A` followed by no soft line break.

@@ -469,7 +469,13 @@ Lenient readers are also recommended to:
 * **Accept base64 data no matter the length of each individual line.**
 * Accept base64 data containing illegal character sequences by stripping those out, optionally raising a warning if non-whitespace characters were involved.
 
-The fundamental recommendation for vCard producers is to adhere to the base64 encoding in its strictest form: Not to use characters outside the established alphabet and only to use `=` to produce correct paddings. Producers should also [limit the line length of vCards to 75 characters](#when-should-a-property-be-folded) for uniformity with quoted-printable encoded values, indenting continued lines with space to create folds.
+The fundamental recommendation for vCard producers is to adhere to the base64 encoding in its strictest form: Not to use characters outside the established alphabet and only to use `=` to produce correct paddings.
+Producers should also [limit the line length of vCards to 75 characters](#when-should-a-property-be-folded) for uniformity with quoted-printable encoded values, indenting continued lines with space to create folds.
+
+[Some readers rely on base64 values to be terminated by two CRLFs][virginityB64] for detecting the end of the value so **a writer should make sure to terminate base64 encoded values with an extra CRLF** (sec. 2.9).
+Curiously the existence of such readers indicates that [some people interprets that no folding is done when base64 encoding][b64noIndent] and that the base64 line length requirement is met by inserting plain CRLFs.
+To leniently handle vCards produced under that interpretation and still handle folded base64 values with no additional CRLF at the end **a reader should treat colon-less content lines as a continuation of the previous value**.
+The base64 alphabet does not include `:` so non-folded lines of base64 will not form properties.
 
 ### Dealing with inconsistent encoding restrictions
 The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).
@@ -946,15 +952,17 @@ In that case, here are your options:
 When a writer has the option to insert whitespace to fold, **space should be chosen over horizontal tab**: Spaces are rendered consistently across viewers and take up less visual space, which combined improves human readability of the raw vCard data. Coincidentally this is also what Outlook does. 
 
 ---------------
-# TODO
+# Work in Progress
 
-* Date and time format: ISO 8601 (sec. 1.2)
-* Alternative interpretation of base64: No folding is performed, just line breaks. The end of the property occurs after two line breaks.
-* Note: Most implementations represent quoted-printable formatted line breaks as `=0D=0A` followed by no soft line break.
-* For which properties may the `TYPE` parameter be set, and to which values?
-* How do you handle control characters during encoding and decoding of textual values, permitted or not?
-* Interoperability with implementations that use non-CRLF line delimiters.
+## Properties
 * vCard feature support by various (popular) implementations.
+* For which properties may the `TYPE` parameter be set, and to which values?
+* `BIRTHDAY`, `TZ`, `REV`: Formal ISO 8601 grammar (sec. 1.2)
+
+## Miscellaneous
+* Note: Most implementations represent quoted-printable formatted line breaks as `=0D=0A` followed by no soft line break.
+* Interoperability with implementations that use non-CRLF line delimiters.
+* How do you handle control characters during encoding and decoding of textual values, permitted or not?
 
 [spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [versit]:        https://en.wikipedia.org/wiki/Versit_Consortium
@@ -978,6 +986,8 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 [updatedQp]:     https://tools.ietf.org/html/rfc2045#section-6.7
 [euc]:           https://en.wikipedia.org/wiki/Extended_Unix_Code
 [base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
+[virginityB64]:  https://github.com/viadeo/virginity/blob/01a0f69b43ebc1c61818e51d5d17e21e542b7a87/lib/virginity/vcard21/parser.rb#L169
+[b64noIndent]:   https://github.com/viadeo/virginity/blob/01a0f69b43ebc1c61818e51d5d17e21e542b7a87/spec/data/support21.vcf#L6
 [Latin-greek-1]: https://www.compart.com/en/unicode/charsets/Latin-greek-1
 [greek7]:        https://www.compart.com/en/unicode/charsets/greek7
 [charset]:       https://tools.ietf.org/html/rfc1521#section-7.1.1
@@ -985,7 +995,6 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 [utf7obsolete]:  https://docs.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/utf-7-code-paths-obsolete
 [binaryVcard]:   https://www.ttc.or.jp/application/files/8515/5417/2728/JF-IR008.10Ev1.pdf#page=159
 [charsetStats]:  https://w3techs.com/technologies/history_overview/character_encoding
-[windows31j]:    https://www.iana.org/assignments/charset-reg/windows-31J
 [rfc4648]:       https://tools.ietf.org/html/rfc4648
 [rfc3548]:       https://tools.ietf.org/html/rfc3548
 [outOfBounds]:   https://en.wikipedia.org/wiki/Bounds_checking#Index_checking

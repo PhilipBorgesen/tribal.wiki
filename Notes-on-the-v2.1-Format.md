@@ -405,6 +405,18 @@ Sadly compliance is not as simple as following the quoted-printable specificatio
 The first thing to notice is how the above conflicts with rule #1 and #4 of the quoted-printable specification, which explicitly states that formatted newlines must be expressed as unencoded CRLFs. The detour of encoding CRLFs binarily as `=0D=0A` is critical for vCards to avoid ambiguity but it means that **encoding text values using a third-party quoted-printable implementation likely will produce incompliant results**.
 
 The second thing to notice is how **the vCard specification forces a soft line break (`=` followed by CRLF) after each encoded line break**, something that the quoted-printable specification does not. While this requirement enhances the readability to the benefit of humans, on the downside it yet again reduces the likelihood that a third-party encoder successfully can be used.
+[There](        https://github.com/horde/turba/blob/ab9cb5243961853b2c72d27cc560836a80f30dc0/doc/vcf/dimitris.vcf)
+[are](          https://www.cbre.co.jp/api/sitecore/Vcard/GetVcf?id=5bc19a27-11b1-4c3d-89f1-84d85159fd69)
+[many](         https://www.mcguirewoods.com/vcard.txt?id={CBAB7496-79B7-4DAA-9EE0-A5F9A34AC37C})
+[examples](     https://www.weltman.com/People-Charles-G-Pona/vcard)
+[of](           http://kultur.net/vcard/390)
+[vCards](       https://www.vsdk-mollusca.org/vcardMedlem.asp?ID=184)
+[that](         http://lavinboehm.com/vcard-display.asp?X=0&VCID=2)
+[are](          https://fmforums.com/topic/23630-how-to-import-vcf-files/?tab=comments#comment-106265)
+[incompliant](  https://android.googlesource.com/platform/frameworks/native/+/6f85953/vcard/tests/res/raw/v21_complicated.vcf)
+[with](         https://github.com/freedesktop/SyncEvolution-syncevolution/blob/master/test/testcases/vcard21.vcf#L20)
+[this](         https://github.com/mangstadt/ez-vcard/blob/48b763d473ca7faa40508d51bc34111c1c45d79d/src/test/resources/ezvcard/io/text/outlook-2003.vcf#L1)
+[requirement](  http://www.gazeboinn.com/index.php?option=com_contact_enhanced&task=vcard&contact_id=1&format=raw&tmpl=component).
 
 The third thing to notice is how the vCard specification tightens the quoted-printable line length limit of "no more than 76 characters" to be "less than 76 characters", one character shorter. There does not seem to be any advantages of going this route, only complications, but at least it is in compliance with the quoted-printable specification.
 
@@ -912,7 +924,7 @@ The specification is not explicit on this but since it introduces folding by sta
 Logically character transcoding, if necessary, must then be the first transformation done to a value, followed by a quoted-printable or base64 encoding if the transcoded value contains `0D 0A` bytes.
 
 It is important that **a reader likewise unfolds, transfer decodes, and transcodes text in that order** as parsing otherwise may break badly. Care must be taken [not to unfold quoted-printable encoded values](#can-quoted-printable-encoded-values-be-folded), only [folds that may occur within their associated parameter lists](#extra-parameter-whitespace).
-If a text value is transcoded before it is unfolded and a fold is placed within the bytes of a multi-byte character then the transcoding of that character will fail. There may likewise be problems if the target encoding represents CR, LF, HTAB and/or SP using other code units or do not support those characters at all.
+If a text value is transcoded before it is unfolded and a fold is placed within the bytes of a multi-byte character then the transcoding of that character will fail. There may likewise be problems if the target encoding represents CR, LF, HTAB and/or SP using different code units than the source or do not support those characters at all.
 
 ### Can delimiters be folded?
 Section 2.1.3 says "long lines of text can be split into a multiple-line representation" but afterwards only mentions unfolding to the single-line representation of a _property definition_. If [delimiters merely are (complicated) sentinel strings and not properties](#special-treatment-of-delimiters), then this makes it uncertain whether those can be folded. **Writers should therefore not fold the delimiters** (and really, there is no need), but a lenient reader may want to handle those.
@@ -960,7 +972,6 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 * `BIRTHDAY`, `TZ`, `REV`: Formal ISO 8601 grammar (sec. 1.2)
 
 ## Miscellaneous
-* Note: Most implementations represent quoted-printable formatted line breaks as `=0D=0A` followed by no soft line break.
 * Interoperability with implementations that use non-CRLF line delimiters.
 * How do you handle control characters during encoding and decoding of textual values, permitted or not?
 

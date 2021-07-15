@@ -485,9 +485,9 @@ Lenient readers are also recommended to:
 The fundamental recommendation for vCard producers is to adhere to the base64 encoding in its strictest form: Not to use characters outside the established alphabet and only to use `=` to produce correct paddings.
 Producers should also [limit the line length of vCards to 75 characters](#when-should-a-property-be-folded) for uniformity with quoted-printable encoded values, indenting continued lines with space to create folds.
 
-[Some readers rely on base64 values to be terminated by two CRLFs][virginityB64] for detecting the end of the value so **a writer should make sure to terminate base64 encoded values with an extra CRLF** (sec. 2.9).
+**A writer should make sure to terminate base64 encoded values with an extra CRLF** as required by the formal grammar (sec. 2.9) as [some readers rely on this][virginityB64] for detecting the end of the base64 encoding.
 Curiously the existence of such readers indicates that [some people interprets that no folding is done when base64 encoding][b64noIndent] and that the base64 line length requirement is met by inserting plain CRLFs.
-To leniently handle vCards produced under that interpretation and still handle folded base64 values with no additional CRLF at the end **a reader should treat colon-less content lines as a continuation of the previous value**.
+To handle vCards produced under that interpretation and still handle folded base64 values with no additional CRLF at the end **a lenient reader should treat colon-less content lines as a continuation of the previous value**.
 The base64 alphabet does not include `:` so non-folded lines of base64 will not form properties.
 
 ### Dealing with inconsistent encoding restrictions

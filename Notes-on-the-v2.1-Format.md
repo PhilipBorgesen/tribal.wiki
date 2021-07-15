@@ -288,7 +288,8 @@ And in section 2.6.3 another key-less `ENCODING` parameter (`BASE64`) is exempli
 >     ...
 > ```
 
-A writer seeking compatibility with other readers should use the formal grammar referenced above, i.e. **only produce key-less `TYPE` parameters** (and [skip the `[ws]`s](#extra-parameter-whitespace)). A lenient reader should instead use this following definition of `param`, which also **allow parameter decoding from standalone values predefined for `VALUE` and `ENCODING` parameters**:
+A writer seeking compatibility with other readers should use the formal grammar referenced above and **never leave out a parameter key**, except maybe for `TYPE` parameters.
+A lenient reader should instead use the following definition of `param` which also **allow parameter decoding from standalone values predefined for `VALUE` and `ENCODING` parameters**:
 ```
 param = “TYPE”     [ws] “=“ [ws] ptypeval
       / “VALUE”    [ws] “=“ [ws] pvalueval
@@ -300,7 +301,7 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
       / “INLINE” / “URL” / “CONTENT-ID” / “CID”          ; VALUE values
       / “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64”  ; ENCODING values
 ```
-When parsing vCard parameters and determining the parameter key from a standalone parameter value, readers should also consider mixed value casing as per the [notes on parameter value case insensitivity](#case-sensitivity).
+Readers should also consider [the possibility of a value being in mixed casing](#case-sensitivity) when using it to determine an implicit parameter key.
 
 ## Encoding
 ### Default encoding: ASCII

@@ -970,7 +970,7 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 ## Properties
 * vCard feature support by various (popular) implementations.
 * For which properties may the `TYPE` parameter be set, and to which values?
-* `BIRTHDAY`, `TZ`, `REV`: Formal ISO 8601 grammar (sec. 1.2)
+* `BDAY`, `TZ`, `REV`: Formal ISO 8601 grammar (sec. 1.2)
 
 ## Miscellaneous
 * Interoperability with implementations that use non-CRLF line delimiters.

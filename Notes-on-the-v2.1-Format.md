@@ -826,18 +826,19 @@ Encoding the entire compound value might also violate the components-only formal
 
 While writers might be better off with base64-encoding the individual components, **writers should generally not use base64 to encode compound values** at all.
 **A lenient reader on the other hand should accept one or more base64 encoded fragments delimited by semicolons** (hex `3B`) given a `ENCODING=BASE64` parameter has been set.
-If a single fragment is present that fragment should be assumed to be the encoding of an entire compound value which must be split into components after decoding both the base64 encoding and the charset.
+If a single fragment is present that fragment should be assumed to be the encoding of an entire compound value which must be split into components after decoding both of the base64 and character encodings.
 If multiple fragments are present the producer can be assumed to have encoded each component on its own as semicolons are not part of the base64 alphabet.
 It is expected that this approach will work well since `ADR` and `N` properties generally utilize multiple components while post office box identifiers, family names, and organization names generally do not contain semicolons.
 
 A strength of the [quoted-printable encoding](#analysis-of-the-quoted-printable-encoding) is that it can be performed to yield identical results no matter whether a consumer assumes the compound value or its components to have been encoded.
 If you **backslash escape semicolons within components and do not quoted-printable escape `\;` sequences or `;` delimiters** then splitting components after quoted-printable decoding will yield the same result as splitting them before.
-This unique characteristic makes quoted-printable encoding compliant with both of the otherwise conflicting textual and formal requirements, meaning **quoted-printable is the best method to encode compound values with formatted line breaks or non-ASCII characters**.
+This unique characteristic makes quoted-printable encoding compliant with both of the otherwise conflicting textual and formal descriptions, meaning **quoted-printable is the best method to encode compound values with formatted line breaks or non-ASCII characters**.
 
 A weakness of this approach is however that it only works with character sets in which semicolons and backslashes exist as the same codepoints as in ASCII. **Writers should thus stick to character sets in which semicolons and backslashes are represented by respectively hex `3B` and `5C`.**
-When it is not the case the most interoperable approach may be to quoted-printable escape hex `3B` and `5C` octets within components, perform no semicolon backslash escaping before joining components with the hex `3B` octet (semicolon in ASCII), and then ultimately rely on consumers to split components before decoding them, which a reader is recommended to do.
-**When a reader split components before decoding them, escaped component trailing backslashes are handled correctly.**
-Readers should otherwise follow the same procedure as recommended for base64 encoded compound values and attempt to split the decoded value of a lone component.
+When it is not the case the most interoperable approach may be to quoted-printable escape `3B` and `5C` octets within components, perform no semicolon backslash escaping, and join components with the hex `3B` octet (semicolon in ASCII).
+Such data will successfully decode if the consumer split components before decoding them, which appears to be what most readers do.
+**Readers are recommended to follow the general consensus and split components before decoding them**; this will also ensure that encoded trailing backslashes are not interpreted as escape sequences.
+Readers should otherwise follow the same procedure as recommended for base64 encoded compound values and treat a seemingly lone component as an encoded compound value.
 
 ### What is the `“\” CRLF` component production?
 The formal grammar (sec. 2.9) definition of a component, `strnosemi`, contains a completely undocumented `“\” CRLF` rule whose meaning one can only guess at:

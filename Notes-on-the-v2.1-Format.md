@@ -825,8 +825,8 @@ Given that the components of a compound value form a single property value (sec.
 Encoding the entire compound value might also violate the components-only formal grammar (sec. 2.9), leaving it ambiguous whether base64 encoding compound values is specification compliant at all.
 
 While writers might be better off with base64-encoding the individual components, **writers should generally not use base64 to encode compound values** at all.
-**A lenient reader on the other hand should accept one or more base64 encoded fragments delimited by semicolons** (hex `3B`) given a `ENCODING=BASE64` parameter has been set.
-If a single fragment is present that fragment should be assumed to be the encoding of an entire compound value which must be split into components after decoding both of the base64 and character encodings.
+**A lenient reader on the other hand may accept one or more base64 encoded fragments delimited by semicolons** (hex `3B`) given a `ENCODING=BASE64` parameter has been set.
+If a single fragment is present that fragment can be assumed to be the encoding of an entire compound value, to be split into components after both base64 decoding and character transcoding it.
 If multiple fragments are present the producer can be assumed to have encoded each component on its own as semicolons are not part of the base64 alphabet.
 It is expected that this approach will work well since `ADR` and `N` properties generally utilize multiple components while post office box identifiers, family names, and organization names generally do not contain semicolons.
 

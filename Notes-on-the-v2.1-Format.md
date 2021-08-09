@@ -699,7 +699,7 @@ item = [groups “.”] name    [params] “:” value CRLF
      / [groups “.”] “N”     [params] “:” nameparts CRLF
      / [groups “.”] “AGENT” [params] “:” vcard CRLF
 ```
-If a reader anyhow encounters one of these properties with a `VALUE` parameter assigned another value than `INLINE`, the inline value should be treated as a single location reference which may be consulted to retrieve the actual data.
+If a reader anyhow encounters one of these properties with a `VALUE` parameter assigned a different value than `INLINE`, then the inline value can be treated as a single location reference that can be consulted to retrieve the actual data. See [the discussion on externalized compound values](#does-the-value-parameter-work-with-compound-values).
 
 In the end it is not clear exactly which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) that `VALUE` may be used with; **a lenient reader should be able to handle a `VALUE` parameter on any property** although not necessarily automatically act upon it.
 For compatibility a writer should **only use the `VALUE` parameter on multimedia properties**, although inlining these may be a more robust solution, ensuring they are available when a network connection is not. 
@@ -815,7 +815,8 @@ Unfortunately the formal definitions (sec. 2.9) restrict compound values of stan
 Given the ambiguity surrounding the `VALUE` parameter and compound value properties, **the safest choice for a writer is not to use the `VALUE` parameter on compound value properties**, limiting the properties to inline data as in later vCard versions.
 This is hardly a loss given the small data size they hold.
 
-If a reader encounters a compound value property with a `VALUE` parameter assigned another value than `INLINE`, the inline value should be treated as a single location reference which may be consulted to retrieve the actual data.
+If a reader encounters a compound value property with a `VALUE` parameter assigned a different value than `INLINE`, then the inline value may be treated as a single location reference that can be consulted to retrieve the actual data.
+Support for decoding non-inline compound values should be considered optional though; there is no evidence of their actual usage.
 
 ### How does the `ENCODING` parameter work with compound values?
 A complication revealed by the formal grammar (sec. 2.9) is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters.

@@ -71,10 +71,11 @@ According to the formal grammar (sec. 2.9) a vCard file may only contain a singl
 wsls       = 1*(SPACE / HTAB / CRLF)
 vcard_file = [wsls] vcard [wsls]
 ```
-This conflicts with the rest of the specification which numerous times declares that **a data stream may contain multiple vCards**. Here is the definition of a data stream from section 1.1 which implies that multiple vCards may be stored in the same file:
+This conflicts with the rest of the specification which numerous times declares that **a data stream may contain multiple vCards**.
+Here is the definition of a data stream from section 1.1 which implies that multiple vCards may be stored in the same file:
 > **A vCard is a data stream consisting of one or more vCard objects.** The individual vCard definitions can be identified and parsed within the datastream. **The vCard data stream may exist as a persistent form in a file system**, document management system, network connection between two network endpoints, **or in any other digital transport that has an abstraction of a stream of bytes**.
 
-And here is an explicit requirement of a reader being able to handle multi-vCard data streams (sec. 2.1.4.1):
+And here is an explicit requirement that readers should handle multi-vCard data streams (sec. 2.1.4.1):
 > The vCard data stream can consist of multiple vCard objects.
 > **The vCard data stream can, sequentially, contain one or more vCard objects.**,
 > In addition, the vCard data stream can contain a property whose value is a nested vCard.
@@ -115,7 +116,7 @@ vcard      = “BEGIN:VCARD” CRLF
              “END:VCARD”
 vcard_file = vcard *(CRLF vcard) [CRLF]
 ```
-Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited — not terminated — by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility. While a terminating CRLF aligns with the formal grammar of later vCard versions, potentially allowing simple v2.1 vCards to be read by more implementations, it could also cause problems with v2.1 implementations that strictly adhere to section 2.1.3. The safest bet may be to mimic Outlook and **include an extraneous, terminating CRLF**.
+Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited — not terminated — by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility. While a terminating CRLF aligns with the formal grammar of later vCard versions, potentially allowing simple v2.1 vCards to be read by more implementations, it could also cause problems with v2.1 implementations that strictly adhere to section 2.1.3. The safest bet may be to mimic Outlook and **include a terminating CRLF**.
 
 ### Final END:VCARD is optional
 **vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):
@@ -132,9 +133,9 @@ The specification only mentions case sensitivity twice (sec. 2.1.2, 2.9):
 
 > All literal property names are valid as upper, lower, or mixed case.
 
-The immediate take-aways are that **property names are case insensitive** and that **the default case sensitivity of groups and values is unknown** — noteworthy, as later versions explicitly specifies groups as case insensitive.
+The immediate take-aways are that **property names are case insensitive** and that **the default case sensitivity of groups and values is unknown** — noteworthy, as later versions explicitly specify groups as being case insensitive.
 It is not an issue that property values have no default case sensitivity specified as a reader generally has no reason to compare them, and when it has, the casing rules will be given by the property type.
-The lack of casing rules for groups means that **only groups with identical names can be considered equal** and **only groups with different names, casing aside, can be considered unequal** — anything in-between is unknown.
+The lack of casing rules for groups means that **only groups with identical names can be considered equal** and **only groups with different names, casing aside, can be considered unequal** — anything in-between is undetermined.
 
 As for the parameter casing rules it seems that both **parameter keys and values are case insensitive**. The expression "property parameters" is only used twice in the specification, the other being four lines earlier in the described form of a property (sec. 2.1.2):
 > PropertyName [‘;‘ PropertyParameters] ’:‘ PropertyValue
@@ -148,11 +149,11 @@ As for the parameter casing rules it seems that both **parameter keys and values
 
 That both parameter keys and values are case insensitive is not insensible:
 * The parameter keys serve as identifiers just as the case insensitive property names do, and each predefined identifier can uniquely be distinguished from every other irrespective of their casing.
-* Of all the v2.1 parameters specified, the values for the `ENCODING`, `VALUE` and `TYPE` parameters are all predefined with no risk of ambiguity in the advert of mixed casing.
+* Of all the v2.1 parameters specified, the values for the `ENCODING`, `VALUE` and `TYPE` parameters are all predefined with no risk of ambiguity in the event of mixed casing.
 As for the `LANGUAGE` and `CHARSET` parameters, values are specified as "consistent with RFC 1766" (sec. 2.1.7) and as "any character set registered with the Internet Assigned Numbers Authority (IANA)" (sec. 2.1.6). Coincidentally, [RFC 1766 language tags are case insensitive][langTagCasing] and [so are IANA charset identifiers][charsetCasing].
 
 For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and parameter values in their canonical form**, i.e. in uppercase for those declared by the vCard specification; this is what most writers do.
-Additionally **different casings of the same group name should not be used**, neither for the same nor a different group.
+Additionally **different casings of the same group name should not be used**, neither for the same nor different groups.
 A lenient reader should recognize and handle property and parameter identifiers no matter their casing. If comparison of group identifiers becomes a necessity for a reader, case-insensitive comparison will yield consistent results no matter what version the vCard is converted to.
 
 ### Custom identifiers & values
@@ -167,7 +168,7 @@ extension       = “X-” word
                 ; custom, non-standard properties and parameters
                 ; also non-standard values of standard parameters
 ```
-Looking at the definition of `word`, one may doubt whether space is included in the definition or not. For the syntax to stay unambiguous however, space must be excluded; if not, one cannot differentiate a leading or ending space in a parameter value from [additionally inserted parameter whitespace](#extra-parameter-whitespace), and a group starting with space would make its content line indistinguishable from a folded continuation of the previous value. It would also make sense that space is excluded since horizontal tabs are.
+Looking at the definition of `word`, one may doubt whether space is included in the definition or not. For the syntax to stay unambiguous however, space must be excluded; if not, one cannot differentiate a leading or ending space in a parameter value from [additionally inserted parameter whitespace](#extra-parameter-whitespace), and a group starting with space would make its content line indistinguishable from a folded continuation of the previous value. It also makes sense that space is excluded given that horizontal tabs are.
 
 The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of ``!"#$%&'()*+-/0123456789<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\^_`abcdefghijklmnopqrstuvwxyz{|}~;``. Unfortunately such an inclusion of special symbol characters leads to encoding complications, in this case due to the `\` and `;` characters:
 * [A raw parameter value ending with an `\` requires special encoding care](#semicolon-escapes-in-parameter-values) in order not to create an unintended escape sequence.
@@ -183,7 +184,7 @@ While `[]= .,` are not allowed by `word`, lenient readers should handle those gr
 * `.` can unambiguously be handled in group names and in parameters that follow the first parameter key/value separator. To support `;` in group names **a `.` anywhere before the first parameter key/value separator must parse as the continuation of the group name to at least that point**; a `.` anywhere beyond that point carries no delimiter significance.
 * `=` can unambiguously be handled outside parameter names, although for group identifiers an earlier `;` must not occur. The latter is important when `.` also is accepted in identifiers.
 
-While a lenient reader also unambiguously could parse identifiers containing non-printable characters, the security implications of such behavior should carefully be considered; failing parsing of such illegal characters is the safer choice with only a slim impact on interoperability, if any.
+While a lenient reader also unambiguously could parse identifiers containing non-printable characters, the security implications of such behavior should carefully be considered; failing parsing of such illegal characters may be the safer choice with only a slim impact on interoperability, if any.
 
 Finally also note that section 2.8.1 explicitly specifies the extension prefix `X-` as capitalized, which is another reason to always [encode property names in uppercase](#case-sensitivity). **The specification also recommends extensions to include a vendor prefix** in order to "facilitate readability of the extensions and minimize possible collision of names between different vendors" (sec. 2.8.1). Section 5 exemplifies these prefixes:
 > It is requested that any vendor-specific extensions include the vendor identification sub-string in the extension name. **For example, the extension name _X-ABC-_ for an extension created by the ABC organization.**

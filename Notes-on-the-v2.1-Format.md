@@ -58,8 +58,12 @@ The specification itself has several weak points, incl. inconsistencies and what
 
 ## Identification
 ### File extension and media type
-* Suggested file extension: `.vcf` (sec. 4.1)
-* The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are now [deprecated][mimeRef]; **`text/vcard` should be used instead**.
+* Suggested file extension: `.vcf` (sec. 4.1; exemplified by sec. 3.1.1 and 3.1.2).
+* The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are outdated; **`text/vcard` should be used instead**.
+
+The `application/directory` media type mentioned in sec. 3.1.3 is from the [draft-ietf-asid-mime-direct-01.txt][rfc2425-draft01] draft of RFC 2425.
+By draft [draft-ietf-asid-mime-direct-04.txt][rfc2425-draft04] the media type had been changed to `text/directory` and an `application/directory` media type was never registered.
+[RFC 6350][mimeDeprecation] officially deprecated the `text/x-vcard` and `text/directory` media types in favor of `text/vcard`.
 
 ### Number of vCards in a stream
 According to the formal grammar (sec. 2.9) a vCard file may only contain a single vCard:
@@ -978,45 +982,47 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 * Interoperability with implementations that use non-CRLF line delimiters.
 * How do you handle control characters during encoding and decoding of textual values, permitted or not?
 
-[spec]:          https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
-[versit]:        https://en.wikipedia.org/wiki/Versit_Consortium
-[mimeRef]:       https://tools.ietf.org/html/rfc6350#section-10.1
-[langTagCasing]: https://tools.ietf.org/html/rfc1766#section-2
-[charsetCasing]: https://tools.ietf.org/html/rfc1521#section-7.1.1
-[rfc2425]:       https://tools.ietf.org/html/rfc2425#section-5.8.2
-[rfc1766]:       https://tools.ietf.org/html/rfc1766#section-2
-[rfc5646]:       https://tools.ietf.org/html/rfc5646#section-2
-[rfc4646]:       https://tools.ietf.org/html/rfc4646#section-2
-[rfc3066]:       https://tools.ietf.org/html/rfc3066#section-2
-[newlines]:      https://en.wikipedia.org/wiki/Newline#Representation
-[noV3CTLs]:      https://tools.ietf.org/html/rfc2426#page-37
-[encodings]:     https://tools.ietf.org/html/rfc1521#section-5
-[iso646]:        https://en.wikipedia.org/wiki/ISO/IEC_646
-[rfc2152]:       https://tools.ietf.org/html/rfc2152
-[8bit]:          https://tools.ietf.org/html/rfc1521#page-15
-[smtpLines]:     https://tools.ietf.org/html/rfc2821#section-2.3.7
-[rfc1426]:       https://tools.ietf.org/html/rfc1426
-[qp]:            https://tools.ietf.org/html/rfc1521#section-5.1
-[updatedQp]:     https://tools.ietf.org/html/rfc2045#section-6.7
-[euc]:           https://en.wikipedia.org/wiki/Extended_Unix_Code
-[base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
-[virginityB64]:  https://github.com/viadeo/virginity/blob/01a0f69b43ebc1c61818e51d5d17e21e542b7a87/lib/virginity/vcard21/parser.rb#L169
-[b64noIndent]:   https://github.com/viadeo/virginity/blob/01a0f69b43ebc1c61818e51d5d17e21e542b7a87/spec/data/support21.vcf#L6
-[Latin-greek-1]: https://www.compart.com/en/unicode/charsets/Latin-greek-1
-[greek7]:        https://www.compart.com/en/unicode/charsets/greek7
-[charset]:       https://tools.ietf.org/html/rfc1521#section-7.1.1
-[charsets]:      https://www.iana.org/assignments/character-sets/character-sets.xhtml
-[utf7obsolete]:  https://docs.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/utf-7-code-paths-obsolete
-[binaryVcard]:   https://www.ttc.or.jp/application/files/8515/5417/2728/JF-IR008.10Ev1.pdf#page=159
-[charsetStats]:  https://w3techs.com/technologies/history_overview/character_encoding
-[rfc4648]:       https://tools.ietf.org/html/rfc4648
-[rfc3548]:       https://tools.ietf.org/html/rfc3548
-[outOfBounds]:   https://en.wikipedia.org/wiki/Bounds_checking#Index_checking
-[v3Agent]:       https://tools.ietf.org/html/rfc2426#section-3.5.4
-[v4Removed]:     https://tools.ietf.org/html/rfc6350#appendix-A.2
-[foldIntro]:     https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards
-[mailLineLimit]: https://tools.ietf.org/html/rfc822#section-3.4.8
-[rfc1521appB]:   https://tools.ietf.org/html/rfc1521#page-63
-[rfcFolding]:    https://tools.ietf.org/html/rfc822#section-3.1.1
-[base64]:        https://tools.ietf.org/html/rfc1521#section-5.2
-[mailLimits]:    https://tools.ietf.org/html/rfc5321#section-4.5.3.1.6
+[spec]:            https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
+[versit]:          https://en.wikipedia.org/wiki/Versit_Consortium
+[rfc2425-draft01]: https://datatracker.ietf.org/doc/html/draft-ietf-asid-mime-direct-01.txt#section-5
+[rfc2425-draft04]: https://datatracker.ietf.org/doc/html/draft-ietf-asid-mime-direct-04.txt#section-5
+[mimeDeprecation]: https://tools.ietf.org/html/rfc6350#section-10.1
+[langTagCasing]:   https://tools.ietf.org/html/rfc1766#section-2
+[charsetCasing]:   https://tools.ietf.org/html/rfc1521#section-7.1.1
+[rfc2425]:         https://tools.ietf.org/html/rfc2425#section-5.8.2
+[rfc1766]:         https://tools.ietf.org/html/rfc1766#section-2
+[rfc5646]:         https://tools.ietf.org/html/rfc5646#section-2
+[rfc4646]:         https://tools.ietf.org/html/rfc4646#section-2
+[rfc3066]:         https://tools.ietf.org/html/rfc3066#section-2
+[newlines]:        https://en.wikipedia.org/wiki/Newline#Representation
+[noV3CTLs]:        https://tools.ietf.org/html/rfc2426#page-37
+[encodings]:       https://tools.ietf.org/html/rfc1521#section-5
+[iso646]:          https://en.wikipedia.org/wiki/ISO/IEC_646
+[rfc2152]:         https://tools.ietf.org/html/rfc2152
+[8bit]:            https://tools.ietf.org/html/rfc1521#page-15
+[smtpLines]:       https://tools.ietf.org/html/rfc2821#section-2.3.7
+[rfc1426]:         https://tools.ietf.org/html/rfc1426
+[qp]:              https://tools.ietf.org/html/rfc1521#section-5.1
+[updatedQp]:       https://tools.ietf.org/html/rfc2045#section-6.7
+[euc]:             https://en.wikipedia.org/wiki/Extended_Unix_Code
+[base64]:          https://tools.ietf.org/html/rfc1521#section-5.2
+[virginityB64]:    https://github.com/viadeo/virginity/blob/01a0f69b43ebc1c61818e51d5d17e21e542b7a87/lib/virginity/vcard21/parser.rb#L169
+[b64noIndent]:     https://github.com/viadeo/virginity/blob/01a0f69b43ebc1c61818e51d5d17e21e542b7a87/spec/data/support21.vcf#L6
+[Latin-greek-1]:   https://www.compart.com/en/unicode/charsets/Latin-greek-1
+[greek7]:          https://www.compart.com/en/unicode/charsets/greek7
+[charset]:         https://tools.ietf.org/html/rfc1521#section-7.1.1
+[charsets]:        https://www.iana.org/assignments/character-sets/character-sets.xhtml
+[utf7obsolete]:    https://docs.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/utf-7-code-paths-obsolete
+[binaryVcard]:     https://www.ttc.or.jp/application/files/8515/5417/2728/JF-IR008.10Ev1.pdf#page=159
+[charsetStats]:    https://w3techs.com/technologies/history_overview/character_encoding
+[rfc4648]:         https://tools.ietf.org/html/rfc4648
+[rfc3548]:         https://tools.ietf.org/html/rfc3548
+[outOfBounds]:     https://en.wikipedia.org/wiki/Bounds_checking#Index_checking
+[v3Agent]:         https://tools.ietf.org/html/rfc2426#section-3.5.4
+[v4Removed]:       https://tools.ietf.org/html/rfc6350#appendix-A.2
+[foldIntro]:       https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards
+[mailLineLimit]:   https://tools.ietf.org/html/rfc822#section-3.4.8
+[rfc1521appB]:     https://tools.ietf.org/html/rfc1521#page-63
+[rfcFolding]:      https://tools.ietf.org/html/rfc822#section-3.1.1
+[base64]:          https://tools.ietf.org/html/rfc1521#section-5.2
+[mailLimits]:      https://tools.ietf.org/html/rfc5321#section-4.5.3.1.6

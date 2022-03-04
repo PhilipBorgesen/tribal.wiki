@@ -202,7 +202,7 @@ This clearly indicates that a property can be prefixed with a _single_ group nam
 >
 > **The Property Grouping is identified by a character string prefix to the property name**; separated by the Period character (ASCII decimal 46).
 
-Yet again the formal grammar (sec 2.9) differs with its `groups` definition, which indicates that multiple groups may be assigned to a single property:
+The formal grammar (sec 2.9) however differs with its `groups` definition which indicates that multiple groups may be assigned to a single property:
 ```
 groups = groups “.” word
        / word
@@ -213,7 +213,7 @@ A lenient reader could decide to support the formal grammar definition but in pr
 **Group names carry no meaning in themselves** and implementations are free to rename group names as they wish, as long as the member properties stay the same (sec. 2.1.4.2):
 > _A Property Grouping_ is the definition of a method for specifying a collection of related properties within a vCard object. **There is no requirement on a vCard reader that it preserve the property group name. However, the vCard reader is required to preserve the grouping of the properties.**
 
-Since [the case sensitivity of groups is unknown](#case-sensitivity), care must be taken when renaming groups: **Identical group identifiers must be renamed the same and each unique casing variation must remain a unique casing variation of the renamed name**. Given the groups `XX` and `xx`, if `XX` is renamed to `YY` then `xx` must be renamed to one of `yy`, `Yy`, or `yY`. Changing `xx` to `YY` will change the meaning for case-sensitive readers; changing `xx` to a non-`yy` casing variation will change the meaning for case-insensitive readers.
+Since [the case sensitivity of groups is unspecified](#case-sensitivity), care must be taken when renaming groups: **Identical group identifiers must be renamed the same and each unique casing variation must remain a unique casing variation of the renamed name**. Given the groups `XX` and `xx`, if `XX` is renamed to `YY` then `xx` must be renamed to one of `yy`, `Yy`, or `yY`. Changing `xx` to `YY` will change the meaning for case-sensitive readers; letting `xx` be a non-`yy` casing variation will change the meaning for case-insensitive readers.
 
 Unlike later specifications, grouping a `NOTE` property with other properties carry the semantic meaning of that note/comment pertaining to those properties (sec. 2.6.1). The introduction of section 2 even gives an example:
 > For example, the properties for a telephone number and comment can be grouped in order to preserve the coupling of the annotation with the telephone number.

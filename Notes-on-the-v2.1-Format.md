@@ -412,7 +412,7 @@ Sadly compliance is not as simple as following the quoted-printable specificatio
 >       Any Town, CA 12345=0D=0A=
 >       USA
 
-The first thing to notice is how the above conflicts with rule #1 and #4 of the quoted-printable specification, which explicitly states that formatted newlines must be expressed as unencoded CRLFs. The detour of encoding CRLFs binarily as `=0D=0A` is critical for vCards to avoid ambiguity but it means that **encoding text values using a third-party quoted-printable implementation likely will produce incompliant results**.
+The first thing to notice is how the above conflicts with rule #1 and #4 of the quoted-printable specification, which explicitly state that formatted newlines must be expressed as unencoded CRLFs. The detour of encoding CRLFs as `=0D=0A` is critical for vCards to avoid ambiguity but it means that **encoding text values using a third-party quoted-printable implementation likely will produce incompliant results**.
 
 The second thing to notice is how **the vCard specification forces a soft line break (`=` followed by CRLF) after each encoded line break**, something that the quoted-printable specification does not. While this requirement enhances the readability to the benefit of humans, on the downside it yet again reduces the likelihood that a third-party encoder successfully can be used.
 [There](        https://github.com/horde/turba/blob/ab9cb5243961853b2c72d27cc560836a80f30dc0/doc/vcf/dimitris.vcf)
@@ -430,13 +430,13 @@ The second thing to notice is how **the vCard specification forces a soft line b
 
 The third thing to notice is how the vCard specification tightens the quoted-printable line length limit of "no more than 76 characters" to be "less than 76 characters", one character shorter. There does not seem to be any advantages of going this route, only complications, but at least it is in compliance with the quoted-printable specification.
 
-The fourth thing to notice is that the example is wrong: No matter how you encode or fold the value, one cannot freely insert whitespace after encoded line breaks as those will end showing up in the decoded value. This leads us to the question of whether quoted-printable values are split over multiple physical lines using folding, the quoted-printable soft line break technique, or a combination of the two. While the vCard specification does not state either directly there are strong indications that **quoted-printable values are _not_ folded but split over multiple lines using soft line breaks alone**:
+The fourth thing to notice is that the example is wrong: No matter how you encode or fold the value, one cannot freely insert whitespace after encoded line breaks as those will end showing up in the decoded value. This leads to the question of whether quoted-printable values are split over multiple physical lines using folding, the quoted-printable soft line break technique, or a combination of the two. While the vCard specification does not state either directly there are strong indications that **quoted-printable values are _not_ folded but split over multiple lines using soft line breaks alone**:
 
-* Formatted newlines in text rarely occur before a horizontal tab or space, which is required to fold. Since we cannot insert additional whitespace to make a fold possible, folds generally cannot be used to create the CRLFs of soft line breaks forced by encoded line breaks. This means that soft line breaks must constitute their own independent line splitting technique capable of introducing CRLF sequences, at least when encoding formatted newlines.
+* Formatted newlines in text rarely occur before a horizontal tab or space, which is required to fold. Since one cannot freely insert additional whitespace to make a fold possible, a fold generally cannot be used to create the CRLF of the soft line break that is mandated when encoding a formatted line break. This means that soft line breaks must constitute their own independent line splitting technique capable of introducing CRLF sequences, at least when encoding formatted newlines.
 
-* All quoted-printable examples in the specification use soft line breaks when splitting content lines across physical lines, indicating that soft line breaks always are involved when splitting quoted-printable data into shorter lines.
+* All quoted-printable examples in the specification use soft line breaks when splitting content lines across physical lines, even when no formatted line break demands it (sec. 2.1.2, 2.6.1). This indicates that soft line breaks always are involved when splitting quoted-printable data into shorter lines.
 
-* Unfolding quoted-printable data may corrupt it: Rule #3 and #5 of the quoted-printable specification instructs that "when decoding a Quoted-Printable body, any trailing white space on a line must be deleted" while "an equal sign as the last character on a encoded line" indicates "a non-significant ('soft') line break" to be removed. If quoted-printable encoded values are unfolded before they are decoded, line delimiters proceeding space will be discarded, disrupting the quoted-printable decoder from acting in accordance with the above two rules. For example the quoted-printable encoding of `\n 42` (`=0D=0A=\r\n 42`) would unfold to `=0D=0A= 42`, which incorrectly would become `\n= 42` when decoded. Doing unfolding and decoding in reverse order would obviously also result in incorrect results, in this case ` 42`. This indicates that folding has no place when working with quoted-printable data and that soft line breaks exclusively are used.
+* Unfolding quoted-printable data may corrupt it: Rule #3 and #5 of the quoted-printable specification instructs that "when decoding a Quoted-Printable body, any trailing white space on a line must be deleted" while "an equal sign as the last character on a encoded line" indicates "a non-significant ('soft') line break" to be removed. If quoted-printable encoded values are unfolded before they are decoded, line delimiters that follow whitespace will be discarded, disrupting the quoted-printable decoder from acting in accordance with the above two rules. For example the quoted-printable encoding of `\n 42` (`=0D=0A=\r\n 42`) would unfold to `=0D=0A= 42`, which incorrectly would become `\n= 42` when decoded. Unfolding after decoding would obviously also result in incorrect results, in this case ` 42`. This indicates that folding has no place when working with quoted-printable data and that soft line breaks are used exclusively.
 
 * That folding and soft line breaks should work in tandem is further refuted by the three `LABEL` examples in section 2.3.2 and 2.3.2.1, which from their lack of initial space on continued lines clearly are not folded.
 
@@ -460,16 +460,16 @@ While producing quoted-printable values mostly just is following the quoted-prin
 When a faulty implementation unable to handle arbitrary soft line breaks encounters a non-fold line break it may believe the value to end there and incorrectly treat the remainder of the value as the start of a separate property. This will most likely result in a perceived syntax error and cause parsing of the entire vCard to be aborted.
 If vCard producers instead **restrict soft line breaks to before a space or horizontal tab**, at least to the extent possible, soft line breaks becomes concealed as folds and large-scale syntax errors are avoided. Rather than failing parsing of the entire vCard in the example above, the quoted-printable value would be decoded with unintended `=`s mixed in, usually resulting in readable text; a much less severe error depending on context.
 
-The readability of the text after unintended `=`s have been mixed in will however depend on the encoding: Single-byte encodings will be readable, while stateful, multi-byte, or variable-width encodings may have segments of garbled text. To minimize these garbled segments **soft line breaks should never be inserted between the bytes of multi-byte code points but be aligned with the code point boundaries**; when used with variable-width encodings such as UTF-8, Big5, Shift JIS, or [EUC][euc]-based encodings this will prevent formation of illegal sequences.
+The readability of the text after unintended `=`s have been mixed in will however depend on the character set encoding: Single-byte encodings will be readable, while stateful, multi-byte, or variable-width encodings may have segments of garbled text. To minimize these garbled segments **soft line breaks should never be inserted between the bytes of multi-byte code units but be aligned with the code point boundaries**; when used with variable-width encodings such as UTF-8, Big5, Shift JIS, or [EUC][euc]-based encodings this will prevent formation of illegal sequences.
 
-As a final note it should be mentioned that the specification's quoted-printable example in section 2.6.1 seemingly shows that **the non-value parts of a property are included in the first line character count of that property's value**:
+As a final note it should be mentioned that the quoted-printable example in section 2.6.1 of the specification seemingly shows that **the non-value parts of a property are included in the first line character count of that property's value**:
 ```
 NOTE;ENCODING=QUOTED-PRINTABLE:This facsimile machine if operational=
  0830 to 1715 hours=0D=0A=
 Monday through Friday. Call +1-213-555-1234 if you have problems=0D=0A=
 with access to the machine.
 ```
-Complete and syntactically correct, this example serves well as a closing example, showcasing most points made on the topic.
+Complete and syntactically correct, this example serves well as a closing example, showcasing how to use the encoding.
 
 ### Analysis of the base64 encoding
 The specification defines the base64 encoding in the formal grammar (sec. 2.9) as follows:
@@ -485,7 +485,7 @@ Consulting [RFC 1521, section 5.2][base64] one finds a reasonable, clear specifi
 * `=` is used for padding; `=`s that occur illegally are to be ignored.
 * [Formatted line breaks in text must be converted to CRLF before encoding](#formatted-value-newline-crlf).
 
-The extra CRLF specified to occur at the end of base64 encoded data can mostly be ignored by readers as it fits both as part of the property delimiter (sec. 2.9, see the `items` rule) and as a character to be ignored inside base64 data. It does makes the most sense to treat it as part of the property delimiter though as to not invalidate otherwise valid base64 data.
+The extra CRLF specified to occur at the end of base64 encoded data can mostly be ignored by readers as it fits both as part of the property delimiter (sec. 2.9, see the `items` rule) and as a character to be ignored inside base64 data. It does make the most sense to treat it as part of the property delimiter though as to not invalidate otherwise valid base64 data.
 
 Lenient readers are also recommended to:
 * **Accept base64 data no matter the length of each individual line.**
@@ -507,9 +507,9 @@ Lenient readers on the other hand should overall ignore the restrictions of the 
 ### Selecting an encoding
 There is no single correct way of encoding a vCard v2.1 property value as each encoding option comes with its own benefits and drawbacks in terms of human readability, compatibility, and compactness. Selecting an encoding is thus a matter of priorities.
 
-When encoding text (non-binary data) the 7-bit encoding will generally yield the most compact, most compatible, and most human readable result and should therefore be preferred whenever possible. The 8-bit encoding is almost as good allowing support for a greater number of code points at the small cost of an explicit `ENCODING` parameter. If formatted line breaks are to be included however, a choice between base64 and quoted-printable is to be made:
+When encoding text (non-binary data) the 7-bit encoding will generally yield the most compact, most compatible, and most human readable result and should therefore be preferred whenever possible. The 8-bit encoding is almost as good allowing support for a greater number of code points at the small cost of an explicit `ENCODING` parameter. If formatted line breaks are to be included however, a choice between base64 and quoted-printable must be made:
 
-* In regards to human readability, quoted-printable is favorable in proportion to the ratio of printable ASCII code points used. When no printable ASCII code points are used like in Chinese texts, in terms of readability neither quoted-printable or base64 has an edge over the other.
+* In regards to human readability, quoted-printable is favorable in proportion to the ratio of printable ASCII code points used. When no printable ASCII code points are used like in Chinese texts, in terms of readability neither quoted-printable nor base64 has an edge over the other.
 
 * In regards to compactness, quoted-printable is favorable insofar that about 5/6th or more of the text consists of printable ASCII or `09` (tab) code points, otherwise base64 will yield a more compact result.
 
@@ -896,14 +896,14 @@ And here is a nearly identical, shortened exempt from [RFC 822, sec. 3.1.1][rfcF
 >
 > [...] it is recommended that structured fields, such as those containing addresses, limit folding to higher-level syntactic breaks.
 
-By reading into RFC 822 we get two pieces of information that are missing in the v2.1 specification, namely the definition of `LWSP-char`s and linear white space, in RFC 822 called `linear-white-space` (RFC 822, sec. 3.3):
+By reading into RFC 822 one gets two pieces of information that are missing in the v2.1 specification, namely the definition of `LWSP-char`s and linear white space, in RFC 822 called `linear-white-space` (RFC 822, sec. 3.3):
 ```
 LWSP-char          = SPACE / HTAB          ; semantics = SPACE
 linear-white-space = 1*([CRLF] LWSP-char)  ; semantics = SPACE
                                            ; CRLF => folding
 ```
 
-The next piece we are missing is context: RFC 822 describes header fields that consist of a name and body, the latter either being plain text or a structured field described as a series of lexical tokens (RFC 822, sec. 3.1.2).
+The next piece that is missing is context: RFC 822 describes header fields that consist of a name and body, the latter either being plain text or a structured field described as a series of lexical tokens (RFC 822, sec. 3.1.2).
 Inside structured fields, individual lexical tokens may be separated by any amount of `linear-white-space` deemed necessary, such as to allow the structured field to be folded. Ultimately however, the inter-token whitespace will be ignored and so any amount of `LWSP-char`s has the semantics of a single space, which may serve to delimit tokens that are not self-delimiting (RFC 822, sec. 3.1.4 and 3.4.2). This is what the BNF-notation refers to with its `semantics = SPACE` comment and why folding allows one or more `LWSP-char`s to be inserted.
 
 When the RFC recommends limiting folding to "higher-level syntactic breaks" it means that folds preferably should be inserted between lexical tokens, rather than inside them, such as is possible with `quoted-string` tokens.

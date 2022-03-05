@@ -310,7 +310,7 @@ Readers should also consider [the possibility of a parameter value being in mixe
 
 ## Encoding
 ### Default encoding: ASCII
-v2.1 vCards are by default encoded as clear-text ASCII ([7-bit](#analysis-of-the-7-bit-encoding)) which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9).
+v2.1 vCards are by default encoded as [7-bit](#analysis-of-the-7-bit-encoding) clear-text ASCII which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9).
 By setting the `ENCODING` parameter accordingly the encoding of inline property values may be changed to either full [8-bit](#analysis-of-the-8-bit-encoding), [quoted-printable](#analysis-of-the-quoted-printable-encoding), or [base64](#analysis-of-the-base64-encoding) as defined by the vCard specification.
 
 **vCards may also be defined and exchanged using other encodings than 7-bit** (sec. 2.1.5):
@@ -346,7 +346,7 @@ value = 7bit / 8bit / quoted-printable / base64
 Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule as written otherwise has no use, and that no other obvious use case exists for it.
 
 The `7bit`, `8bit`, `quoted-printable`, and `base64` rules appear in that consecutive order within the grammar, right after the `value` rule. The other encoding rules are _only_ used by the `value` rule, and the order is the same as the corresponding `ENCODING` options given by the `pencodingval` rule.
-This indicates that the encoding rules organizationally belong together and makes it unlikely that the `8bit` rule was intended for any other purpose but as a part of the `value` rule.
+This indicates that the encoding rules organizationally belong together and makes it unlikely that the `8bit` rule was intended for any other purpose but as part of the `value` rule.
 
 ### Analysis of the 7-bit encoding
 The specification defines the 7-bit encoding in the formal grammar (sec. 2.9) as follows:
@@ -380,11 +380,11 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 > adherence to any limits on line length or to the SMTP CRLF semantics,
 > while the bit-width tokens do require such adherence.**
 
-Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF ([RFC 2821, sec. 2.3.7][smtpLines]), it follows that **an 8-bit encoded value is any sequence of octets that does not contain CRLF**, i.e. octet sequence `0D` `0A`. This aligns with the vCard specification that similarly forbids CRLFs from being embedded directly into values (sec. 2.1.3).
+Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF ([RFC 2821, sec. 2.3.7][smtpLines]), it follows that **an 8-bit encoded value can be any sequence of octets that does not not contain CRLF**, i.e. octet sequence `0D` `0A`. This aligns with the vCard specification that similarly forbids CRLFs from being embedded directly into values (sec. 2.1.3).
 
 As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded values in the context of mail transport (specifically SMTP) where the maximum line length is 1000 octets (RFC 1521, sec. 5, clarified by RFC 1426, sec. 4). In the context of a vCard transmitted outside of email it is unclear whether 8-bit values have to adhere to any line limits, although the lack of a line limit for the `7bit` literal (sec. 2.9) speaks in favor of none.
 
-The vCard specification itself states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) but only explicitly specifies a 75 characters limit for quoted-printable encoded values (sec. 2.1.3). As a result the only guideline we can derive is that a line length of no more than 75 characters should allow data to be consumed by even the most line length constrained implementations.
+The vCard specification itself states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) but only explicitly specifies a 75 characters limit for quoted-printable encoded values (sec. 2.1.3). As a result the only guideline that can be derived is that a line length of no more than 75 characters should allow data to be consumed by even the most line length constrained implementations.
 
 In conclusion **the maximum length for a valid 8-bit value is uncertain**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines.
 

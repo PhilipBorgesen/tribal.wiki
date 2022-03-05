@@ -615,7 +615,7 @@ Officially a v2.1 vCard writer may encode a property value using any of the [cha
 Other character sets may be problematic to use because they assign other glyphs to the ASCII code units for newline, carriage return, tab, or space; can encode those characters differently; or do not feature glyphs for those characters at all. Character sets that 1) belong to the EBCDIC family, 2) are multi-byte encoded (UTF-16, JIS X 0208, ...), or 3) utilize a stateful encoding scheme (such as ISO 2022) are examples.
 They are (or can be) problematic because
 
-* the vCard specification as written assumes that CRLFs in text values are encoded as in ASCII, plainly stating that formatted newlines are to be encoded as CRLFs that correspond to `=0D=0A` in quoted-printable (sec. 2.1.3). If the octet sequence `0D` `0A` can occur within a text and mean something else than CRLF then those octet sequences risk being reduced to single `0A`s, corrupting the text.
+* the vCard specification as written assumes that CRLFs in text values are encoded as in ASCII, plainly stating that formatted newlines are to be encoded as CRLFs that correspond to `=0D=0A` in quoted-printable (sec. 2.1.3). If the octet sequence `0D` `0A` can occur within a text and mean something else than CRLF then those octet sequences risk being converted to single `0A`s, corrupting the text.
 
 * the vCard specification is not explicit on the order in which unfolding, decoding, character transcoding, and newline conversion is done. If the reader and writer of a vCard do not agree on this and newline, carriage return, tab, or space have non-ASCII representations then encoded values may be misread.
 

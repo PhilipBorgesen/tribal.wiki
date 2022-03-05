@@ -986,6 +986,7 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 
 ## Miscellaneous
 * Interoperability with implementations that use non-CRLF line delimiters.
+* When should formatted line breaks be encoded to / decoded from CRLF representation?
 * How do you handle control characters during encoding and decoding of textual values, permitted or not?
 
 [spec]:            https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf

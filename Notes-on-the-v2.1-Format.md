@@ -241,7 +241,7 @@ Section 2.1.2 states that "a Semi-colon in a property parameter value must be es
 Notably the specification does not specify any escape mechanism for backslashes, meaning **a naturally occurring `\` at the end of a parameter value will escape any `;` parameter separator that directly follows**, corrupting the two involved parameters.
 
 There are two ways to handle this situation for a writer:
-1. If only one parameter value ends with `\`, position that parameter as the last parameter of the property, just before the value. This is the preferred solution as it will work with readers unaware of inter-parameter whitespace. Note that `:` is not allowed in parameter values and thus has no escape sequence.
+1. If only one parameter value ends with `\`, position that parameter as the last parameter of the property, just before the `:` value separator. This is the preferred solution as it will work with readers unaware of inter-parameter whitespace. Note that `:` is not allowed in parameter values and thus has no escape sequence.
 2. If the parameter is _not_ the last parameter, instead insert a space (or horizontal tab) after the parameter value, thus breaking the escape sequence that otherwise would form. [This is allowed](#extra-parameter-whitespace) by the formal grammar (sec. 2.9) for all parameters but the last.
 
 ### Key-less parameters
@@ -294,7 +294,7 @@ And in section 2.6.3 another key-less `ENCODING` parameter (`BASE64`) is exempli
 > ```
 
 A writer seeking compatibility with other readers should use the formal grammar referenced above and **never leave out a parameter key**, except maybe for `TYPE` parameters.
-A lenient reader should instead use the following definition of `param` which also **allow parameter decoding from standalone values predefined for `VALUE` and `ENCODING` parameters**:
+A lenient reader should instead use the following definition of `param` which also **allow a parameter to be decoded from predefined `VALUE` and `ENCODING` parameter values**:
 ```
 param = “TYPE”     [ws] “=“ [ws] ptypeval
       / “VALUE”    [ws] “=“ [ws] pvalueval
@@ -306,7 +306,7 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
       / “INLINE” / “URL” / “CONTENT-ID” / “CID”          ; VALUE values
       / “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64”  ; ENCODING values
 ```
-Readers should also consider [the possibility of a value being in mixed casing](#case-sensitivity) when using it to determine an implicit parameter key.
+Readers should also consider [the possibility of a parameter value being in mixed casing](#case-sensitivity) when using it to determine an implicit parameter key.
 
 ## Encoding
 ### Default encoding: ASCII

@@ -339,12 +339,12 @@ While 8-bit encoding clearly is supported as a valid `ENCODING` parameter option
 ```
 value = 7bit / quoted-printable / base64
 ```
-Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation is that **the formal grammar for values is wrong and should include `8bit`**:
+Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation is that **the formal grammar for values is lacking and should include `8bit`**:
 ```
 value = 7bit / 8bit / quoted-printable / base64
 ```
 Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, and that no other obvious use exists for it.
-Additionally the `value`, `7bit`, `8bit`, `quoted-printable`, and `base64` rules appear in consecutive order within the grammar, which indicate that they organizationally belong together, and the `7bit`, `quoted-printable`, and `base64` rules are _only_ used by the `value` rule.
+Additionally the `value`, `7bit`, `8bit`, `quoted-printable`, and `base64` rules all appear in consecutive order within the grammar, which indicate that they organizationally belong together, and the `7bit`, `quoted-printable`, and `base64` rules are _only_ used by the `value` rule.
 It hence seems unlikely that the `8bit` rule was intended for any other purpose.
 
 ### Analysis of the 7-bit encoding

@@ -343,9 +343,10 @@ Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation i
 ```
 value = 7bit / 8bit / quoted-printable / base64
 ```
-Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, and that no other obvious use exists for it.
-Additionally the `value`, `7bit`, `8bit`, `quoted-printable`, and `base64` rules all appear in consecutive order within the grammar, which indicate that they organizationally belong together, and the `7bit`, `quoted-printable`, and `base64` rules are _only_ used by the `value` rule.
-It hence seems unlikely that the `8bit` rule was intended for any other purpose.
+Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule as written otherwise has no use, and that no other obvious use case exists for it.
+
+The `7bit`, `8bit`, `quoted-printable`, and `base64` rules appear in that consecutive order within the grammar, right after the `value` rule. The other encoding rules are _only_ used by the `value` rule, and the order is the same as the corresponding `ENCODING` options given by the `pencodingval` rule.
+This indicates that the encoding rules organizationally belong together and makes it unlikely that the `8bit` rule was intended for any other purpose but as a part of the `value` rule.
 
 ### Analysis of the 7-bit encoding
 The specification defines the 7-bit encoding in the formal grammar (sec. 2.9) as follows:

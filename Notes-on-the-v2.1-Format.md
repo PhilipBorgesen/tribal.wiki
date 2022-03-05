@@ -32,7 +32,7 @@ The specification itself has several weak points, incl. inconsistencies and what
    1. [Default character set: ASCII](#default-character-set-ascii)
    2. [How do you specify the character set for a single property value?](#how-do-you-specify-the-character-set-for-a-single-property-value)
    3. [On which properties may the `CHARSET` parameter be used?](#on-which-properties-may-the-charset-parameter-be-used)
-   4. [Which character sets may a writer use?](#which-character-sets-may-a-writer-use)
+   4. [Which character sets may a writer use for property values?](#which-character-sets-may-a-writer-use-for-property-values)
    5. [Which character sets should a reader support?](#which-character-sets-should-a-reader-support)
 7. [Values](#values)
    1. [Default language: American English](#default-language-american-english)
@@ -116,7 +116,7 @@ vcard      = “BEGIN:VCARD” CRLF
              “END:VCARD”
 vcard_file = vcard *(CRLF vcard) [CRLF]
 ```
-Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited — not terminated — by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility. While a terminating CRLF aligns with the formal grammar of later vCard versions, potentially allowing simple v2.1 vCards to be read by more implementations, it could also cause problems with v2.1 implementations that strictly adhere to section 2.1.3. The safest bet may be to mimic Outlook and **include a terminating CRLF**.
+Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited—not terminated—by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility. While a terminating CRLF aligns with the formal grammar of later vCard versions, potentially allowing simple v2.1 vCards to be read by more implementations, it could also cause problems with v2.1 implementations that strictly adhere to section 2.1.3. The safest bet may be to mimic Outlook and **include a terminating CRLF**.
 
 ### Final END:VCARD is optional
 **vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):
@@ -536,7 +536,7 @@ In summary, writers should generally:
 ## Character Sets
 ### Default character set: ASCII
 v2.1 vCards are by default encoded as clear-text ASCII (sec. 2.1.6) which applies to all parts of a vCard, not just the property values.
-The latter can be seen from section 2.9 which formally defines v2.1 vCards in terms of ASCII code points.
+The latter can be seen from section 2.1.6 (see excerpt below) and from section 2.9 which formally defines v2.1 vCards in terms of ASCII code units.
 While the standard provides a means to [override the default character set for individual property values](#how-do-you-specify-the-character-set-for-a-single-property-value), there is no such mechanism for groups, property names, or parameters; [those are restricted to 7-bit ASCII](#custom-identifiers--values).
 
 Still according to section 2.1.6, **a v2.1 vCard can be defined and exchanged using other character sets than ASCII**:
@@ -547,7 +547,7 @@ Still according to section 2.1.6, **a v2.1 vCard can be defined and exchanged us
 It is unclear which default character sets a lenient vCard reader should support.
 At face value the excerpt could be taken to mean that vCards may be defined using any character set, but there are arguments against that:
 
-1. The formal grammar explicitly defines a vCard in terms of ASCII code units. To be called a vCard, data must adhere to the formal grammar. If a vCard is transcoded into a different character set such that the glyphs are represented using different code units, then the transcoded data can no longer be called a vCard.
+1. The formal grammar defines a vCard in terms of ASCII code units. To be called a vCard, data must adhere to the formal grammar. If a vCard is transcoded into a different character set such that the glyphs are represented using different code units, then the transcoded data can no longer be called a vCard.
 
 2. Section 2.1.6 only says that "any character set registered with the Internet Assigned Numbers Authority (IANA) can be specified by this property parameter", not that any character set may be used to define a vCard data stream.
 
@@ -555,7 +555,7 @@ At face value the excerpt could be taken to mean that vCards may be defined usin
 
 4. There exist character sets which does not even have the capability of encoding key vCard characters such as the [colon][Latin-greek-1] or [ASCII letters][greek7].
 
-5. Section 1.1 of the specification says that "the encoding of this specification can be used in environments which are constrained to 7-bit transfer encodings" but any vCard defined in a character set that utilizes the high bit for vCard characters cannot. The EBCDIC character pages are examples of this as all the ASCII letters are mapped to octets with the high bit set.
+5. Section 1.1 of the specification says that "the encoding of this specification can be used in environments which are constrained to 7-bit transfer encodings" but any vCard defined in a character set that utilizes the high bit for identifiers or delimiters cannot. The EBCDIC character pages are examples of this as all the ASCII letters are mapped to octets with the high bit set.
 
 6. There is no evidence that vCards defined using non-ASCII characters ever have been in active use.
 
@@ -567,10 +567,11 @@ A reader may safely ignore any property it does not use and it may raise an erro
 After all the specification only requires conformant programs to support ASCII; any character set beyond that is optional (sec. 5).
 
 ___________________________________________________________________________
-> #### NOTE: Implementing a reader that supports any default character set
-> Because the character set may be overridden for individual properties a v2.1 vCard reader cannot simply transcode its whole input to an internally understood encoding; 7-bit or 8-bit values must not be modified, so transcoding must be done in tandem with parsing to observe property value bounderies. It is not impossible to do so but the diversity of character set encodings in existence makes the efficient design of such universal reader a complicated topic.
+> **NOTE: Implementing a reader that supports any default character set**
 >
-> Even if the goal was a universal reader it is likely better to await specific default character set encodings to be encountered before adding support for them, compared to the huge task of implementing support for all possible character sets up front.
+> Because the character set may be overridden for individual properties a v2.1 vCard reader cannot simply transcode the whole data stream to an internally understood encoding; 7-bit and 8-bit encoded values must not be modified, so transcoding must be done in tandem with parsing to observe property value bounderies. It is not impossible to do so but the diversity of character set encodings in existence makes the efficient design of such universal reader a complicated topic.
+>
+> Even if the goal is a universal reader it is likely better to await specific default character set encodings to be encountered before adding support for them, compared to the huge task of implementing support for all possible character sets up front.
 ___________________________________________________________________________
 
 Specifying a different default character set when _writing_ vCards may save explicit `CHARSET` overrides on text-based properties but comes at the risk of integrity loss: There is no means of recording the default override within a vCard so its contents may become garbled if ever separated from the character set metadata. Passing such vCard via a channel that does not support external metadata thus also requires re-encoding the vCard.
@@ -606,21 +607,21 @@ The specification allows the `CHARSET` parameter to be set on any property but a
 The use of alternative character sets only makes sense in the context of text and should thus only be specified on properties with text values, and only those using a different character set than the default.
 **A vCard writer should thus refrain from using the `CHARSET` parameter on properties with non-text values** such as the `PHOTO`, `BDAY`, `REV`, `UID`, `GEO`, `TZ`, and `VERSION` properties.
 
-### Which character sets may a writer use?
+### Which character sets may a writer use for property values?
 Officially a v2.1 vCard writer may encode a property value using any of the [character sets registered with the Internet Assigned Numbers Authority (IANA)][charsets] (sec. 2.1.6) but this does not mean that any character set _should_ be used.
 [UTF-7 is considered obsolete][utf7obsolete] for example and is prohibited by many specifications due to security implications.
 
 Other character sets may be problematic to use because they assign other glyphs to the ASCII code units for newline, carriage return, tab, or space; can encode those characters differently; or do not feature glyphs for those characters at all. Character sets that 1) belong to the EBCDIC family, 2) are multi-byte encoded (UTF-16, JIS X 0208, ...), or 3) utilize a stateful encoding scheme (such as ISO 2022) are examples.
 They are (or can be) problematic because
 
-* the octets `0D 0A` are—in the context of vCards—indistinguishable from a (formatted) linebreak unless base64 encoded, and few readers support base64 encoding for anything but binary data. A character encoding is thus unreliable if it can produce a `0D 0A` byte subsequence that does not encode CR LF.
+* the octets `0D 0A` in text values are—in the context of vCards—indistinguishable from a (formatted) linebreak unless base64 encoded, and few readers support base64 encoding for anything but binary data. A character encoding is thus unreliable if it can produce a `0D 0A` byte subsequence that does not encode CR LF.
 
 * the vCard specification is not explicit on the order in which unfolding, decoding, and character transcoding is done. If the reader and writer of a vCard do not agree on this and newline, carriage return, tab, or space have non-ASCII representations then encoded values may be misread.
 
-* folding works on byte sequences. If a character set rarely uses the bytes for ASCII space or horizontal tab then a value encoded in that character set may not be possible to fold.
+* folding works on octet sequences. If a character set rarely uses the octets for ASCII space or horizontal tab then a value encoded in that character set may not be possible to fold.
 
 Luckily, nowadays UTF-8 is ubiquitous and can encode all the glyphs present in past character sets, and so there is little reason to use any other encoding than UTF-8.
-It is supported by all major vCard consumers, even Microsoft Outlook, at least since version 2010 that was released more than a decade ago.
+It is supported by all major vCard consumers, even Microsoft Outlook since version 2010 that was released more than a decade ago.
 Even naive vCard readers may handle UTF-8 encoded values despite no explicit `CHARSET` support as UTF-8 is the default string encoding of many modern programming languages.
 
 Therefore **a vCard writer should encode all text values as UTF-8 though only specify `CHARSET=UTF-8` for non-ASCII values**, following [the lowest common denominator practice](#how-do-you-specify-the-character-set-for-a-single-property-value).
@@ -771,7 +772,7 @@ Ignoring that the showcased `X-DL` property sports an illegal parameter (`Design
 
 In summary, the interpretation that yields the most fault-tolerant reader appears to be:
 * The `AGENT` property example is correct.
-* A property can — if specified — be assigned up to multiple embedded vCards in addition to a property value.
+* A property can—if specified—be assigned up to multiple embedded vCards in addition to a property value.
 * **A series of embedded vCards belong to the property that they directly follow**. A CRLF is used to separate them from each other, the belonging property, and the subsequent property or `END`-delimiter.
 
 In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction, not being supported by most implementations. As of version 3.0 `AGENT` property values have become [actual string values][v3Agent], and as of version 4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.

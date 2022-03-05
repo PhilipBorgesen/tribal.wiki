@@ -502,7 +502,7 @@ The base64 alphabet does not include `:` so non-folded lines of base64 will not 
 ### Dealing with inconsistent encoding restrictions
 The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).
 
-Lenient readers on the other hand should overall ignore the restrictions of the encodings, decoding values first into binary on a best-effort basis, then decoding text values further into a local character set (probably Unicode) using any declared `CHARSET`s. Taking this decoding approach enables handling of text values encoded as `base64`, images encoded as `quoted-printable`, or even arbitrary CRLF-free binary data included as `8bit`, none of which are incompliant with the specification as-is, although uncommon; it also leniently handles 8-bit data mislabeled as 7-bit.
+Lenient readers on the other hand should overall ignore the restrictions of the encodings, decoding values first into binary on a best-effort basis, then decoding text values further into a local character set (probably Unicode) using any declared `CHARSET`s, and finally [converting formatted newlines](#formatted-value-newline-crlf) as necessary. Taking this decoding approach enables handling of text values encoded as `base64`, images encoded as `quoted-printable`, or even arbitrary CRLF-free binary data included as `8bit`, none of which are incompliant with the specification as-is, although uncommon; it also leniently handles 8-bit data mislabeled as 7-bit.
 
 ### Selecting an encoding
 There is no single correct way of encoding a vCard v2.1 property value as each encoding option comes with its own benefits and drawbacks in terms of human readability, compatibility, and compactness. Selecting an encoding is thus a matter of priorities.
@@ -612,11 +612,9 @@ Officially a v2.1 vCard writer may encode a property value using any of the [cha
 [UTF-7 is considered obsolete][utf7obsolete] for example and is prohibited by many specifications due to security implications.
 
 Other character sets may be problematic to use because they assign other glyphs to the ASCII code units for newline, carriage return, tab, or space; can encode those characters differently; or do not feature glyphs for those characters at all. Character sets that 1) belong to the EBCDIC family, 2) are multi-byte encoded (UTF-16, JIS X 0208, ...), or 3) utilize a stateful encoding scheme (such as ISO 2022) are examples.
-They are (or can be) problematic because
+They can be problematic because
 
-* the octets `0D 0A` in text values are—in the context of vCards—indistinguishable from a (formatted) linebreak unless base64 encoded, and few readers support base64 encoding for anything but binary data. A character encoding is thus unreliable if it can produce a `0D 0A` byte subsequence that does not encode CR LF.
-
-* the vCard specification is not explicit on the order in which unfolding, decoding, and character transcoding is done. If the reader and writer of a vCard do not agree on this and newline, carriage return, tab, or space have non-ASCII representations then encoded values may be misread.
+* the vCard specification is not explicit on the order in which unfolding, decoding, character transcoding, and newline conversion is done. If the reader and writer of a vCard do not agree on this and newline, carriage return, tab, or space have non-ASCII representations then encoded values may be misread.
 
 * folding works on octet sequences. If a character set rarely uses the octets for ASCII space or horizontal tab then a value encoded in that character set may not be possible to fold.
 
@@ -986,7 +984,8 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 
 ## Miscellaneous
 * Interoperability with implementations that use non-CRLF line delimiters.
-* When should formatted line breaks be encoded to / decoded from CRLF representation?
+* When should formatted line breaks be encoded to / decoded from CRLF representation? (document encoding/decoding steps)
+  * Note: Formatted line breaks should only be `0D0A` in character sets where CR = 13 and LF = 10. The newline conversion should happen before character set transcoding when encoding, and after character set transcoding when decoding, to allow any character set to be used, irrespective of CR, LF, HTAB, SP representations. This is not strictly what section 2.1.3 says although it is equivalent for all character sets the specified procedure can support.
 * How do you handle control characters during encoding and decoding of textual values, permitted or not?
 
 [spec]:            https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf

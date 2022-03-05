@@ -322,8 +322,9 @@ Note that such override changes the encoding of the entire vCard, not just the p
 In MIME based email for example a `Content-Transfer-Encoding` property of `base64` implies that a vCard message part must be base64 decoded in its whole before it can be parsed.
 Similarly a `quoted-printable` transport encoding means that the message part must be quoted-printable decoded before further interpretation.
 
-While a 8-bit transport level encoding property theoretically makes all `ENCODING=8BIT` parameter declarations superfluous, such transport level specification should not be relied upon for correct parsing. With no way to record the default override inside a vCard data stream the information is simply at risk of becoming lost.
-Instead **writers should stick to 7-bit as the default encoding and override it explicitly on a property basis**. On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards without explicit overrides**, recognizing implicit overrides from the presence of 8-bit octets and assigning meaning to them according to specified `CHARSET` parameters, property type, and best guesses.
+While an 8-bit transport level encoding property in principle makes all `ENCODING=8BIT` parameter declarations superfluous, such transport level specification should not be relied upon for correct parsing. With no way to record the default override inside a vCard data stream the information is at risk of becoming lost.
+Instead **writers should stick to 7-bit as the default encoding and override it explicitly on a property basis**.
+On the other hand **lenient readers should be prepared to accept 8-bit encoded vCards without explicit overrides**, recognizing implicit overrides from the presence of 8-bit octets and assigning meaning to them according to specified `CHARSET` parameters, associated property types, and educated guesses.
 
 Finally while not mentioned by the textual description, according to the formal grammar (sec. 2.9) **the encoding of property values may also be specified as 7-bit explicitly**, meaning a transport level encoding overwrite can be reverted for an individual property value:
 ```
@@ -342,7 +343,8 @@ Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation i
 ```
 value = 7bit / 8bit / quoted-printable / base64
 ```
-Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, noting that the `value` rule also is the sole consumer of the `7bit`, `quoted-printable`, and `base64` rules. With the `value`, `7bit`, `8bit`, `quoted-printable`, and `base64` rules appearing in consecutive order, indicating organizational belonging, and no other obvious use for the `8bit` rule, it seems unlikely that it should be missing from anywhere else.
+Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule otherwise would have no use, noting that the `value` rule also is the sole usage site of the `7bit`, `quoted-printable`, and `base64` rules.
+With the `value`, `7bit`, `8bit`, `quoted-printable`, and `base64` rules appearing in consecutive order, indicating organizational belonging, and no other obvious use for the `8bit` rule, it seems unlikely that the `8bit` rule was intended for something else.
 
 ### Analysis of the 7-bit encoding
 The specification defines the 7-bit encoding in the formal grammar (sec. 2.9) as follows:
@@ -376,7 +378,7 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 > adherence to any limits on line length or to the SMTP CRLF semantics,
 > while the bit-width tokens do require such adherence.**
 
-Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF ([RFC 2821, sec. 2.3.7][smtpLines]), it follows that **a 8-bit encoded value is any sequence of octets not containing CRLF**, i.e. octet sequence `0D` `0A`. This aligns with the vCard specification that similarly forbids CRLFs from being embedded directly into values (sec. 2.1.3).
+Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF ([RFC 2821, sec. 2.3.7][smtpLines]), it follows that **an 8-bit encoded value is any sequence of octets that does not contain CRLF**, i.e. octet sequence `0D` `0A`. This aligns with the vCard specification that similarly forbids CRLFs from being embedded directly into values (sec. 2.1.3).
 
 As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded values in the context of mail transport (specifically SMTP) where the maximum line length is 1000 octets (RFC 1521, sec. 5, clarified by RFC 1426, sec. 4). In the context of a vCard transmitted outside of email it is unclear whether 8-bit values have to adhere to any line limits, although the lack of a line limit for the `7bit` literal (sec. 2.9) speaks in favor of none.
 
@@ -511,7 +513,7 @@ When encoding text (non-binary data) the 7-bit encoding will generally yield the
 
 * In regards to compatibility there should be no universal answer, yet quoted-printable appears to come out on top. While [quoted-printable soft line breaks may cause trouble for simple parsers](#analysis-of-the-quoted-printable-encoding) it is also the most common choice among vCard producers and what the specification exclusively showcases. **At the time of writing (July 2019) neither Google Gmail nor Apple Contacts were capable of handling text encoded as base64.**
 
-While any of the four encodings in theory could be used to encode any value it appears that formally **only base64 and quoted-printable are supported for encoding binary data** (sec. 2.1.9): 
+While any of the four encodings in principle could be used to encode any value it appears that formally **only base64 and quoted-printable are supported for encoding binary data** (sec. 2.1.9): 
 > The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. The binary information may either be referenced with a Uniform Reference Locator (URL) or placed inline in the vCard as the value of a property. **Inline binary information is included as a property value after being encoded into clear-text with a Base 64 (default) or Quoted-Printable encoding**
 
 When it comes to encoding binary data, choosing an encoding boils down to many of the same arguments already discussed:

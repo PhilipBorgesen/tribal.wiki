@@ -719,15 +719,15 @@ It is not clear which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multi
 ### Formatted value newline: CRLF
 Inline text-based **property values represent formatted newlines as CRLF** sequences, i.e. octets `0D` `0A`. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#selecting-an-encoding)** (sec. 2.1.3).
 
-Unfortunately the specification stops here, leaving out any guidance on how vCard producers and consumers are to convert input to and from this CRLF representation, the main issue being [the existence of competing newline conventions][newlines]. CRLF and LF are both popular line break representations and so has CR been, meaning that the plain text occurrence of any three of these are unlikely to mean anything else. **A reasonable default for a vCard producer is thus to treat all of CRLF, LF, and CR as formatted newlines**, converting the latter two and leaving CRLFs as is.
+Unfortunately the specification stops here, leaving out any guidance on how vCard producers and consumers are to convert input to and from this CRLF representation, the main issue being [the existence of competing newline conventions][newlines]. CRLF and LF are both popular line break representations and so has CR been, meaning that the plain text occurrence of any three of these is unlikely to mean anything else. **A reasonable default for a vCard producer is thus to treat all of CRLF, LF, and CR as formatted newlines**, converting the latter two and leaving CRLFs as is.
 
 Yet there is the unlikely possibility that one of these sequences mark something different than a line break, for which reason **a vCard producer also should allow its invokers to take charge of the CRLF-encoding, bypassing the default behavior**. A text using CRLF for a different purpose than representing a line break will still be out of luck though, becoming corrupt if passed through a system that converts newline sequences to local conventions.
 
 Since there is a possibility that CR and LF in received text do not represent line breaks, **vCard consumers should generally trust that all line breaks correctly have been encoded** and thus only treat CRLFs as formatted newlines. For the same reason producers must take responsibility and do their best to encode all line breaks; they are the most knowledgeable of the data, certainly not less.
 
-The best recommendation to deal with competing newline representations is to avoid them altogether; **do not send lone LF or CR characters in text**. A rationale for this is that unless the vCard recipient system exclusively processes the vCard data using CRLF newline conventions, the consumer will likely convert the CRLFs to CR or LF conventions at which point the intended and non-intended newlines becomes indistinguishable, corrupting the text if they were meant to convey separate things. The best a vCard consumer component can do in this case is to **warn when lossy conversions occur**, allowing conversion errors to propagate, and to **provide access to the unconverted text originally received**, allowing other strategies to be deployed for handling the text.
+The best recommendation to deal with competing newline representations is to avoid them altogether; **do not send lone LF or CR characters in text**. A rationale for this is that unless the vCard recipient system exclusively processes the vCard data using CRLF newline conventions, the consumer will likely convert the CRLFs to CR or LF conventions at which point the intended and non-intended newlines becomes indistinguishable, corrupting the text if they were meant to convey separate things. The best a vCard consumer component can do in this case is to **warn when lossy conversions occur**, allowing conversion errors to propagate, and to **provide access to the unconverted text originally received**, allowing other strategies to be deployed for processing it.
 
-In the end, how to transform data with mixed newline sequences will heavily depend on how the data is to be used, and as such there cannot be a single best approach; it will always depend on the individual application in question. The only general recommendation thus remains to avoid creating text property values with isolated LF or CR characters. As a bonus this will allow lossless round-trips to vCards of later versions which [forbid non-printable ASCII characters in text][noV3CTLs].
+In the end, how to transform data with mixed newline sequences will heavily depend on how the data is to be used, and as such there cannot be a single best practice; it will always depend on the individual application in question. The only general recommendation thus remains to avoid creating text property values with isolated LF or CR characters. As a bonus this will allow lossless round-trips to vCards of later versions which [forbid non-printable ASCII characters in text][noV3CTLs].
 
 ### Nested vCards
 A property may have an entire vCard embedded as its value (sec. 2.1.4.1):
@@ -745,9 +745,9 @@ This is done by inserting the entire vCard after the property that should have i
 > END:VCARD
 > ```
 
-Interestingly the formal grammar for the `AGENT` property is `[groups “.”] “AGENT” [params] “:” vcard CRLF`, which leaves us with a description, an example, and a formal grammar all out of sync:
+Interestingly the formal grammar for the `AGENT` property is `[groups “.”] “AGENT” [params] “:” vcard CRLF` (sec. 2.9), which leaves the reader with a description, an example, and a formal grammar all out of sync:
 1) The description describes the embedded vCard as a `string value` but none of the properties of the exemplified embedded vCard are indented, clearly showing that the embedded vCard has not been folded. This means a full set of delimited vCard properties instead must have been inserted as per the formal grammar.
-2) The example clearly shows that the embedded vCard starts on a new line, but the formal grammar does not declare the CRLF that makes this happen. The formal grammar seems to be wrong here, considering that the only other embedded vCard example in the specification (sec 2.8.1) in this regard mimics the first example:
+2) The example clearly shows that the embedded vCard starts on a new line, but the formal grammar does not declare the CRLF that makes this happen. The formal grammar seems to be faulty here, considering that the only other embedded vCard example in the specification (sec 2.8.1) in this regard mimics the first example:
 > the following example might be an extension for grouping vCard objects into a distribution list for the Design Work Group.
 > ```
 > BEGIN:VCARD
@@ -777,9 +777,9 @@ In summary, the interpretation that yields the most fault-tolerant reader appear
 * A property can—if specified—be assigned up to multiple embedded vCards in addition to a property value.
 * **A series of embedded vCards belong to the property that they directly follow**. A CRLF is used to separate them from each other, the belonging property, and the subsequent property or `END`-delimiter.
 
-In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction, not being supported by most implementations. As of version 3.0 `AGENT` property values have become [actual string values][v3Agent], and as of version 4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.
+In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction and is unsupported by many implementations. As of version 3.0 `AGENT` property values have become [actual string values][v3Agent], and as of version 4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.
 
-Implementations should also hesitate to produce vCards with non-`AGENT` properties sporting embedded vCards, especially multiple ones, as the feature barely can be said to be documented, interpretation being based on a single theoretical extension property example that contains numerous errors. Notably the formal grammar does not describe how embedded vCards are to be used outside the `AGENT` property, meaning implementations are unlikely to handle a single embedded vCard for anything but the `AGENT` property.
+vCard producers should hesitate to embed non-`AGENT` vCards, especially multiple ones, as the feature barely can be said to be documented, interpretation being based on a single theoretical extension property example that contains numerous errors. Notably the formal grammar does not describe how embedded vCards are to be used outside the `AGENT` property, meaning implementations are unlikely to handle a single embedded vCard for anything but the `AGENT` property.
 
 ## Compound Values
 Some properties have compound values that are semicolon-delimited into components.
@@ -981,17 +981,19 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 ---------------
 # Work in Progress
 
+## Identification
+* Interoperability with implementations that use non-CRLF line delimiters.
+
+## Values
+* How do you handle control characters during encoding and decoding of textual values, permitted or not?
+* When should formatted line breaks be encoded to / decoded from CRLF representation? (document encoding/decoding steps)
+  * Note: Formatted line breaks should only be `0D` `0A` in character sets where CR = 13 and LF = 10. The newline conversion should happen before character set transcoding when encoding, and after character set transcoding when decoding, to allow any character set to be used, irrespective of CR, LF, HTAB, SP representations. This is not strictly what section 2.1.3 says although it is equivalent for all character sets the specified procedure can support.
+  * Update "Analysis of the quoted-printable encoding", "Formatted value newline: CRLF", and (maybe) "Which character sets may a writer use for property values?" and "Dealing with inconsistent encoding restrictions".
+
 ## Properties
 * vCard feature support by various (popular) implementations.
 * For which properties may the `TYPE` parameter be set, and to which values?
 * `BDAY`, `TZ`, `REV`: Formal ISO 8601 grammar (sec. 1.2)
-
-## Miscellaneous
-* Interoperability with implementations that use non-CRLF line delimiters.
-* When should formatted line breaks be encoded to / decoded from CRLF representation? (document encoding/decoding steps)
-  * Note: Formatted line breaks should only be `0D` `0A` in character sets where CR = 13 and LF = 10. The newline conversion should happen before character set transcoding when encoding, and after character set transcoding when decoding, to allow any character set to be used, irrespective of CR, LF, HTAB, SP representations. This is not strictly what section 2.1.3 says although it is equivalent for all character sets the specified procedure can support.
-  * Update "Analysis of the quoted-printable encoding", "Formatted value newline: CRLF", and (maybe) "Which character sets may a writer use for property values?" and "Dealing with inconsistent encoding restrictions".
-* How do you handle control characters during encoding and decoding of textual values, permitted or not?
 
 [spec]:            https://github.com/mangstadt/ez-vcard/blob/master/docs/vcard-21.pdf
 [versit]:          https://en.wikipedia.org/wiki/Versit_Consortium

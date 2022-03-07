@@ -986,6 +986,7 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 
 ## Values
 * How do you handle control characters during encoding and decoding of textual values, permitted or not?
+* Research support for the `AGENT` property, documenting the claimed lack of support for nested vCards. Also document whether any known implementation does not add/expect a CRLF before a nested `AGENT` vCard.
 * When should formatted line breaks be encoded to / decoded from CRLF representation? (document encoding/decoding steps)
   * Note: Formatted line breaks should only be `0D` `0A` in character sets where CR = 13 and LF = 10. The newline conversion should happen before character set transcoding when encoding, and after character set transcoding when decoding, to allow any character set to be used, irrespective of CR, LF, HTAB, SP representations. This is not strictly what section 2.1.3 says although it is equivalent for all character sets the specified procedure can support.
   * Update "Analysis of the quoted-printable encoding", "Formatted value newline: CRLF", and (maybe) "Which character sets may a writer use for property values?" and "Dealing with inconsistent encoding restrictions".

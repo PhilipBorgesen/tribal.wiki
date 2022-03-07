@@ -708,7 +708,7 @@ item = [groups “.”] name    [params] “:” value CRLF
      / [groups “.”] “AGENT” [params] “:” vcard CRLF
 ```
 It thus seems that those properties always have their values stored inline. While `VALUE` technically still is a valid parameter to specify, it is pointless as `INLINE` is the default.
-If a reader anyhow encounters one of these properties assigned a non-`INLINE` location, then the inline value can be treated as a single location reference that can be consulted to retrieve the actual data. How to handle non-inline compound values is discussed [here](#does-the-value-parameter-work-with-compound-values).
+If a reader anyhow encounters one of these properties with a non-`INLINE` location assigned, then the inline value can be treated as a single location reference that can be consulted to retrieve the actual data. How to handle non-inline compound values is discussed [here](#does-the-value-parameter-work-with-compound-values).
 
 The only places where the specification _does_ mention or showcases `VALUE` parameters is with multimedia properties, the most direct being about binary values in section 2.1.9:
 > The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. **The binary information may either be referenced with a Uniform Reference Locator (URL)** or placed inline in the vCard as the value of a property.

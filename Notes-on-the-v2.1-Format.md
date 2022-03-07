@@ -777,9 +777,9 @@ In summary, the interpretation that yields the most fault-tolerant reader appear
 * A property can—if specified—be assigned up to multiple embedded vCards in addition to a property value.
 * **A series of embedded vCards belong to the property that they directly follow**. A CRLF is used to separate them from each other, the belonging property, and the subsequent property or `END`-delimiter.
 
-In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction and is unsupported by many implementations. As of version 3.0 `AGENT` property values have become [actual string values][v3Agent], and as of version 4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.
+In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction and is unsupported by many implementations. As of vCard version 3.0 the `AGENT` property values have become [actual string values][v3Agent], and as of version 4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.
 
-vCard producers should hesitate to embed non-`AGENT` vCards, especially multiple ones, as the feature barely can be said to be documented, interpretation being based on a single theoretical extension property example that contains numerous errors. Notably the formal grammar does not describe how embedded vCards are to be used outside the `AGENT` property, meaning implementations are unlikely to handle a single embedded vCard for anything but the `AGENT` property.
+Beyond use with `AGENT` properties a producer should hesitate to embed nested vCards, especially multiple ones, as the feature barely can be said to be documented, interpretation being based on a single theoretical extension property example that contains numerous errors. Notably the formal grammar does not describe how embedded vCards are to be used outside the `AGENT` property, meaning implementations are unlikely to handle a single embedded vCard for anything but the `AGENT` property.
 
 ## Compound Values
 Some properties have compound values that are semicolon-delimited into components.

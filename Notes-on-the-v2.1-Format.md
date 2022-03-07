@@ -696,8 +696,8 @@ Section 2.1.8 describes the `VALUE` parameter as declaring the location of the p
 * `Content-ID`, or preferably `CID`, means the property value is a reference to a MIME entity value in the email that transported the vCard. Outside specialized mail implementations these have no use.
   * Note: The section 2.1.8 sample Content-ID value contains a leading `<`, which appears to be a mistake. While Content-IDs are surrounded by `<` and `>` in MIME headers, the clamps are not part of the IDs themselves.
 
-The section then goes on to say that "this property parameter may be used on any property" but adds that "the use of this parameter on some properties may not make sense" to which it mentions the `VERSION`, `TZ`, `NOTE`, and `UID` properties.
-While it would be a poor choice to externalize any information that is important for processing the vCard, such as the `VERSION` or `UID` values, and it generally makes little sense to externalize data that takes less space than a resource locator (e.g. `TZ` values), it is _technically possible_ to externalize them.
+The section then goes on to say that "this property parameter may be used on any property" but adds that "the use of this parameter on some properties may not make sense", to which it mentions the `VERSION`, `TZ`, `NOTE`, and `UID` properties.
+While it would be a poor choice to externalize any information that is important for processing the vCard, such as the `VERSION` or `UID`, and it generally makes little sense to externalize data that takes less space than a resource locator (e.g. `TZ`), it is _technically possible_ to do so.
 
 This does not appear to be the case for the [compound](#compound-values) and `AGENT` properties as their formal definitions (sec. 2.9) leave no way to specify resource locators in place of inline data:
 ```
@@ -708,14 +708,13 @@ item = [groups “.”] name    [params] “:” value CRLF
      / [groups “.”] “AGENT” [params] “:” vcard CRLF
 ```
 It thus seems that those properties always have their values stored inline. While `VALUE` technically still is a valid parameter to specify, it is pointless as `INLINE` is the default.
-
-If a reader anyhow encounters one of these properties with a `VALUE` parameter assigned a different value than `INLINE`, then the inline value can be treated as a single location reference that can be consulted to retrieve the actual data. How to handle non-inline compound values is [discussed in detail elsewhere](#does-the-value-parameter-work-with-compound-values).
+If a reader anyhow encounters one of these properties assigned a non-`INLINE` location, then the inline value can be treated as a single location reference that can be consulted to retrieve the actual data. How to handle non-inline compound values is discussed [here](#does-the-value-parameter-work-with-compound-values).
 
 The only places where the specification _does_ mention or showcases `VALUE` parameters is with multimedia properties, the most direct being about binary values in section 2.1.9:
 > The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. **The binary information may either be referenced with a Uniform Reference Locator (URL)** or placed inline in the vCard as the value of a property.
 
-In the end it is not clear exactly which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) that `VALUE` may be used with; **a lenient reader should be able to handle a `VALUE` parameter on any property** although not necessarily automatically act upon it.
-For compatibility a writer should **only use the `VALUE` parameter on multimedia properties**, although inlining these may be a more robust solution, ensuring they are available when a network connection is not.
+It is not clear which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) the `VALUE` parameter is expected to work with, so for the sake of compatibility a writer should **only use the `VALUE` parameter on multimedia properties**; inlining their values may be a more robust solution however, ensuring they are available when a network connection is not.
+**A lenient reader should be able to handle a `VALUE` parameter on any property** but not necessarily fetch external data automatically.
 
 ### Formatted value newline: CRLF
 Inline text-based **property values represent formatted newlines as CRLF** sequences, i.e. octets `0D` `0A`. Since these clash with the normal vCard line delimiters, **property values containing newlines must be encoded as either [quoted-printable or base64](#selecting-an-encoding)** (sec. 2.1.3).

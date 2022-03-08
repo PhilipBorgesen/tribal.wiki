@@ -803,11 +803,11 @@ nameparts = 0*4(strnosemi “;”) strnosemi
           ; Example:Public;John;Q.;Reverend Dr.;III, Esq.
 ```
 No textual description explains which components can be omitted but examples show that **an unused component may be assigned the empty value or be excluded entirely if followed by no more components**.
-The first is exemplified by section 2.3.1, and even better by section 2.3.1.1 which demonstrates an `ADR` property where the extended address, street, and country components have been left blank:
+The first is exemplified by section 2.3.1 and even better by 2.3.1.1, which showcases an `ADR` property where the extended address, street, and country components have been left blank:
 ```
 ADR;DOM;WORK;HOME;POSTAL:P.O. Box 101;;;Any Town;CA;91921-1234;
 ```
-The exclusion of components is meanwhile demonstrated by sections 2.2.2 and 2.5.4 of which the latter provides a [nested vCard](#nested-vcards) with a `N` property that only specifies its first two components:
+The exclusion of components is meanwhile demonstrated by sections 2.2.2 and 2.5.4 where the latter provides a [nested vCard](#nested-vcards) example with a `N` property that only specifies its first two components:
 ```
 BEGIN:VCARD
 VERSION:2.1
@@ -818,21 +818,22 @@ END:VCARD
 ```
 
 Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value components are positional and so by leaving out the postbox (and extended address) of the `ADR` properties, all given address values have effectively been shifted left and assigned to incorrect, lower-positioned components.
-It is not a feasible explanation that the `ADR` components really are listed from right to left as the examples also exclude their right-most country components.
+It is not a feasible explanation that the `ADR` components really should be listed from right to left as the examples also exclude their right-most country components.
 
-To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations that are unaware that latter components may be excluded.
-The exception to this is when the last utilized component ends with a backslash in which case [omitting the trailing blank components can prevent corruption](#semicolons-in-compound-values).
+To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**.
+As a bonus this may avoid errors in faulty reader implementations that are unaware that latter components may be excluded.
+The exception to this recommendation is when the last utilized component ends with a backslash in which case [omitting the trailing blank components can prevent corruption](#semicolons-in-compound-values).
 
 ### Does the `VALUE` parameter work with compound values?
 According to the specification (sec. 2.1.3) the components of a compound value form a single property value, and the `VALUE` parameter is itself both formally (sec. 2.9) and textually (sec. 2.1.8) valid to declare on standard properties that utilize compound values. 
 If the `VALUE` parameter is used to [store a compound value externally](#may-all-property-values-be-stored-externally) the components should thus be stored together in semicolon delimited fashion.
-Unfortunately the formal definitions (sec. 2.9) restrict compound values of standard properties to values made up by components, and with no formal way to designate the external storage location this ultimately leaves the applicability of the `VALUE` parameter questionable.
+The formal definitions (sec. 2.9) however restrict compound values of standard properties to inline values made up by components, and with no formal way to designate the external storage location this ultimately leaves the applicability of the `VALUE` parameter questionable.
 
-Given the ambiguity surrounding the `VALUE` parameter and compound value properties, **the safest choice for a writer is not to use the `VALUE` parameter on compound value properties**, limiting the properties to inline data as in later vCard versions.
-This is hardly a loss given the small data size they hold.
+Given the ambiguity surrounding the `VALUE` parameter and compound value properties, **the safest choice for a writer is not to use the `VALUE` parameter on compound value properties** and limit the properties to inline data as in later vCard versions.
+This appears to be the design intent and is hardly a loss given the small data they typically hold.
 
 If a reader encounters a compound value property with a `VALUE` parameter assigned a different value than `INLINE`, then the inline value may be treated as a single location reference that can be consulted to retrieve the actual data.
-Support for decoding non-inline compound values should be considered optional though; there is no evidence of their actual usage.
+Support for decoding non-inline compound values should be considered optional though; there is no evidence of their usage.
 
 ### How does the `ENCODING` parameter work with compound values?
 A complication revealed by the formal grammar (sec. 2.9) is that **8-bit encoding is not permitted for compound values** since the `nonsemi` rule only allows printable ASCII characters.
@@ -841,17 +842,17 @@ While writers should stick to the formal grammar and instead [use the quoted-pri
 Given that the components of a compound value form a single property value (sec. 2.1.3), the entire value could potentially be [encoded as base64](#analysis-of-the-base64-encoding). Doing so would risk poor interoperability however, as many readers treat each component of a compound value as a separate value and generally only support the base64 encoding for binary data properties.
 Encoding the entire compound value might also violate the components-only formal grammar (sec. 2.9), leaving it ambiguous whether base64 encoding compound values is specification compliant at all.
 
-While writers might be better off with base64-encoding the individual components, **writers should generally not use base64 to encode compound values** at all.
+While it may be slightly better to base64-encode the individual components, **writers should generally not use base64 to encode compound values** at all.
 **A lenient reader on the other hand may accept one or more base64 encoded fragments delimited by semicolons** (hex `3B`) given a `ENCODING=BASE64` parameter has been set.
-If a single fragment is present that fragment can be assumed to be the encoding of an entire compound value, to be split into components after both base64 decoding and character transcoding it.
+If a single fragment is present that fragment can be assumed to be the encoding of an entire compound value, to be split into components after both base64 decoding and character set transcoding it.
 If multiple fragments are present the producer can be assumed to have encoded each component on its own as semicolons are not part of the base64 alphabet.
 It is expected that this approach will work well since `ADR` and `N` properties generally utilize multiple components while post office box identifiers, family names, and organization names generally do not contain semicolons.
 
 A strength of the [quoted-printable encoding](#analysis-of-the-quoted-printable-encoding) is that it can be performed to yield identical results no matter whether a consumer assumes the compound value or its components to have been encoded.
-If you **backslash escape semicolons within components and do not quoted-printable escape `\;` sequences or `;` delimiters** then splitting components after quoted-printable decoding will yield the same result as splitting them before.
+If you **backslash-escape semicolons within components and do not quoted-printable escape `\;` sequences or `;` delimiters** then splitting components after quoted-printable decoding will yield the same result as splitting them before.
 This unique characteristic makes quoted-printable encoding compliant with both of the otherwise conflicting textual and formal descriptions, meaning **quoted-printable is the best method to encode compound values with formatted line breaks or non-ASCII characters**.
 
-A weakness of this approach is however that it only works with character sets in which semicolons and backslashes exist as the same codepoints as in ASCII. **Writers should thus stick to character sets in which semicolons and backslashes are represented by respectively hex `3B` and `5C`.**
+A weakness of this approach is however that it only works with character sets in which semicolons and backslashes exist as the same code units as in ASCII. **Writers should thus stick to character sets in which semicolons and backslashes are represented by respectively hex `3B` and `5C`.**
 When it is not the case the most interoperable approach may be to quoted-printable escape `3B` and `5C` octets within components, perform no semicolon backslash escaping, and join components with the hex `3B` octet (semicolon in ASCII).
 Such data will successfully decode if the consumer split components before decoding them, which appears to be what most readers do.
 **Readers are recommended to follow the general consensus and split components before decoding them**; this will also ensure that encoded trailing backslashes are not interpreted as escape sequences.
@@ -870,7 +871,7 @@ With no documentation however **a writer should not produce `“\” CRLF` seque
 Readers should meanwhile be safe to ignore its existence as
 1) there is no evidence of the grammar production ever having been used in a vCard.
 2) there appears to be no reasonable interpretation of the sequence beyond use as an escaped formatted line break and the need for such is exceptionally rare within the type of data encoded by the `N`, `ADR`, and `ORG` properties.  	
-3) quoted-printable is capable of encoding formatted line breaks and is widely supported for compound values to deal with names in foreign scripts. It is thus unlikely that any writer would resort to include formatted line breaks through use of an obscure, undocumented “\” CRLF production when such better alternative exists.
+3) quoted-printable is capable of encoding formatted line breaks and is widely supported for compound values to deal with names in foreign scripts. It is thus unlikely that any writer would resort to include formatted line breaks through use of an obscure, undocumented `“\” CRLF` production when such better alternative exists.
 
 ## Folding
 The [folding][foldIntro] procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:
@@ -1035,7 +1036,6 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 [charsetStats]:    https://w3techs.com/technologies/history_overview/character_encoding
 [rfc4648]:         https://tools.ietf.org/html/rfc4648
 [rfc3548]:         https://tools.ietf.org/html/rfc3548
-[outOfBounds]:     https://en.wikipedia.org/wiki/Bounds_checking#Index_checking
 [sabreAgent]:      https://github.com/sabre-io/vobject/blob/3.5/lib/Component/VCard.php#L81-L82
 [androidAgent]:    https://cs.android.com/android/platform/superproject/+/android-12.0.0_r32:frameworks/opt/vcard/java/com/android/vcard/VCardParserImpl_V21.java;l=907-925
 [v3Agent]:         https://tools.ietf.org/html/rfc2426#section-3.5.4

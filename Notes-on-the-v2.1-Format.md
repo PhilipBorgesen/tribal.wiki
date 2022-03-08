@@ -803,7 +803,7 @@ nameparts = 0*4(strnosemi “;”) strnosemi
           ; Example:Public;John;Q.;Reverend Dr.;III, Esq.
 ```
 No textual description explains which components can be omitted but examples show that **an unused component may be assigned the empty value or be excluded entirely if followed by no more components**.
-The first is exemplified by section 2.3.1 and even better by 2.3.1.1 which demonstrates an `ADR` property with the extended address, street, and country components left blank:
+The first is exemplified by section 2.3.1, and even better by section 2.3.1.1 which demonstrates an `ADR` property where the extended address, street, and country components have been left blank:
 ```
 ADR;DOM;WORK;HOME;POSTAL:P.O. Box 101;;;Any Town;CA;91921-1234;
 ```

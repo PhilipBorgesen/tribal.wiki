@@ -789,7 +789,7 @@ Some properties have compound values that are semicolon-delimited into component
 Special rules apply for these in addition to those discussed for [normal property values](#values):
 
 ### Semicolons in compound values
-To differ compound value delimiters from component value semicolons **any semicolon that appears within a component must be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
+To differ component delimiters from regular data semicolons **any semicolon that appears within a component must be escaped by prefixing it with a backslash** (`\`) (sec. 2.1.3).
 Semicolon escaping is only specified for compound values though: **Within non-compound values semicolons must not be escaped, nor should `\;` sequences be unescaped**.
 
 The specification furthermore details no escape sequence for backslashes and so **no component but the last of a compound value may end with a backslash**. An unintentional `\;` escape sequence will form if another component is to follow, wrongfully merging the two components into one.

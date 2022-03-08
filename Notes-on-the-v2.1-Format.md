@@ -774,7 +774,7 @@ Ignoring that the showcased `X-DL` property sports an illegal parameter (`Design
 
 In summary, the interpretation that yields the most fault-tolerant reader appears to be:
 * The `AGENT` property example is correct.
-* A property can—if specified—be assigned up to multiple embedded vCards in addition to a property value.
+* A property can—if formally specified—be assigned up to multiple embedded vCards in addition to a property value.
 * **A series of embedded vCards belong to the property that they directly follow**. A CRLF is used to separate them from each other, the belonging property, and the subsequent property or `END`-delimiter.
 
 In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction.

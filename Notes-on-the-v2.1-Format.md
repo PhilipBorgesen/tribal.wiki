@@ -366,7 +366,7 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 ```
 8bit = <MIME RFC 1521 8-bit text>
 ```
-[RFC 1521][8bit] in turn contains the following 8-bit encoding definition (RFC 1521, sec. 5):
+RFC 1521 in turn contains the following 8-bit encoding definition ([RFC 1521, sec. 5][8bit]):
 > **"8bit" means that the lines are short, but there may be
 >      non-ASCII characters (octets with the high-order
 >      bit set).**
@@ -382,7 +382,7 @@ The specification defines the 8-bit encoding in the formal grammar (sec. 2.9) as
 
 Since "the SMTP CRLF semantics" is to terminate SMTP commands and message data with CRLF ([RFC 2821, sec. 2.3.7][smtpLines]), it follows that **an 8-bit encoded value can be any sequence of octets that does not not contain CRLF**, i.e. octet sequence `0D` `0A`. This aligns with the vCard specification that similarly forbids CRLFs from being embedded directly into values (sec. 2.1.3).
 
-As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded values in the context of mail transport (specifically SMTP) where the maximum line length is 1000 octets (RFC 1521, sec. 5, clarified by RFC 1426, sec. 4). In the context of a vCard transmitted outside of email it is unclear whether 8-bit values have to adhere to any line limits, although the lack of a line limit for the `7bit` literal (sec. 2.9) speaks in favor of none.
+As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded values in the context of mail transport (specifically SMTP) where the maximum line length is 1000 octets ([RFC 1521, sec. 5][max1000], clarified by [RFC 1426, sec. 4][max1000-2]). In the context of a vCard transmitted outside of email it is unclear whether 8-bit values have to adhere to any line limits, although the lack of a line limit for the `7bit` literal (sec. 2.9) speaks in favor of none.
 
 The vCard specification itself states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) but only explicitly specifies a 75 characters limit for quoted-printable encoded values (sec. 2.1.3). As a result the only guideline that can be derived is that a line length of no more than 75 characters should allow data to be consumed by even the most line length constrained implementations.
 
@@ -636,7 +636,7 @@ The table below attempts to enumerate all character sets that historically have 
 |------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `US-ASCII`       | Section 5 of the vCard specification requires all readers to support ASCII. Here is an [example](https://govanbrown.com/site/govan_brown_v2/assets/other/david_contardi_-_govan_brown_west.vcf) produced by Microsoft Outlook.                                                                                                                                                  | This is the assumed default when no other character set has been specified.                                                                                                             |
 | `UTF-8`          | [Example](https://barunlaw.com/member/1789/card)                                                                                                                                                                                                                                                                                                                                | UTF-8 is exemplified as a possible default character set override in sec. 2.1.6 of the vCard specification. It is potentially _the_ most common character encoding used in v2.1 vCards. |
-| `UTF-7`          | Sony Ericsson [Z600, T610](https://www.mobile01.com/topicdetail.php?f=121&t=20261), and [K700](https://www.daimajiaoliu.com/daima/711c2a7c7363400) phone models have used this encoding.                                                                                                                                                                                        | Consider the [security implications](https://en.wikipedia.org/wiki/UTF-7#Security) before implementing support.                                                                         |
+| `UTF-7`          | Sony Ericsson [Z600, T610](https://www.mobile01.com/topicdetail.php?f=121&t=20261), and [K700](https://www.daimajiaoliu.com/daima/711c2a7c7363400) phone models have used this encoding.                                                                                                                                                                                        | Consider the [security implications][utf7security] before implementing support.                                                                         |
 | `ISO-8859-1`     | [Example](http://www.sareno.at/wp-content/uploads/2018/09/SarenoObjektisolierung.vcf)                                                                                                                                                                                                                                                                                           |                                                                                                                                                                                         |
 | `ISO-8859-2`     | [Example](http://amper.ped.muni.cz/svetlo/2001-December/000186.html) of a mail-based default character set override, produced by Mozilla Thunderbird.                                                                                                                                                                                                                           |                                                                                                                                                                                         |
 | `ISO-8859-3`     |                                                                                                                                                                                                                                                                                                                                                                                 | See discussion following this table.                                                                                                                                                    |
@@ -866,7 +866,7 @@ strnosemi = *(*nonsemi (“\;” / “\” CRLF)) *nonsemi
           ; with a “\” character.
 nonsemi   = <any non-control ASCII except “;”>
 ```
-A best guess is that it is a remainder from a previous draft based on RFC 822, which allows a CRLF to be escaped by prefixing it with a backslash (RFC 822, sec. 3.4.1). This interpretation aligns with later vCard versions which drop alternate encodings in favor of denoting formatted line breaks with the escape sequence `\n`.
+A best guess is that it is a remainder from a previous draft based on RFC 822, which allows a CRLF to be escaped by prefixing it with a backslash ([RFC 822, sec. 3.4.1][crlfEscape]). This interpretation aligns with later vCard versions which drop alternate encodings in favor of denoting formatted line breaks with the escape sequence `\n`.
 With no documentation however **a writer should not produce `“\” CRLF` sequences within a component, neither as a formatted line break nor as the result of a fold**.
 Readers should meanwhile be safe to ignore its existence as
 1) there is no evidence of the grammar production ever having been used in a vCard.
@@ -888,7 +888,7 @@ Today folding can still be beneficial for human readability. Splitting otherwise
 [As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).
 
 ### How do you actually fold/unfold?
-The folding technique description is almost directly copied from RFC 822 which provides insights into how folding is meant to work. Here is the v2.1 specification wording stripped from its example:
+The folding technique description is almost directly copied from RFC 822 which provides insights into how folding is meant to work. Here is the v2.1 specification wording stripped from its example (sec. 2.1.3):
 > wherever there may be linear white space (NOT simply LWSP-chars), a CRLF immediately followed by at least one LWSP-char may instead be inserted.
 >
 > The process of moving from this folded multiple-line representation of a property definition to its single line representation is called “unfolding”.
@@ -904,15 +904,15 @@ And here is a nearly identical, shortened exempt from [RFC 822, sec. 3.1.1][rfcF
 >
 > [...] it is recommended that structured fields, such as those containing addresses, limit folding to higher-level syntactic breaks.
 
-By reading into RFC 822 one gets two pieces of information that are missing in the v2.1 specification, namely the definition of `LWSP-char`s and linear white space, in RFC 822 called `linear-white-space` (RFC 822, sec. 3.3):
+By reading into RFC 822 one gets two pieces of information that are missing in the v2.1 specification, namely the definition of `LWSP-char`s and linear white space, in RFC 822 called `linear-white-space` ([RFC 822, sec. 3.3][LWSP-Definition]):
 ```
 LWSP-char          = SPACE / HTAB          ; semantics = SPACE
 linear-white-space = 1*([CRLF] LWSP-char)  ; semantics = SPACE
                                            ; CRLF => folding
 ```
 
-The next piece that is missing is context: RFC 822 describes header fields that consist of a name and body, the latter either being plain text or a structured field described as a series of lexical tokens (RFC 822, sec. 3.1.2).
-Inside structured fields, individual lexical tokens may be separated by any amount of `linear-white-space` deemed necessary, such as to allow the structured field to be folded. Ultimately however, the inter-token whitespace will be ignored and so any amount of `LWSP-char`s has the semantics of a single space, which may serve to delimit tokens that are not self-delimiting (RFC 822, sec. 3.1.4 and 3.4.2). This is what the BNF-notation refers to with its `semantics = SPACE` comment and why folding allows one or more `LWSP-char`s to be inserted.
+The next piece that is missing is context: RFC 822 describes header fields that consist of a name and body, the latter either being plain text or a structured field described as a series of lexical tokens ([RFC 822, sec. 3.1.2][rfc822Headers]).
+Inside structured fields, individual lexical tokens may be separated by any amount of `linear-white-space` deemed necessary, such as to allow the structured field to be folded. Ultimately however, the inter-token whitespace will be ignored and so any amount of `LWSP-char`s has the semantics of a single space, which may serve to delimit tokens that are not self-delimiting ([RFC 822, sec. 3.1.4][rfc822Fields] and [3.4.2][rfc822Space]). This is what the BNF-notation refers to with its `semantics = SPACE` comment and why folding allows one or more `LWSP-char`s to be inserted.
 
 When the RFC recommends limiting folding to "higher-level syntactic breaks" it means that folds preferably should be inserted between lexical tokens, rather than inside them, such as is possible with `quoted-string` tokens.
 Any folding done inside tokens that are whitespace sensitive should also be done in such a way that the unfolding procedure will regenerate the original, non-folded token; inserting CRLF followed by a different or multiple `LWSP-char`s compared to the original is one sure way to mess this up.
@@ -1009,22 +1009,18 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 [langTagCasing]:   https://tools.ietf.org/html/rfc1766#section-2
 [charsetCasing]:   https://tools.ietf.org/html/rfc1521#section-7.1.1
 [rfc2425]:         https://tools.ietf.org/html/rfc2425#section-5.8.2
-[rfc1766]:         https://tools.ietf.org/html/rfc1766#section-2
-[rfc5646]:         https://tools.ietf.org/html/rfc5646#section-2
-[rfc4646]:         https://tools.ietf.org/html/rfc4646#section-2
-[rfc3066]:         https://tools.ietf.org/html/rfc3066#section-2
-[newlines]:        https://en.wikipedia.org/wiki/Newline#Representation
-[noV3CTLs]:        https://tools.ietf.org/html/rfc2426#page-37
-[encodings]:       https://tools.ietf.org/html/rfc1521#section-5
 [iso646]:          https://en.wikipedia.org/wiki/ISO/IEC_646
 [rfc2152]:         https://tools.ietf.org/html/rfc2152
 [8bit]:            https://tools.ietf.org/html/rfc1521#page-15
 [smtpLines]:       https://tools.ietf.org/html/rfc2821#section-2.3.7
-[rfc1426]:         https://tools.ietf.org/html/rfc1426
+[max1000]:         https://datatracker.ietf.org/doc/html/rfc1521#section-5
+[max1000-2]:       https://datatracker.ietf.org/doc/html/rfc1426#page-3
 [qp]:              https://tools.ietf.org/html/rfc1521#section-5.1
 [updatedQp]:       https://tools.ietf.org/html/rfc2045#section-6.7
 [euc]:             https://en.wikipedia.org/wiki/Extended_Unix_Code
 [base64]:          https://tools.ietf.org/html/rfc1521#section-5.2
+[rfc4648]:         https://tools.ietf.org/html/rfc4648
+[rfc3548]:         https://tools.ietf.org/html/rfc3548
 [virginityB64]:    https://github.com/viadeo/virginity/blob/01a0f69b43ebc1c61818e51d5d17e21e542b7a87/lib/virginity/vcard21/parser.rb#L169
 [b64noIndent]:     https://github.com/viadeo/virginity/blob/01a0f69b43ebc1c61818e51d5d17e21e542b7a87/spec/data/support21.vcf#L6
 [Latin-greek-1]:   https://www.compart.com/en/unicode/charsets/Latin-greek-1
@@ -1032,17 +1028,26 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 [charset]:         https://tools.ietf.org/html/rfc1521#section-7.1.1
 [charsets]:        https://www.iana.org/assignments/character-sets/character-sets.xhtml
 [utf7obsolete]:    https://docs.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/5.0/utf-7-code-paths-obsolete
+[utf7security]:    https://en.wikipedia.org/wiki/UTF-7#Security
 [binaryVcard]:     https://www.ttc.or.jp/application/files/8515/5417/2728/JF-IR008.10Ev1.pdf#page=159
 [charsetStats]:    https://w3techs.com/technologies/history_overview/character_encoding
-[rfc4648]:         https://tools.ietf.org/html/rfc4648
-[rfc3548]:         https://tools.ietf.org/html/rfc3548
-[sabreAgent]:      https://github.com/sabre-io/vobject/blob/3.5/lib/Component/VCard.php#L81-L82
-[androidAgent]:    https://cs.android.com/android/platform/superproject/+/android-12.0.0_r32:frameworks/opt/vcard/java/com/android/vcard/VCardParserImpl_V21.java;l=907-925
+[rfc1766]:         https://tools.ietf.org/html/rfc1766#section-2
+[rfc5646]:         https://tools.ietf.org/html/rfc5646#section-2
+[rfc4646]:         https://tools.ietf.org/html/rfc4646#section-2
+[rfc3066]:         https://tools.ietf.org/html/rfc3066#section-2
+[newlines]:        https://en.wikipedia.org/wiki/Newline#Representation
+[noV3CTLs]:        https://tools.ietf.org/html/rfc2426#page-37
 [v3Agent]:         https://tools.ietf.org/html/rfc2426#section-3.5.4
 [v4Removed]:       https://tools.ietf.org/html/rfc6350#appendix-A.2
+[sabreAgent]:      https://github.com/sabre-io/vobject/blob/3.5/lib/Component/VCard.php#L81-L82
+[androidAgent]:    https://cs.android.com/android/platform/superproject/+/android-12.0.0_r32:frameworks/opt/vcard/java/com/android/vcard/VCardParserImpl_V21.java;l=907-925
+[crlfEscape]:      https://datatracker.ietf.org/doc/html/rfc822#section-3.4.1
 [foldIntro]:       https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards
 [mailLineLimit]:   https://tools.ietf.org/html/rfc822#section-3.4.8
 [rfc1521appB]:     https://tools.ietf.org/html/rfc1521#page-63
 [rfcFolding]:      https://tools.ietf.org/html/rfc822#section-3.1.1
-[base64]:          https://tools.ietf.org/html/rfc1521#section-5.2
+[LWSP-Definition]: https://datatracker.ietf.org/doc/html/rfc822#section-3.3
+[rfc822Headers]:   https://datatracker.ietf.org/doc/html/rfc822#section-3.1.2
+[rfc822Fields]:    https://datatracker.ietf.org/doc/html/rfc822#section-3.1.4
+[rfc822Space]:     https://datatracker.ietf.org/doc/html/rfc822#section-3.4.2
 [mailLimits]:      https://tools.ietf.org/html/rfc5321#section-4.5.3.1.6

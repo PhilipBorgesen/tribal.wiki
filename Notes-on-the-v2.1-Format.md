@@ -682,12 +682,12 @@ The website statistics may also hint which other character encodings that are wo
 
 ## Values
 ### Default language: American English
-Differing from later specifications which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however as vCard producers generally have little knowledge about the language of data they encode, meaning the language might be left unspecified even when not American English. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important, even if the language is American English and appears to be covered by the specified default.
+Differing from later specifications which specify no default language, a v2.1 vCard property value is in American English (en-US) by default (sec. 2.1.7). **The default language should only hesitantly be relied upon** however as vCard producers generally are unaware of the language of data they encode, meaning the language might be left unspecified even when not American English. **A vCard writer with knowledge about the language of data should explicitly state this using the `LANGUAGE` parameter**, if it is important, even if the language is American English and appears to be covered by the specified default.
 
 Note that v2.1 vCard languages are specified using [RFC 1766][rfc1766] language tags (sec. 2.1.7); language tags taken from elsewhere, such as a v4.0 vCard, may be of a later specification (e.g. [RFC 5646][rfc5646], [RFC 4646][rfc4646], or [RFC 3066][rfc3066]) and require simplification before use in a v2.1 vCard.
 
 Note also that the `LANGUAGE` parameter "may be used on any property" although "the use of this parameter on some properties may not make sense" (sec. 2.1.7). In other words, **a lenient reader should be able to handle a `LANGUAGE` parameter on any property** although not necessarily assign any special meaning to it.
-While a case can be made for assigning a language to most property types it probably makes no sense for a writer to annotate properties such as `BDAY`, `REV`, `UID`, or `VERSION`. The `LANGUAGE` parameter should thus not be used on those; any unexpected parameterization may cause naive readers to fail.
+While a case can be made for assigning a language to most property types it probably makes no sense for a writer to annotate properties such as `BDAY`, `REV`, `TZ`, `UID`, or `VERSION`. The `LANGUAGE` parameter should thus not be used on those; any unexpected parameterization may cause naive readers to fail.
 
 ### May all property values be stored externally?
 Section 2.1.8 describes the `VALUE` parameter as declaring the location of the property's value:
@@ -710,7 +710,7 @@ item = [groups “.”] name    [params] “:” value CRLF
 It thus seems that those properties always have their values stored inline. While `VALUE` technically still is a valid parameter to specify, it is pointless as `INLINE` is the default.
 If a reader anyhow encounters one of these properties with a non-`INLINE` location assigned, then the inline value can be treated as a single location reference that can be consulted to retrieve the actual data. How to handle non-inline compound values is discussed [here](#does-the-value-parameter-work-with-compound-values).
 
-The only places where the specification _does_ mention or showcases `VALUE` parameters is with multimedia properties, the most direct being about binary values in section 2.1.9:
+The only places where the specification mentions or showcases `VALUE` parameters is with multimedia properties, the most direct being about binary values in section 2.1.9:
 > The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. **The binary information may either be referenced with a Uniform Reference Locator (URL)** or placed inline in the vCard as the value of a property.
 
 It is not clear which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) the `VALUE` parameter is expected to work with, so for the sake of compatibility a writer should **only use the `VALUE` parameter on multimedia properties**; inlining their values may be a more robust solution however, ensuring they are available when a network connection is not.
@@ -725,7 +725,7 @@ Yet there is the unlikely possibility that one of these sequences mark something
 
 Since there is a possibility that CR and LF in received text do not represent line breaks, **vCard consumers should generally trust that all line breaks correctly have been encoded** and thus only treat CRLFs as formatted newlines. For the same reason producers must take responsibility and do their best to encode all line breaks; they are the most knowledgeable of the data, certainly not less.
 
-The best recommendation to deal with competing newline representations is to avoid them altogether; **do not send lone LF or CR characters in text**. A rationale for this is that unless the vCard recipient system exclusively processes the vCard data using CRLF newline conventions, the consumer will likely convert the CRLFs to CR or LF conventions at which point the intended and non-intended newlines becomes indistinguishable, corrupting the text if they were meant to convey separate things. The best a vCard consumer component can do in this case is to **warn when lossy conversions occur**, allowing conversion errors to propagate, and to **provide access to the unconverted text originally received**, allowing other strategies to be deployed for processing it.
+The best recommendation to deal with competing newline representations is to avoid them altogether; **do not send lone LF or CR characters in text**. A rationale for this is that unless the vCard recipient system exclusively processes the vCard data using CRLF newline conventions, the consumer will likely convert the CRLFs to CR or LF conventions at which point the intended and non-intended newlines becomes indistinguishable, corrupting the text if they were meant to convey separate things. The best a vCard consumer component can do in this case is to **warn when lossy conversions occur**, allowing conversion errors to propagate, and to **provide access to the unconverted text originally received**, allowing other processing strategies to be deployed.
 
 In the end, how to transform data with mixed newline sequences will heavily depend on how the data is to be used, and as such there cannot be a single best practice; it will always depend on the individual application in question. The only general recommendation thus remains to avoid creating text property values with isolated LF or CR characters. As a bonus this will allow lossless round-trips to vCards of later versions which [forbid non-printable ASCII characters in text][noV3CTLs].
 
@@ -745,7 +745,7 @@ This is done by inserting the entire vCard after the property that should have i
 > END:VCARD
 > ```
 
-Interestingly the formal grammar for the `AGENT` property is `[groups “.”] “AGENT” [params] “:” vcard CRLF` (sec. 2.9), which leaves the reader with a description, an example, and a formal grammar all out of sync:
+Interestingly the formal grammar for the `AGENT` property is `[groups “.”] “AGENT” [params] “:” vcard CRLF` (sec. 2.9), which leaves a description, an example, and a formal grammar that are all out of sync:
 1) The description describes the embedded vCard as a `string value` but none of the properties of the exemplified embedded vCard are indented, clearly showing that the embedded vCard has not been folded. This means a full set of delimited vCard properties instead must have been inserted as per the formal grammar.
 2) The example clearly shows that the embedded vCard starts on a new line, but the formal grammar does not declare the CRLF that makes this happen. The formal grammar seems to be faulty here, considering that the only other embedded vCard example in the specification (sec 2.8.1) in this regard mimics the first example:
 > the following example might be an extension for grouping vCard objects into a distribution list for the Design Work Group.
@@ -777,9 +777,12 @@ In summary, the interpretation that yields the most fault-tolerant reader appear
 * A property can—if specified—be assigned up to multiple embedded vCards in addition to a property value.
 * **A series of embedded vCards belong to the property that they directly follow**. A CRLF is used to separate them from each other, the belonging property, and the subsequent property or `END`-delimiter.
 
-In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction and is unsupported by many implementations. As of vCard version 3.0 the `AGENT` property values have become [actual string values][v3Agent], and as of version 4.0 the feature has been [removed altogether][v4Removed]. No non-standard property is known to use embedded vCards.
+In practice a reader is unlikely to encounter a property sporting any embedded vCards as the feature failed to gain widespread attraction.
+As of vCard version 3.0 the `AGENT` property values have become [actual string values][v3Agent], and as of version 4.0 the feature has been [removed altogether][v4Removed].
+No non-standard property is known to use embedded vCards, and the support in most readers is limited to the embedding of a single vCard following an `AGENT` declaration. [Some][sabreAgent] [popular implementations][androidAgent] does not even support that.
 
-Beyond to support the `AGENT` property a producer should hesitate to embed nested vCards, especially multiple ones, as the feature barely can be said to be documented, interpretation being based on a single theoretical extension property example that contains numerous errors. Notably the formal grammar does not describe how embedded vCards are to be used outside the `AGENT` property, meaning implementations are unlikely to handle a single embedded vCard for anything but the `AGENT` property.
+It should be clear that producers should hesitate to embed nested vCards, especially multiple ones.
+The embedding of multiple vCards can barely be said to be documented, being based on an interpretation of a single theoretical example that contains numerous errors, and anything but embedding `AGENT` vCards as described by the formal grammar is de facto unsupported.
 
 ## Compound Values
 Some properties have compound values that are semicolon-delimited into components.
@@ -1032,6 +1035,8 @@ When a writer has the option to insert whitespace to fold, **space should be cho
 [rfc4648]:         https://tools.ietf.org/html/rfc4648
 [rfc3548]:         https://tools.ietf.org/html/rfc3548
 [outOfBounds]:     https://en.wikipedia.org/wiki/Bounds_checking#Index_checking
+[sabreAgent]:      https://github.com/sabre-io/vobject/blob/3.5/lib/Component/VCard.php#L81-L82
+[androidAgent]:    https://cs.android.com/android/platform/superproject/+/android-12.0.0_r32:frameworks/opt/vcard/java/com/android/vcard/VCardParserImpl_V21.java;l=907-925
 [v3Agent]:         https://tools.ietf.org/html/rfc2426#section-3.5.4
 [v4Removed]:       https://tools.ietf.org/html/rfc6350#appendix-A.2
 [foldIntro]:       https://github.com/PhilipBorgesen/tribal/wiki/vCard:-An-Overview#text-based-vcards

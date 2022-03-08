@@ -802,12 +802,12 @@ nameparts = 0*4(strnosemi “;”) strnosemi
           ; Family, Given, Middle, Prefix, Suffix.
           ; Example:Public;John;Q.;Reverend Dr.;III, Esq.
 ```
-No textual description explains how this is supposed to work but examples show that **an unused component may be assigned the empty value or excluded entirely if followed by no more components**.
-The prior is exemplified by section 2.3.1 and even better by 2.3.1.1 which shows an `ADR` property with the extended address, street, and country components all left blank:
+No textual description explains which components can be omitted but examples show that **an unused component may be assigned the empty value or be excluded entirely if followed by no more components**.
+The first is exemplified by section 2.3.1 and even better by 2.3.1.1 which demonstrates an `ADR` property with the extended address, street, and country components left blank:
 ```
 ADR;DOM;WORK;HOME;POSTAL:P.O. Box 101;;;Any Town;CA;91921-1234;
 ```
-The exclusion of components is meanwhile demonstrated by sections 2.2.2 and 2.5.4, the latter showing a [nested vCard](#nested-vcards) with a `N` property that only specifies the first two components:
+The exclusion of components is meanwhile demonstrated by sections 2.2.2 and 2.5.4 of which the latter provides a [nested vCard](#nested-vcards) with a `N` property that only specifies its first two components:
 ```
 BEGIN:VCARD
 VERSION:2.1
@@ -817,7 +817,8 @@ TEL;WORK;FAX:+1-213-555-5678
 END:VCARD
 ```
 
-Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value components are positional and so by leaving out the postbox (and extended address) of the `ADR` properties, all given address values have effectively been assigned to incorrect, lower-positioned components.
+Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value components are positional and so by leaving out the postbox (and extended address) of the `ADR` properties, all given address values have effectively been shifted left and assigned to incorrect, lower-positioned components.
+It is not a feasible explanation that the `ADR` components really are listed from right to left as the examples also exclude their right-most country components.
 
 To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**. This will also avoid causing [out of bounds errors][outOfBounds] in faulty reader implementations that are unaware that latter components may be excluded.
 The exception to this is when the last utilized component ends with a backslash in which case [omitting the trailing blank components can prevent corruption](#semicolons-in-compound-values).

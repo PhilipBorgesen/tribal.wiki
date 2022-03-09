@@ -13,7 +13,10 @@ Logically each vCard consists of a set of **properties**, each describing some a
 While all vCards share the same logical data model, multiple incompatible versions and encodings exists. Each version specifies a text-based encoding and the properties and parameters a vCard of that version may contain. Specification extensions add support for additional properties and parameters or expand the syntax. Meanwhile other specifications add alternative encodings of these vCard versions such as XML-based [xCards][xcard], JSON-based [jCards][jcard], and HTML-based [hCards][hcard].
 
 ### Text-based vCards
-Text-based vCards are the most common and follow a similar structure across versions, albeit with [subtle][v2.1] [syntax][v3.0] [differences][v4.0] that can make correct parsing tricky. Multiple text-based vCards can usually be send across networks as a stream and stored together, although some vCard readers fail to process more than the first vCard in a stream, ignoring the rest. When a set of text-based vCards are stored in a file, the file is usually given the [`.vcf`][mimeRef] extension although [`.vcard`][mimeRef] also is valid. Text-based vCards have the media type [`text/vcard`][mimeRef], or optionally `text/vcard;version=X` with `X` denoting the version of every vCard occurring in the stream.
+Text-based vCards are the most common and follow a similar structure across versions, albeit with [subtle][v2.1] [syntax][v3.0] [differences][v4.0] that can make correct parsing tricky.
+Multiple text-based vCards can usually be send across networks as a stream and stored together, although some vCard readers fail to process more than the first vCard in a stream, ignoring the rest.
+When a set of text-based vCards are stored in a file, the file is usually given the [`.vcf`][fileExt] extension. [`.vcard`][fileExt] is also an option.
+Text-based vCards have the media type [`text/vcard`][mimeRef], or optionally `text/vcard;version=X` with `X` denoting the version of every vCard occurring in the stream.
 
 Text-based vCards — from here on simply referred to as vCards — consist of **content lines**, with each content line corresponding to one property. A content line that becomes too long, e.g. due to a large property value, may be split to span multiple physical lines using a procedure called **folding**. Every physical line, and thus content line, is terminated by CRLF (U+000D followed by U+000A). A physical line that continues a content line from the previous physical line is called a **folded line** and starts with either space (U+0020) or horizontal tab (U+0009). The procedure to reconstruct a content line from its folded representation is called **unfolding**. How to fold and unfold a content line depends on the concrete vCard version used.
 
@@ -38,7 +41,6 @@ END:VCARD
 
 [//]: # (TODO: Update examples with more elaborate ones produced by Tribal)
 
-[//]: # (TODO: Update these to repository hosted documents)
 [v2.1]: https://github.com/PhilipBorgesen/tribal/wiki/Notes-on-the-v2.1-Format
 [v3.0]: https://github.com/PhilipBorgesen/tribal/wiki/Notes-on-the-v3.0-Format
 [v4.0]: https://github.com/PhilipBorgesen/tribal/wiki/Notes-on-the-v4.0-Format
@@ -46,3 +48,4 @@ END:VCARD
 [jcard]: https://tools.ietf.org/html/rfc7095
 [hcard]: http://microformats.org/wiki/hCard
 [mimeRef]: https://tools.ietf.org/html/rfc6350#section-10.1
+[fileExt]: https://datatracker.ietf.org/doc/html/rfc6350#page-59

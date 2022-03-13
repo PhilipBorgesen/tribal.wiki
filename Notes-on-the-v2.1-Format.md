@@ -19,7 +19,7 @@ The specification itself has several weak points, incl. inconsistencies and what
    2. [Semicolon escapes in parameter values](#semicolon-escapes-in-parameter-values)
    3. [Key-less parameters](#key-less-parameters)
 5. [Encoding](#encoding)
-   1. [Default encoding: ASCII](#default-encoding-ascii)
+   1. [Default encoding: 7-bit](#default-encoding-7-bit)
    2. [Do not use redundant encodings](#do-not-use-redundant-encodings)
    3. [8-bit encoded values are allowed](#8-bit-encoded-values-are-allowed)
    4. [Analysis of the 7-bit encoding](#analysis-of-the-7-bit-encoding)
@@ -61,9 +61,9 @@ The specification itself has several weak points, incl. inconsistencies and what
 * Suggested file extension: `.vcf` (sec. 4.1; exemplified by sec. 3.1.1 and 3.1.2).
 * The suggested media types `text/x-vcard` (sec. 3.1.2) and `application/directory` (sec. 3.1.3) are outdated; **`text/vcard` should be used instead**.
 
-The `application/directory` media type mentioned in sec. 3.1.3 is from the [draft-ietf-asid-mime-direct-01.txt][rfc2425-draft01] draft of RFC 2425.
-By draft [draft-ietf-asid-mime-direct-04.txt][rfc2425-draft04] the media type had been changed to `text/directory` and an `application/directory` media type was never registered.
-[RFC 6350][mimeDeprecation] officially deprecated the `text/x-vcard` and `text/directory` media types in favor of `text/vcard`.
+The `application/directory` media type mentioned in sec. 3.1.3 is from [the second public draft][rfc2425-draft01] of RFC 2425.
+By [the fifth draft][rfc2425-draft04] the media type had been changed to `text/directory` and an `application/directory` media type was never registered.
+[RFC 6350 officially deprecated][mimeDeprecation]  the `text/x-vcard` and `text/directory` media types in favor of `text/vcard`.
 
 ### Number of vCards in a stream
 According to the formal grammar (sec. 2.9) a vCard file may only contain a single vCard:
@@ -309,7 +309,7 @@ param = “TYPE”     [ws] “=“ [ws] ptypeval
 Readers should also consider [the possibility of a parameter value being in mixed casing](#case-sensitivity) when using it to determine an implicit parameter key.
 
 ## Encoding
-### Default encoding: ASCII
+### Default encoding: 7-bit
 v2.1 vCards are by default encoded as [7-bit](#analysis-of-the-7-bit-encoding) clear-text ASCII which groups, property names and parameters are [restricted to](#custom-identifiers--values) (sec. 2.1.5, 2.9).
 By setting the `ENCODING` parameter accordingly the encoding of inline property values may be changed to either full [8-bit](#analysis-of-the-8-bit-encoding), [quoted-printable](#analysis-of-the-quoted-printable-encoding), or [base64](#analysis-of-the-base64-encoding) as defined by the vCard specification.
 
@@ -500,7 +500,9 @@ To handle vCards produced under that interpretation and still handle folded base
 The base64 alphabet does not include `:` so non-folded lines of base64 will not form properties.
 
 ### Dealing with inconsistent encoding restrictions
-The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given. Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).
+The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given.
+For instance the [8-bit](#analysis-of-the-8-bit-encoding) encoding allows non-printable ASCII code units while the [7-bit](#analysis-of-the-7-bit-encoding) encoding defines no maximum line length.
+Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).
 
 Lenient readers on the other hand should overall ignore the restrictions of the encodings, decoding values first into binary on a best-effort basis, then decoding text values further into a local character set (probably Unicode) using any declared `CHARSET`s, and finally [converting formatted newlines](#formatted-value-newline-crlf) as necessary.
 Taking this decoding approach (or any functional equivalent) enables handling of text values encoded as `base64`, images encoded as `quoted-printable`, or even arbitrary CRLF-free binary data included as `8bit`, none of which are incompliant with the specification as-is, although uncommon; it also leniently handles 8-bit data mislabeled as 7-bit.
@@ -882,7 +884,9 @@ Meanwhile folding originates from RFC 822 in which it serves such purpose, namel
 
 In addition to presentation constraints, in some systems line lengths are constrained by the fixed size of line buffers. vCards were designed to be embedded directly into email and thus be transported via the SMTP protocol (sec. 3.1.1). The SMTP protocol restricts text lines to 1000 octets and thus some implementations allocate buffers no larger than that. As a consequence in such contexts vCards had to support a means of standardized wrapping to be sent as is.
 
-Today folding can still be beneficial for human readability. Splitting otherwise long content lines across multiple lines provides indention that serves as a visual aid in discerning properties from each other; most text editors do not provide such indention when performing automatic line wrapping. And as sad as it may be, brittle systems that rely on fixed size line buffers may still exist, meaning compatibility could come down to whether folding has been performed or not.
+Today folding can still be beneficial for human readability. Splitting otherwise long content lines across multiple lines provides indention that serves as a visual aid in discerning properties from each other; most text editors do not provide such indention when performing automatic line wrapping.
+
+Folding likely no longer plays a significant role when it comes to aiding systems compatibility. Rather compatibility may actually improve if folding is foregone as less room is left for misinterpretation.
 
 ### Lines are delimited, not terminated
 [As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).

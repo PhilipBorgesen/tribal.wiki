@@ -886,7 +886,7 @@ In addition to presentation constraints, in some systems line lengths are constr
 
 Today folding can still be beneficial for human readability. Splitting otherwise long content lines across multiple lines provides indention that serves as a visual aid in discerning properties from each other; most text editors do not provide such indention when performing automatic line wrapping.
 
-Folding likely no longer plays a significant role when it comes to aiding systems compatibility. Rather compatibility may actually improve if folding is foregone as less room is left for misinterpretation.
+Folding is no longer likely to play a significant role when it comes to aiding systems compatibility. Rather compatibility may improve if folding is foregone as less room is left for misinterpretation of the specification.
 
 ### Lines are delimited, not terminated
 [As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).

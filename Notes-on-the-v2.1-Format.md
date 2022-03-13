@@ -107,7 +107,7 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
 vcard_file = [wsls] vcard [wsls]
 ```
 
-It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: "these (items, red.) may be “folded”"), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extraneous whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
+It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions or describes `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: "these (items, red.) may be “folded”"), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extraneous whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
 
 The recommended formal grammar for writing vCards leaves out superfluous whitespace:
 ```
@@ -884,12 +884,12 @@ Meanwhile folding originates from RFC 822 in which it serves such purpose, namel
 
 In addition to presentation constraints, in some systems line lengths are constrained by the fixed size of line buffers. vCards were designed to be embedded directly into email and thus be transported via the SMTP protocol (sec. 3.1.1). The SMTP protocol restricts text lines to 1000 octets and thus some implementations allocate buffers no larger than that. As a consequence in such contexts vCards had to support a means of standardized wrapping to be sent as is.
 
-Today folding can still be beneficial for human readability. Splitting otherwise long content lines across multiple lines provides indention that serves as a visual aid in discerning properties from each other; most text editors do not provide such indention when performing automatic line wrapping.
+Today folding can still be beneficial for human readability. Folding otherwise long content lines across multiple lines provides indention that serves as a visual aid in discerning properties from one another, and the result is superior to what most text editors can do through automatic line wrapping.
 
-Folding is no longer likely to play a significant role when it comes to aiding systems compatibility. Rather compatibility may improve if folding is foregone as less room is left for misinterpretation of the specification.
+Folding is no longer likely to play a significant role when it comes to aiding systems compatibility. On the contrary compatibility may improve with some implementations if folding is foregone as less room is left for misinterpretation of the poorly written specification. The purpose of folding and whether to fold or not thus comes down to the intended application area. It may be beneficial to fold when interfacing with legacy systems.
 
 ### Lines are delimited, not terminated
-[As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_, although this makes little difference as the [vCard delimiters are not properties](#special-treatment-of-delimiters).
+[As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_ (sec. 2.1.3), although this makes little difference as the [vCard delimiters are not properties and may be surrounded by arbitrary number of CRLFs](#special-treatment-of-delimiters) (sec. 2.9).
 
 ### How do you actually fold/unfold?
 The folding technique description is almost directly copied from RFC 822 which provides insights into how folding is meant to work. Here is the v2.1 specification wording stripped from its example (sec. 2.1.3):
@@ -941,7 +941,7 @@ While these folding rules are what makes sense, the _only_ folding example of un
 
 Because the only way for the above to unfold cleanly is to remove both the CRLF _and_ the first of the two spaces that begin the continued line, some misled implementations will greedily collapse all tabs and spaces that follow a CRLF. To avoid such decoding corruptions in recipients, **writers should avoid to fold properties in ways that create sequences of CRLF followed by multiple horizontal tabs and/or spaces**.
 
-However, the four-space (or single tab) folds of base64-encoded values in sections 2.2.3, 2.5.3, and 2.6.3 _are_ valid: The `base64` encoding is specified [in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace do not alter the semantic meaning of a value.
+However, the four-space (or single tab) folds of base64-encoded values in sections 2.2.3, 2.5.3, and 2.6.3 _are_ valid: The `base64` encoding is specified [in terms of RFC 1521][base64], which states that invalid characters, such as tabs and spaces, are to be ignored. They are thus examples of the case where extra whitespace does not alter the semantic meaning of a value.
 
 A final important detail to highlight is that **a property is character set transcoded, transfer encoded, and folded in that order**.
 The specification is not explicit on this but since it introduces folding by stating "long lines of text can be split into a multiple-line representation" (sec. 2.1.3) it can be argued that folding (or [soft line breaking](#can-quoted-printable-encoded-values-be-folded)) should be the very last transformation done to a property, transforming its logical content line into multiple physical lines.
@@ -951,12 +951,12 @@ It is important that **a reader likewise unfolds, transfer decodes, and transcod
 If a text value is transcoded before it is unfolded and a fold is placed within the bytes of a multi-byte character then the transcoding of that character will fail. There may likewise be problems if the target encoding represents CR, LF, HTAB and/or SP using different code units than the source or do not support those characters at all.
 
 ### Can delimiters be folded?
-Section 2.1.3 says "long lines of text can be split into a multiple-line representation" but afterwards only mentions unfolding to the single-line representation of a _property definition_. If [delimiters merely are (complicated) sentinel strings and not properties](#special-treatment-of-delimiters), then this makes it uncertain whether those can be folded. **Writers should therefore not fold the delimiters** (and really, there is no need), but a lenient reader may want to handle those.
+Section 2.1.3 says "long lines of text can be split into a multiple-line representation" but solely describes the unfolding process in terms of a property definition. Likewise the formal grammar for the `item` property rule is explicitly annotated with a "these may be “folded”" comment but no such remark is made for the `vcard` rule that defines the `BEGIN` and `END` delimiters.
+Since it seems that the [delimiters merely are (complicated) sentinel strings and not properties](#special-treatment-of-delimiters), then it appears that **vCard delimiters cannot be folded**.
 
 ### Can property names be folded?
 The formal grammar (sec. 2.9) has a comment at the declaration of the property `name` saying that "these may be “folded”". This does not makes sense however as [individual names cannot contain whitespace](#custom-identifiers--values) and thus the earliest possible location for foldable whitespace is [just after the parameter delimiter](#extra-parameter-whitespace).
-
-The comment _could_ be taken to mean that whitespace freely may be inserted into property names to fold them, but the most simple and cross-compliant interpretation is simply that _the comment is a mistake_, meaning that **property names cannot be folded**.
+The most simple and cross-compliant interpretation of the comment is thus that it is a copy-paste mistake, possibly intended the `value` rule that it precedes. **Property names cannot be folded.**
 
 ### Can quoted-printable encoded values be folded?
 No. [Quoted-printable encoded values use soft line breaks for splitting data across physical lines](#analysis-of-the-quoted-printable-encoding) and may be corrupted if attempted unfolded. Their associated parameter lists _may_ be folded though.
@@ -967,6 +967,7 @@ The specification only states that lines encoded as quoted-printable must be lim
 Later specifications recommend what amounts to a **line length limit of 75 characters**, which matches the v2.1 specification requirements to quoted-printable values and consequently can be considered a safe length for consumption by [short line length constrained systems](#what-is-the-purpose-of-folding). It should also be noted that the quoted-printable example in section 2.6.1 seemingly shows that **the group, name, and parameters of a property are included in the line count of that property's first value line**. This makes sense since its the physical line length that matters to short line length constrained systems, not the length of line segments belonging to the value.
 
 If you are to embed the vCard into other protocols, [notably mail][mailLimits], there might be other line limitations.
+If a vCard is to be consumed by poorly written implementations it might make sense to forego folding and content line splitting altogether, so as to avoid any misinterpretations of how content line reconstruction is to be done.
 
 ### When should a property NOT be folded?
 In summary of all previous sections a property should not be folded
@@ -983,7 +984,7 @@ In that case, here are your options:
 * You can [insert whitespace after any of the `;` parameter delimiters](#extra-parameter-whitespace) and then fold there.
 * You can encode a value as base64 and insert whitespace to be folded as you please.
 * You can [encode a value as quoted-printable instead of folding](#analysis-of-the-quoted-printable-encoding) and delimit lines with soft line breaks as you please.
-* You can **fold before or after an unfoldable word**, instead creating lines of non-uniform length. This is the recommended and most cross-compatible solution.
+* You can **fold before or after an unfoldable word** within a value, instead creating lines of non-uniform length. This is the recommended and most cross-compatible solution.
 
 When a writer has the option to insert whitespace to fold, **space should be chosen over horizontal tab**: Spaces are rendered consistently across viewers and take up less visual space, which combined improves human readability of the raw vCard data. Coincidentally this is also what Outlook does. 
 

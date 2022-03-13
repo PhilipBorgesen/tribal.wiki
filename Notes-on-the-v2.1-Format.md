@@ -502,7 +502,7 @@ The base64 alphabet does not include `:` so non-folded lines of base64 will not 
 ### Dealing with inconsistent encoding restrictions
 The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given.
 For instance the [8-bit](#analysis-of-the-8-bit-encoding) encoding allows non-printable ASCII code units while the [7-bit](#analysis-of-the-7-bit-encoding) encoding defines no maximum line length.
-Although one can wonder whether these were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).
+Although one can wonder whether these differences were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).
 
 Lenient readers on the other hand should overall ignore the restrictions of the encodings, decoding values first into binary on a best-effort basis, then decoding text values further into a local character set (probably Unicode) using any declared `CHARSET`s, and finally [converting formatted newlines](#formatted-value-newline-crlf) as necessary.
 Taking this decoding approach (or any functional equivalent) enables handling of text values encoded as `base64`, images encoded as `quoted-printable`, or even arbitrary CRLF-free binary data included as `8bit`, none of which are incompliant with the specification as-is, although uncommon; it also leniently handles 8-bit data mislabeled as 7-bit.

@@ -82,7 +82,7 @@ And here is an explicit requirement that readers should handle multi-vCard data 
 > In both of these cases, each vCard object will be delimited by the vCard Delimiters.
 > **The vCard Reader conforming to this specification must be able to parse and process any of these combinations of vCard Groupings.**
 
-In conclusion, a vCard writer aiming for maximum compatibility should as per the formal grammar **only write a single vCard to individual data streams**, while a vCard reader should **expect multiple vCards to have been concatenated into a single vCard stream** as per this modified grammar:
+In conclusion, a vCard writer aiming for maximum interoperability should as per the formal grammar **only write a single vCard to individual data streams**, while a vCard reader should **expect multiple vCards to have been concatenated into a single vCard stream** as per this modified grammar:
 ```
 vcard_file = [wsls] vcard *([wsls] CRLF [wsls] vcard) [wsls]
            ; CRLF-separated instances of vcard and/or vcard_file.
@@ -116,7 +116,7 @@ vcard      = “BEGIN:VCARD” CRLF
              “END:VCARD”
 vcard_file = vcard *(CRLF vcard) [CRLF]
 ```
-Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited—not terminated—by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better compatibility. While a terminating CRLF aligns with the formal grammar of later vCard versions, potentially allowing simple v2.1 vCards to be read by more implementations, it could also cause problems with v2.1 implementations that strictly adhere to section 2.1.3. The safest bet may be to mimic Outlook and **include a terminating CRLF**.
+Note that each `item` of `items` itself ends with a CRLF, and while vCards and their properties are described as delimited—not terminated—by CRLF (sec. 2.1.3) the formal grammar allows either. It is not clear whether inclusion or exclusion of a terminating CRLF leads to better interoperability. While a terminating CRLF aligns with the formal grammar of later vCard versions, potentially allowing simple v2.1 vCards to be read by more implementations, it could also cause problems with v2.1 implementations that strictly adhere to section 2.1.3. The safest bet may be to mimic Outlook and **include a terminating CRLF**.
 
 ### Final END:VCARD is optional
 **vCards may be terminated abruptly by end-of-file** rather than a `END:VCARD` delimiter (sec. 2.1.1):
@@ -124,7 +124,7 @@ Note that each `item` of `items` itself ends with a CRLF, and while vCards and t
 >
 > `END:VCARD`
 
-Although technically optional, a vCard writer should always write the `END:VCARD` delimiter for the sake of compatibility.
+Although technically optional, a vCard writer should always write the `END:VCARD` delimiter for the sake of interoperability.
 
 ## Identifiers
 ### Case sensitivity
@@ -152,7 +152,7 @@ That both parameter keys and values are case insensitive is not insensible:
 * Of all the v2.1 parameters specified, the values for the `ENCODING`, `VALUE` and `TYPE` parameters are all predefined with no risk of ambiguity in the event of mixed casing.
 As for the `LANGUAGE` and `CHARSET` parameters, values are specified as "consistent with RFC 1766" (sec. 2.1.7) and as "any character set registered with the Internet Assigned Numbers Authority (IANA)" (sec. 2.1.6). Coincidentally, [RFC 1766 language tags are case insensitive][langTagCasing] and [so are IANA charset identifiers][charsetCasing].
 
-For maximum compatibility with other implementations, **a writer should stick to outputting property names, parameter keys and parameter values in their canonical form**, i.e. in uppercase for those declared by the vCard specification; this is what most writers do.
+For maximum interoperability **a writer should stick to outputting property names, parameter keys and parameter values in their canonical form**, i.e. in uppercase for those declared by the vCard specification; this is what most writers do.
 Additionally **different casings of the same group name should not be used**, neither for the same nor different groups.
 A lenient reader should recognize and handle property and parameter identifiers no matter their casing. If comparison of group identifiers becomes a necessity for a reader, case-insensitive comparison will yield consistent results no matter what version the vCard is converted to.
 
@@ -170,13 +170,13 @@ extension       = “X-” word
 ```
 Looking at the definition of `word`, one may doubt whether space is included in the definition or not. For the syntax to stay unambiguous however, space must be excluded; if not, one cannot differentiate a leading or ending space in a parameter value from [additionally inserted parameter whitespace](#extra-parameter-whitespace), and a group starting with space would make its content line indistinguishable from a folded continuation of the previous value. It also makes sense that space is excluded given that horizontal tabs are.
 
-The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of ``!"#$%&'()*+-/0123456789<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ\^_`abcdefghijklmnopqrstuvwxyz{|}~;``. Unfortunately such an inclusion of special symbol characters leads to encoding complications, in this case due to the `\` and `;` characters:
+The expanded definition of `word`, which any reader must be able to handle, thus appears to be any combination of the ASCII letters `A-Z`, `a-z`, digits `0-9`, and symbols ``!"#$%&'()*+-/<>?@\^_`{|}~;``. Unfortunately such an inclusion of special symbol characters leads to encoding complications, in this case due to the `\` and `;` characters:
 * [A raw parameter value ending with an `\` requires special encoding care](#semicolon-escapes-in-parameter-values) in order not to create an unintended escape sequence.
 * A raw parameter value cannot contain the sequence `\;` as that would be unescaped to a single semicolon.
 * Property and parameter names cannot include `;` as that would be ambiguous with the parameter delimiter; they _may_ however contain and end with `\` as the parameter delimiter cannot be escaped outside parameter values.
 * Although not ambiguous, group names _should not_ contain `;` as simple readers could parse that as the separator between the property name and parameters. A sophisticated reader can handle this case correctly by detecting the presence of `.` at a later, otherwise illegal position; see the comment on handling `.` further below.
 
-For best compatibility it is recommended for vCard producers to **limit group, property, and parameter names to the ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425]. This avoids most of the complications listed above and allows round-trip conversions with other vCard versions.
+For best interoperability it is recommended for vCard producers to **limit group, property, and parameter names to the ASCII letters (`a-z`, `A-Z`), digits (`0-9`), and dashes (`-`)** as defined by the [later vCard specifications][rfc2425]. This avoids most of the complications listed above and allows round-trip conversions with other vCard versions.
 
 While `[]= .,` are not allowed by `word`, lenient readers should handle those gracefully anyway:
 * No complications arise from accepting `[`, `]`, or `,`.
@@ -207,7 +207,7 @@ The formal grammar (sec 2.9) however differs with its `groups` definition which 
 groups = groups “.” word
        / word
 ```
-A lenient reader could decide to support the formal grammar definition but in practice it appears no implementation in use generates multi-group properties. It should therefore be safe for both readers and writers to **only support one group identifier per property**, which simplifies the data model and improves interoperability with later vCard versions.
+A lenient reader could decide to support the formal grammar definition but in practice it appears no implementation in use generates multi-group properties. It should therefore be safe for both readers and writers to **only support one group identifier per property**, which simplifies the data model and improves compatibility with later vCard versions.
 
 ### Group semantics
 **Group names carry no meaning in themselves** and implementations are free to rename group names as they wish, as long as the member properties stay the same (sec. 2.1.4.2):
@@ -293,7 +293,7 @@ And in section 2.6.3 another key-less `ENCODING` parameter (`BASE64`) is exempli
 >     ...
 > ```
 
-A writer seeking compatibility with other readers should use the formal grammar referenced above and **never leave out a parameter key**, except maybe for `TYPE` parameters.
+A writer seeking interoperability with other readers should use the formal grammar referenced above and **never leave out a parameter key**, except maybe for `TYPE` parameters.
 A lenient reader should instead use the following definition of `param` which also **allow a parameter to be decoded from predefined `VALUE` and `ENCODING` parameter values**:
 ```
 param = “TYPE”     [ws] “=“ [ws] ptypeval
@@ -346,8 +346,8 @@ value = 7bit / 8bit / quoted-printable / base64
 ```
 Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule as written otherwise has no use, and that no other obvious use case exists for it.
 
-The `7bit`, `8bit`, `quoted-printable`, and `base64` rules appear in that consecutive order within the grammar, right after the `value` rule. The other encoding rules are _only_ used by the `value` rule, and the order is the same as the corresponding `ENCODING` options given by the `pencodingval` rule.
-This indicates that the encoding rules organizationally belong together and makes it less likely that the `8bit` rule was intended for any other purpose but as a part of the `value` rule.
+It can also be observed that the `7bit`, `8bit`, `quoted-printable`, and `base64` rules appear in that consecutive order within the grammar, right after the `value` rule. The other encoding rules are _only_ used by the `value` rule, and the order is the same as the corresponding `ENCODING` options given by the `pencodingval` rule.
+This indicates that the encoding rules organizationally belong together and supports the idea that the `8bit` rule indeed should be valid `value` option.
 
 ### Analysis of the 7-bit encoding
 The specification defines the 7-bit encoding in the formal grammar (sec. 2.9) as follows:
@@ -387,7 +387,7 @@ As for how short a "short line" is, RFC 1521 only ever discusses 8-bit encoded v
 
 The vCard specification itself states that it "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1) but only explicitly specifies a 75 characters limit for quoted-printable encoded values (sec. 2.1.3). As a result the only guideline that can be derived is that a line length of no more than 75 characters should allow data to be consumed by even the most line length constrained implementations.
 
-In conclusion **the maximum length for a valid 8-bit value is uncertain**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For compatibility it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines.
+In conclusion **the maximum length for a valid 8-bit value is uncertain**, meaning **lenient readers should accept vCard data irrespective the length of its lines**. For interoperability it is suggested that **writers restrict themselves to [75 characters per line](#when-should-a-property-be-folded)** no matter the encoding of those lines.
 
 ### Analysis of the quoted-printable encoding
 The specification defines the quoted-printable encoding in the formal grammar (sec. 2.9) as follows:
@@ -415,19 +415,20 @@ Sadly compliance is not as simple as following the quoted-printable specificatio
 
 The first thing to notice is how the above conflicts with rule #1 and #4 of the quoted-printable specification, which explicitly state that formatted newlines must be expressed as unencoded CRLFs. The detour of encoding CRLFs as `=0D=0A` is critical for vCards to avoid ambiguity but it means that **encoding text values using a third-party quoted-printable implementation likely will produce incompliant results**.
 
-The second thing to notice is how **the vCard specification forces a soft line break (`=` followed by CRLF) after each encoded line break**, something that the quoted-printable specification does not. While this requirement enhances the readability to the benefit of humans, on the downside it yet again reduces the likelihood that a third-party encoder successfully can be used.
-[There](        https://github.com/horde/turba/blob/ab9cb5243961853b2c72d27cc560836a80f30dc0/doc/vcf/dimitris.vcf)
-[are](          https://www.cbre.co.jp/api/sitecore/Vcard/GetVcf?id=5bc19a27-11b1-4c3d-89f1-84d85159fd69)
-[many](         https://www.mcguirewoods.com/vcard.txt?id={CBAB7496-79B7-4DAA-9EE0-A5F9A34AC37C})
-[examples](     https://www.weltman.com/People-Charles-G-Pona/vcard)
-[of](           http://kultur.net/vcard/390)
-[vCards](       https://www.vsdk-mollusca.org/vcardMedlem.asp?ID=184)
-[that](         http://lavinboehm.com/vcard-display.asp?X=0&VCID=2)
-[are](          https://fmforums.com/topic/23630-how-to-import-vcf-files/?tab=comments#comment-106265)
-[incompliant](  https://android.googlesource.com/platform/frameworks/native/+/6f85953/vcard/tests/res/raw/v21_complicated.vcf)
-[with](         https://github.com/freedesktop/SyncEvolution-syncevolution/blob/master/test/testcases/vcard21.vcf#L20)
-[this](         https://github.com/mangstadt/ez-vcard/blob/48b763d473ca7faa40508d51bc34111c1c45d79d/src/test/resources/ezvcard/io/text/outlook-2003.vcf#L1)
-[requirement](  http://www.gazeboinn.com/index.php?option=com_contact_enhanced&task=vcard&contact_id=1&format=raw&tmpl=component).
+The second thing to notice is how **the vCard specification mandates a soft line break (`=` followed by CRLF) after each encoded line break**, something that the quoted-printable specification does not. While this enhances the readability to the benefit of humans, on the downside it yet again reduces the likelihood that a third-party encoder can be used.
+[There](    https://github.com/horde/turba/blob/ab9cb5243961853b2c72d27cc560836a80f30dc0/doc/vcf/dimitris.vcf)
+[are](      https://www.cbre.co.jp/api/sitecore/Vcard/GetVcf?id=5bc19a27-11b1-4c3d-89f1-84d85159fd69)
+[many](     https://www.mcguirewoods.com/vcard.txt?id={CBAB7496-79B7-4DAA-9EE0-A5F9A34AC37C})
+[examples]( https://www.weltman.com/People-Charles-G-Pona/vcard)
+[of](       http://kultur.net/vcard/390)
+[vCards](   https://www.vsdk-mollusca.org/vcardMedlem.asp?ID=184)
+[that](     http://lavinboehm.com/vcard-display.asp?X=0&VCID=2)
+[exclude](  https://fmforums.com/topic/23630-how-to-import-vcf-files/?tab=comments#comment-106265)
+[these](    https://android.googlesource.com/platform/frameworks/native/+/6f85953/vcard/tests/res/raw/v21_complicated.vcf)
+[soft](     https://github.com/freedesktop/SyncEvolution-syncevolution/blob/master/test/testcases/vcard21.vcf#L20)
+[line](     https://github.com/mangstadt/ez-vcard/blob/48b763d473ca7faa40508d51bc34111c1c45d79d/src/test/resources/ezvcard/io/text/outlook-2003.vcf#L1)
+[breaks](  http://www.gazeboinn.com/index.php?option=com_contact_enhanced&task=vcard&contact_id=1&format=raw&tmpl=component),
+likely because they have no effect on decoding.
 
 The third thing to notice is how the vCard specification tightens the quoted-printable line length limit of "no more than 76 characters" to be "less than 76 characters", one character shorter. There does not seem to be any advantages of going this route, only complications, but at least it is in compliance with the quoted-printable specification.
 
@@ -456,21 +457,21 @@ A lenient reader may also elect to gracefully handle other invalid quoted-printa
 * Decode a lone `=` at the end of data as a soft line break to be removed; a line terminator may have been lost in transit.
 * Decode a `=` followed by horizontal tabs and/or spaces at the end of a line as a single soft line break (remove them with the CRLF); really this is just a reminder to fully implement rule #3 of the quoted-printable specification.
 
-While producing quoted-printable values mostly just is following the quoted-printable specification with the vCard modifications in mind, when to produce soft line breaks requires more thought. Soft line breaks allow lines to be broken _anywhere_ and can thus produce more compact, more uniform output than folding allows, yet exploiting this flexibility comes with a compatibility cost.
+While producing quoted-printable values mostly just is following the quoted-printable specification with the vCard modifications in mind, when to produce soft line breaks requires more thought. Soft line breaks allow lines to be broken _anywhere_ and can thus produce more compact, more uniform output than folding allows, yet exploiting this flexibility comes with an interoperability cost.
 
 When a faulty implementation unable to handle arbitrary soft line breaks encounters a non-fold line break it may believe the value to end there and incorrectly treat the remainder of the value as the start of a separate property. This will most likely result in a perceived syntax error and cause parsing of the entire vCard to be aborted.
 If vCard producers instead **restrict soft line breaks to before a space or horizontal tab**, at least to the extent possible, soft line breaks becomes concealed as folds and large-scale syntax errors are avoided. Rather than failing parsing of the entire vCard in the example above, the quoted-printable value would be decoded with unintended `=`s mixed in, usually resulting in readable text; a much less severe error depending on context.
 
 The readability of the text after unintended `=`s have been mixed in will however depend on the character set encoding: Single-byte encodings will be readable, while stateful, multi-byte, or variable-width encodings may have segments of garbled text. To minimize these garbled segments **soft line breaks should never be inserted between the bytes of multi-byte code units but be aligned with the code point boundaries**; when used with variable-width encodings such as UTF-8, Big5, Shift JIS, or [EUC][euc]-based encodings this will prevent formation of illegal sequences.
 
-As a final note it should be mentioned that the quoted-printable example in section 2.6.1 of the specification seemingly shows that **the non-value parts of a property are included in the first line character count of that property's value**:
+As a final note it should be mentioned that the quoted-printable example in section 2.6.1 of the specification seemingly shows that **the non-value parts of a property are included in the character count of its first value line**:
 ```
 NOTE;ENCODING=QUOTED-PRINTABLE:This facsimile machine if operational=
  0830 to 1715 hours=0D=0A=
 Monday through Friday. Call +1-213-555-1234 if you have problems=0D=0A=
 with access to the machine.
 ```
-Complete and syntactically correct, this example serves well as a closing example, showcasing how to use the encoding.
+Complete and syntactically correct, this serves well as a closing example of how to use the encoding.
 
 ### Analysis of the base64 encoding
 The specification defines the base64 encoding in the formal grammar (sec. 2.9) as follows:
@@ -486,7 +487,7 @@ Consulting [RFC 1521, section 5.2][base64] one finds a reasonable, clear specifi
 * `=` is used for padding; `=`s that occur illegally are to be ignored.
 * [Formatted line breaks in text must be converted to CRLF before encoding](#formatted-value-newline-crlf).
 
-The extra CRLF specified to occur at the end of base64 encoded data can mostly be ignored by readers as it fits both as part of the property delimiter (sec. 2.9, see the `items` rule) and as a character to be ignored inside base64 data. It does make the most sense to treat it as part of the property delimiter though as to not invalidate otherwise valid base64 data.
+The extra CRLF specified to occur at the end of base64 encoded data (sec. 2.9) can mostly be ignored by readers as it fits both as part of the property delimiter (sec. 2.9, see the `items` rule) and as a character to be ignored inside base64 data. It does make the most sense to treat it as part of the property delimiter though as to not invalidate otherwise valid base64 data.
 
 Lenient readers are also recommended to:
 * **Accept base64 data no matter the length of each individual line.**
@@ -502,22 +503,22 @@ The base64 alphabet does not include `:` so non-folded lines of base64 will not 
 
 ### Dealing with inconsistent encoding restrictions
 The vCard specification appears to impose arbitrary limitations on its encodings in regards to permitted octets and line lengths, with no rationale or intentions given.
-For instance the [8-bit](#analysis-of-the-8-bit-encoding) encoding allows non-printable ASCII code units while the [7-bit](#analysis-of-the-7-bit-encoding) encoding defines no maximum line length.
-Although one can wonder whether these differences were intentional, for the sake of compatibility producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).
+For example the [8-bit](#analysis-of-the-8-bit-encoding) encoding allows non-printable ASCII code units while the [7-bit](#analysis-of-the-7-bit-encoding) encoding defines no maximum line length.
+Although one can wonder whether these differences were intentional, for the sake of interoperability producers should comply with their definitions as-is when it comes to [selecting an encoding](#selecting-an-encoding).
 
 Lenient readers on the other hand should overall ignore the restrictions of the encodings, decoding values first into binary on a best-effort basis, then decoding text values further into a local character set (probably Unicode) using any declared `CHARSET`s, and finally [converting formatted newlines](#formatted-value-newline-crlf) as necessary.
 Taking this decoding approach (or any functional equivalent) enables handling of text values encoded as `base64`, images encoded as `quoted-printable`, or even arbitrary CRLF-free binary data included as `8bit`, none of which are incompliant with the specification as-is, although uncommon; it also leniently handles 8-bit data mislabeled as 7-bit.
 
 ### Selecting an encoding
-There is no single correct way of encoding a vCard v2.1 property value as each encoding option comes with its own benefits and drawbacks in terms of human readability, compatibility, and compactness. Selecting an encoding is thus a matter of priorities.
+There is no single "best" way of encoding a vCard v2.1 property value as each encoding option comes with its own benefits and drawbacks in terms of human readability, interoperability, and compactness. Selecting an encoding is thus a matter of priorities.
 
-When encoding text (non-binary data) the 7-bit encoding will generally yield the most compact, most compatible, and most human readable result and should therefore be preferred whenever possible. The 8-bit encoding is almost as good allowing support for a greater number of code points at the small cost of an explicit `ENCODING` parameter. If formatted line breaks are to be included however, a choice between base64 and quoted-printable must be made:
+When encoding text (non-binary data) the 7-bit encoding will generally yield the most compact, most interoperable, and most human readable result and should therefore be preferred whenever possible. The 8-bit encoding is almost as good allowing support for a greater number of code points at the small cost of an explicit `ENCODING` parameter. If formatted line breaks are to be included however, a choice between base64 and quoted-printable must be made:
 
 * In regards to human readability, quoted-printable is favorable in proportion to the ratio of printable ASCII code points used. When no printable ASCII code points are used like in Chinese texts, in terms of readability neither quoted-printable nor base64 has an edge over the other.
 
 * In regards to compactness, quoted-printable is favorable insofar that about 5/6th or more of the text consists of printable ASCII or `09` (tab) code points, otherwise base64 will yield a more compact result.
 
-* In regards to compatibility there should be no universal answer, yet quoted-printable appears to come out on top. While [quoted-printable soft line breaks may cause trouble for simple parsers](#analysis-of-the-quoted-printable-encoding) it is also the most common choice among vCard producers and what the specification exclusively showcases. **At the time of writing (July 2019) neither Google Gmail nor Apple Contacts were capable of handling text encoded as base64.**
+* In regards to interoperability there should be no universal answer, yet quoted-printable appears to come out on top. While [quoted-printable soft line breaks may cause trouble for simple parsers](#analysis-of-the-quoted-printable-encoding) it is also the most common choice among vCard producers and what the specification exclusively showcases. **At the time of writing (July 2019) neither Google Gmail nor Apple Contacts were capable of handling text encoded as base64.**
 
 While any of the four encodings in principle could be used to encode any value it appears that formally **only base64 and quoted-printable are supported for encoding binary data** (sec. 2.1.9): 
 > The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. The binary information may either be referenced with a Uniform Reference Locator (URL) or placed inline in the vCard as the value of a property. **Inline binary information is included as a property value after being encoded into clear-text with a Base 64 (default) or Quoted-Printable encoding**
@@ -528,7 +529,7 @@ When it comes to encoding binary data, choosing an encoding boils down to many o
 
 * As for compactness, base64 will be favorable if at least 1/6th of the data are octets in the hexadecimal ranges `00`–`08`, `0A`–`1F`, `3D`, and/or `7F`–`FF`. Since these ranges account for 63% of all octets, in general base64 will yield the most compact results when dealing with binary data, especially images and audio.
 
-* In regards to compatibility base64 is emphasized as the default encoding, is exclusively showcased by the specification, and the only binary encoding in widespread use. While both are stated as permissible, base64 is in clear favor when it comes to compatibility.
+* In regards to interoperability base64 is emphasized as the default encoding, is exclusively showcased by the specification, and the only binary encoding in widespread use. While both are stated as permissible, base64 is in clear favor when it comes to interoperability.
 
 In summary, writers should generally:
 
@@ -679,7 +680,7 @@ Evidence of use is missing for some of the ISO 8859 encodings listed above. Desp
 * Section 2.1.6 of the vCard specification exemplifies the `CHARSET` parameter using the Latin/Hebrew `ISO-8859-8` character set. Some writers might have used it for Hebrew text as a result, and some readers will probably support it for similar reasons.
 
 Which character sets a reader should support ultimately depends upon its application area and designated market.
-**The greatest degree of compatibility will be achieved by supporting all the listed encodings, but just supporting UTF-8 will go a long way**.
+**The greatest degree of interoperability will be achieved by supporting all the listed encodings, but just supporting UTF-8 will go a long way**.
 [Based on website statistics][charsetStats] the next most important character sets to support appears to be `ISO-8859-1`, `windows-1251`, and `windows-1252`, particularly if catering to the European market.
 The website statistics may also hint which other character encodings that are worth supporting.
 
@@ -716,7 +717,7 @@ If a reader anyhow encounters one of these properties with a non-`INLINE` locati
 The only places where the specification mentions or showcases `VALUE` parameters is with multimedia properties, the most direct being about binary values in section 2.1.9:
 > The vCard format supports inclusion of binary information, such as computer graphic images, digital audio, or video graphic images. **The binary information may either be referenced with a Uniform Reference Locator (URL)** or placed inline in the vCard as the value of a property.
 
-It is not clear which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) the `VALUE` parameter is expected to work with, so for the sake of compatibility a writer should **only use the `VALUE` parameter on multimedia properties**; inlining their values may be a more robust solution however, ensuring they are available when a network connection is not.
+It is not clear which properties beyond `LOGO`, `PHOTO`, and `SOUND` (i.e. multimedia properties) the `VALUE` parameter is expected to work with, so for the sake of interoperability a writer should **only use the `VALUE` parameter on multimedia properties**; inlining their values may be a more robust solution however, ensuring they are available when a network connection is not.
 **A lenient reader should be able to handle a `VALUE` parameter on any property** but not necessarily fetch external data automatically.
 
 ### Formatted value newline: CRLF
@@ -823,7 +824,7 @@ END:VCARD
 Sections 3.1.1–3.1.3 also give examples, albeit with errors: Compound value components are positional and so by leaving out the postbox (and extended address) of the `ADR` properties, all given address values have effectively been shifted left and assigned to incorrect, lower-positioned components.
 It is not a feasible explanation that the `ADR` components really should be listed from right to left as the examples also exclude their right-most country components.
 
-To avoid any confusion on what given components represent, for best possible compatibility **a writer should always write out all components, leaving unused components blank**.
+To avoid any confusion on what given components represent, for best possible interoperability **a writer should always write out all components, leaving unused components blank**.
 As a bonus this may avoid errors in faulty reader implementations that are unaware that latter components may be excluded.
 The exception to this recommendation is when the last utilized component ends with a backslash in which case [omitting the trailing blank components can prevent corruption](#semicolons-in-compound-values).
 
@@ -880,14 +881,14 @@ Readers should meanwhile be safe to ignore its existence as
 The [folding][foldIntro] procedure described by the specification (sec. 2.1.3) is cryptic and can be difficult to make sense of. Here is a break-down:
 
 ### What is the purpose of folding?
-The purpose of folding appears to be in aiding compatibility with short line length constrained systems. The specification is not explicit about this but hints it by stating that the vCard encoding "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1).
+The purpose of folding appears to be in aiding interoperability with short line length constrained systems. The specification is not explicit about this but hints it by stating that the vCard encoding "can be used in environments which are constrained to [...] short line lengths" (sec. 1.1).
 Meanwhile folding originates from RFC 822 in which it serves such purpose, namely to enable viewing on legacy display systems ([RFC 822, sec. 3.4.8][mailLineLimit]). The line length limits imposed on base64 and quoted-printable encoded vCard property values are inherited from RFC 1521 which imposes them for similar reasons (see [RFC 1521, appendix B, guideline 4][rfc1521appB]).
 
 In addition to presentation constraints, in some systems line lengths are constrained by the fixed size of line buffers. vCards were designed to be embedded directly into email and thus be transported via the SMTP protocol (sec. 3.1.1). The SMTP protocol restricts text lines to 1000 octets and thus some implementations allocate buffers no larger than that. As a consequence in such contexts vCards had to support a means of standardized wrapping to be sent as is.
 
 Today folding can still be beneficial for human readability. Folding otherwise long content lines across multiple lines provides indention that serves as a visual aid in discerning properties from one another, and the result is superior to what most text editors can do through automatic line wrapping.
 
-Folding is no longer likely to play a significant role when it comes to aiding systems compatibility. On the contrary compatibility may improve with some implementations if folding is foregone as less room is left for misinterpretation of the poorly written specification. The purpose of folding and whether to fold or not thus comes down to the intended application area. It may be beneficial to fold when interfacing with legacy systems.
+Folding is no longer likely to play a significant role when it comes to aiding systems interoperability. On the contrary interoperability may improve with some implementations if folding is foregone as less room is left for misinterpretation of the poorly written specification. The purpose of folding and whether to fold or not thus comes down to the intended application area. It may be beneficial to fold when interfacing with legacy systems.
 
 ### Lines are delimited, not terminated
 [As also explained elsewhere][foldIntro], vCard properties can be folded over multiple physical lines. v2.1 lines are however not _terminated_ by CRLF but _delimited_ (sec. 2.1.3), although this makes little difference as the [vCard delimiters are not properties and may be surrounded by arbitrary number of CRLFs](#special-treatment-of-delimiters) (sec. 2.9).
@@ -927,7 +928,7 @@ As for which cases there may be `LWSP-char`s but not `linear-white-space` as per
 Transferring the findings to v2.1 vCards, all in all these seem to be the folding rules:
 * **You fold by inserting a CRLF before a horizontal tab or space.**
   * You should prefer to fold properties after the occurrence of a delimiter.
-  * Although you have no good reason, and for compatibility reasons should not, you are allowed to insert extra horizontal tabs or spaces at the fold, given that the semantic meaning will be preserved upon unfolding the line.
+  * Although you have no good reason, and for interoperability reasons should not, you are allowed to insert extra horizontal tabs or spaces at the fold, given that the semantic meaning will be preserved upon unfolding the line.
 * **You unfold a fold by removing the CRLF.**
 
 While these folding rules are what makes sense, the _only_ folding example of unencoded text in the entire specification erroneously fails to unfold cleanly (sec. 2.1.3):
@@ -985,7 +986,7 @@ In that case, here are your options:
 * You can [insert whitespace after any of the `;` parameter delimiters](#extra-parameter-whitespace) and then fold there.
 * You can encode a value as base64 and insert whitespace to be folded as you please.
 * You can [encode a value as quoted-printable instead of folding](#analysis-of-the-quoted-printable-encoding) and delimit lines with soft line breaks as you please.
-* You can **fold before or after an unfoldable word** within a value, instead creating lines of non-uniform length. This is the recommended and most cross-compatible solution.
+* You can **fold before or after an unfoldable word** within a value, instead creating lines of non-uniform length. This is the recommended and most interoperable solution.
 
 When a writer has the option to insert whitespace to fold, **space should be chosen over horizontal tab**: Spaces are rendered consistently across viewers and take up less visual space, which combined improves human readability of the raw vCard data. Coincidentally this is also what Outlook does. 
 

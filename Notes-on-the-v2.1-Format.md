@@ -63,7 +63,7 @@ The specification itself has several weak points, incl. inconsistencies and what
 
 The `application/directory` media type mentioned in sec. 3.1.3 is from [the second public draft][rfc2425-draft01] of RFC 2425.
 By [the fifth draft][rfc2425-draft04] the media type had been changed to `text/directory` and an `application/directory` media type was never registered.
-[RFC 6350 officially deprecated][mimeDeprecation]  the `text/x-vcard` and `text/directory` media types in favor of `text/vcard`.
+In 2011 the `text/x-vcard` and `text/directory` media types were [deprecated by RFC 6350][mimeDeprecation] in favor of `text/vcard`.
 
 ### Number of vCards in a stream
 According to the formal grammar (sec. 2.9) a vCard file may only contain a single vCard:
@@ -107,7 +107,7 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
 vcard_file = [wsls] vcard [wsls]
 ```
 
-It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions or describes `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: "these (items, red.) may be “folded”"), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extraneous whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
+It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: "these (items, red.) may be “folded”"), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extraneous whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
 
 The recommended formal grammar for writing vCards leaves out superfluous whitespace:
 ```
@@ -133,7 +133,7 @@ The specification only mentions case sensitivity twice (sec. 2.1.2, 2.9):
 
 > All literal property names are valid as upper, lower, or mixed case.
 
-The immediate take-aways are that **property names are case insensitive** and that **the default case sensitivity of groups and values is unknown** — noteworthy, as later versions explicitly specify groups as being case insensitive.
+The immediate take-aways are that **property names are case insensitive** and that **the default case sensitivity of groups and values is undefined** — noteworthy, as later versions explicitly specify groups as being case insensitive.
 It is not an issue that property values have no default case sensitivity specified as a reader generally has no reason to compare them, and when it has, the casing rules will be given by the property type.
 The lack of casing rules for groups means that **only groups with identical names can be considered equal** and **only groups with different names, casing aside, can be considered unequal** — anything in-between is undetermined.
 
@@ -332,21 +332,22 @@ pencodingval = “7BIT” / “8BIT” / “QUOTED-PRINTABLE” / “BASE64” /
 ```
 
 ### Do not use redundant encodings
-Even though the `ENCODING` parameter may be used on any property (sec. 2.1.5) **there are good reasons for a vCard writer not to specify an `ENCODING` parameter when the default suffices**: Any unnecessary override is unexpected, and any unexpected parameterization may cause a reader to fail. One can easily imagine that a reader will have problems determining the version of a vCard if the `VERSION` property has been specified as `VERSION;ENCODING=BASE64:Mi4x`, or even `VERSION;ENCODING=7BIT:2.1` if the reader merely scans for the plain string `VERSION:2.1`.
+Even though the `ENCODING` parameter may be used on any property (sec. 2.1.5) **there are good reasons for a vCard writer not to specify an `ENCODING` parameter when the default suffices**: Any unnecessary override is unexpected, and any unexpected parameterization may cause a naive reader to fail.
+One can easily imagine that a reader will have problems determining the version of a vCard if its `VERSION` property has been specified as `VERSION;ENCODING=BASE64:Mi4x`, or even `VERSION;ENCODING=7BIT:2.1` if the reader merely scans for the plain string `VERSION:2.1`.
 
 ### 8-bit encoded values are allowed
 While 8-bit encoding clearly is supported as a valid `ENCODING` parameter option by both the textual description (sec. 2.1.5) and formal grammar (sec. 2.9), curiously the formal grammar does not list 8-bit data as actual permissible _values to be set_:
 ```
 value = 7bit / quoted-printable / base64
 ```
-Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation is that **the formal grammar for values is lacking and should include `8bit`**:
+Since `ENCODING=8BIT` otherwise would have no use, the most simple explanation is that **the formal grammar for values is incomplete and should include `8bit`**:
 ```
 value = 7bit / 8bit / quoted-printable / base64
 ```
 Further arguments in favor of this include that the `8bit = <MIME RFC 1521 8-bit text>` rule as written otherwise has no use, and that no other obvious use case exists for it.
 
 The `7bit`, `8bit`, `quoted-printable`, and `base64` rules appear in that consecutive order within the grammar, right after the `value` rule. The other encoding rules are _only_ used by the `value` rule, and the order is the same as the corresponding `ENCODING` options given by the `pencodingval` rule.
-This indicates that the encoding rules organizationally belong together and makes it unlikely that the `8bit` rule was intended for any other purpose but as part of the `value` rule.
+This indicates that the encoding rules organizationally belong together and makes it less likely that the `8bit` rule was intended for any other purpose but as a part of the `value` rule.
 
 ### Analysis of the 7-bit encoding
 The specification defines the 7-bit encoding in the formal grammar (sec. 2.9) as follows:

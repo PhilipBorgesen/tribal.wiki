@@ -107,7 +107,7 @@ vcard      = “BEGIN” [ws] “:” [ws] “VCARD” [ws] 1*CRLF
 vcard_file = [wsls] vcard [wsls]
 ```
 
-It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: "these (items, red.) may be “folded”"), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extraneous whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
+It is also noteworthy that in contrast to later specifications, the v2.1 specification never mentions `BEGIN:VCARD` and `END:VCARD` as anything but delimiters, i.e. they are _not_ properties. Since [folding only seems to be specified for properties](#can-delimiters-be-folded) (sec. 2.1.2, and sec. 2.9: "these [items] may be “folded”"), **a writer should never fold the `BEGIN` and `END` delimiters of a v2.1 vCard, nor use other property features such as case insensitivity, groups, or parameters**. A lenient reader may however choose to treat delimiters as properties and handle them as such with special support for the potential extraneous whitespace; see also the updated `vcard_file` definition in [previous section](#number-of-vcards-in-a-stream).
 
 The recommended formal grammar for writing vCards leaves out superfluous whitespace:
 ```
